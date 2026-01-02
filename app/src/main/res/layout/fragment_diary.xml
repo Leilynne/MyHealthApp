@@ -14,7 +14,7 @@
             android:layout_width="311dp"
             android:layout_height="42dp"
             android:layout_gravity="center_horizontal"
-            android:text="Дневник питания"
+            android:text="@string/diaryFood"
             android:textAlignment="center"
             android:textColor="#858585"
             android:textSize="24sp">
@@ -43,7 +43,7 @@
                     android:layout_marginStart="12dp"
                     android:layout_marginEnd="108dp"
                     android:layout_marginBottom="16dp"
-                    android:text="Утро"
+                    android:text="@string/morning"
                     android:textColor="#000000"
                     android:textSize="16sp"
                     android:textStyle="normal"
@@ -61,7 +61,7 @@
                     android:layout_marginStart="12dp"
                     android:layout_marginEnd="108dp"
                     android:ellipsize="end"
-                    android:hint="Наименование"
+                    android:hint="@string/naming"
                     android:maxLines="4"
                     android:textSize="13sp"
                     app:layout_constraintBottom_toBottomOf="parent"
@@ -90,10 +90,15 @@
                     style="@android:style/Widget.ImageButton"
                     android:layout_width="12dp"
                     android:layout_height="12dp"
+                    android:layout_marginEnd="34dp"
                     android:background="?attr/selectableItemBackgroundBorderless"
                     android:src="@drawable/add1_foreground"
-                    tools:layout_editor_absoluteX="164dp"
-                    tools:layout_editor_absoluteY="47dp" />
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintEnd_toStartOf="@+id/imgFoodMorning"
+                    app:layout_constraintHorizontal_bias="0.0"
+                    app:layout_constraintStart_toEndOf="@+id/tvDescriptionMorning"
+                    app:layout_constraintTop_toTopOf="parent"
+                    app:layout_constraintVertical_bias="0.691" />
                 >
 
 
@@ -125,7 +130,7 @@
                     android:layout_marginStart="12dp"
                     android:layout_marginEnd="108dp"
                     android:layout_marginBottom="16dp"
-                    android:text="Обед"
+                    android:text="@string/lunch"
                     android:textColor="#000000"
                     android:textSize="16sp"
                     android:textStyle="normal"
@@ -143,7 +148,7 @@
                     android:layout_marginStart="12dp"
                     android:layout_marginEnd="108dp"
                     android:ellipsize="end"
-                    android:hint="Наименование"
+                    android:hint="@string/naming"
                     android:maxLines="4"
                     android:textSize="13sp"
                     app:layout_constraintBottom_toBottomOf="parent"
@@ -172,10 +177,15 @@
                     style="@android:style/Widget.ImageButton"
                     android:layout_width="12dp"
                     android:layout_height="12dp"
+                    android:layout_marginEnd="34dp"
                     android:background="?attr/selectableItemBackgroundBorderless"
                     android:src="@drawable/add1_foreground"
-                    tools:layout_editor_absoluteX="164dp"
-                    tools:layout_editor_absoluteY="44dp" />
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintEnd_toStartOf="@+id/imgFoodLunch"
+                    app:layout_constraintHorizontal_bias="0.0"
+                    app:layout_constraintStart_toEndOf="@+id/tvDescriptionLunch"
+                    app:layout_constraintTop_toTopOf="parent"
+                    app:layout_constraintVertical_bias="0.647" />
                 >
 
 
@@ -206,7 +216,7 @@
                     android:layout_marginStart="12dp"
                     android:layout_marginEnd="108dp"
                     android:layout_marginBottom="16dp"
-                    android:text="Ужин"
+                    android:text="@string/dinner"
                     android:textColor="#000000"
                     android:textSize="16sp"
                     android:textStyle="normal"
@@ -224,7 +234,7 @@
                     android:layout_marginStart="12dp"
                     android:layout_marginEnd="108dp"
                     android:ellipsize="end"
-                    android:hint="Наименование"
+                    android:hint="@string/naming"
                     android:maxLines="4"
                     android:textSize="13sp"
                     app:layout_constraintBottom_toBottomOf="parent"
@@ -253,10 +263,15 @@
                     style="@android:style/Widget.ImageButton"
                     android:layout_width="12dp"
                     android:layout_height="12dp"
+                    android:layout_marginEnd="34dp"
                     android:background="?attr/selectableItemBackgroundBorderless"
                     android:src="@drawable/add1_foreground"
-                    tools:layout_editor_absoluteX="164dp"
-                    tools:layout_editor_absoluteY="43dp" />
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintEnd_toStartOf="@+id/imgFoodDinner"
+                    app:layout_constraintHorizontal_bias="0.0"
+                    app:layout_constraintStart_toEndOf="@+id/tvDescriptionDinner"
+                    app:layout_constraintTop_toTopOf="parent"
+                    app:layout_constraintVertical_bias="0.632" />
                 >
 
 
@@ -287,7 +302,7 @@
                     android:layout_marginStart="12dp"
                     android:layout_marginEnd="108dp"
                     android:layout_marginBottom="16dp"
-                    android:text="Перекус"
+                    android:text="@string/crunch"
                     android:textColor="#000000"
                     android:textSize="16sp"
                     android:textStyle="normal"
@@ -305,7 +320,7 @@
                     android:layout_marginStart="12dp"
                     android:layout_marginEnd="108dp"
                     android:ellipsize="end"
-                    android:hint="Наименование"
+                    android:hint="@string/naming"
                     android:maxLines="4"
                     android:textSize="13sp"
                     app:layout_constraintBottom_toBottomOf="parent"
@@ -334,10 +349,15 @@
                     style="@android:style/Widget.ImageButton"
                     android:layout_width="12dp"
                     android:layout_height="12dp"
+                    android:layout_marginEnd="34dp"
                     android:background="?attr/selectableItemBackgroundBorderless"
                     android:src="@drawable/add1_foreground"
-                    tools:layout_editor_absoluteX="164dp"
-                    tools:layout_editor_absoluteY="47dp" />
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintEnd_toStartOf="@+id/imgFoodCrunch"
+                    app:layout_constraintHorizontal_bias="0.0"
+                    app:layout_constraintStart_toEndOf="@+id/tvDescriptionCrunch"
+                    app:layout_constraintTop_toTopOf="parent"
+                    app:layout_constraintVertical_bias="0.691" />
                 >
 
 

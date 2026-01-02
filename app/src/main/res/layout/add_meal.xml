@@ -6,41 +6,38 @@
     android:gravity="center_horizontal"
     android:padding="4dp">
 
-    <!-- Заголовок -->
+
     <TextView
         android:layout_width="311dp"
         android:layout_height="42dp"
-        android:text="Добавить блюдо"
+        android:text="@string/addDish"
         android:textAlignment="center"
         android:textColor="#858585"
         android:textSize="24sp"
         android:layout_marginBottom="6dp"/>
 
-    <!-- Поиск -->
     <EditText
         android:id="@+id/etSearch"
         android:layout_width="311dp"
         android:layout_height="44dp"
-        android:layout_marginBottom="14dp"
+        android:layout_marginBottom="44dp"
         android:background="@drawable/bg_card_view_rounded"
-        android:hint="Поиск блюда"
+        android:hint="@string/searchDish"
         android:drawableEnd="?android:attr/actionModeWebSearchDrawable"
         android:padding="8dp" />
 
-    <!-- Список -->
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rvDishes"
         android:background="@drawable/bd_list_view"
         android:layout_width="360dp"
-        android:layout_height="380dp"
+        android:layout_height="0dp"
         android:layout_weight="1"
         />
 
-    <!-- Текст -->
     <TextView
         android:layout_width="250dp"
         android:layout_height="33dp"
-        android:text="Не нашли своё блюдо?"
+        android:text="@string/dontFindDish"
         android:textAlignment="center"
         android:textColor="#5B5B5B"
         android:textSize="16sp" />
@@ -51,7 +48,7 @@
         style="@style/Widget.AppCompat.Button.Borderless"
         android:layout_width="190dp"
         android:layout_height="40dp"
-        android:text="+ Добавить своё блюдо"
+        android:text="@string/addyourDish"
         android:textAppearance="@style/TextAppearance.AppCompat.Body2"
         android:textColor="#757575"
         android:textSize="14sp" />
