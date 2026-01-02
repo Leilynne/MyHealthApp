@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:gravity="center_horizontal"
+    android:padding="4dp">
+
+    <!-- Заголовок -->
+    <TextView
+        android:layout_width="311dp"
+        android:layout_height="42dp"
+        android:text="Добавить блюдо"
+        android:textAlignment="center"
+        android:textColor="#858585"
+        android:textSize="24sp"
+        android:layout_marginBottom="6dp"/>
+
+    <!-- Поиск -->
+    <EditText
+        android:id="@+id/etSearch"
+        android:layout_width="311dp"
+        android:layout_height="44dp"
+        android:layout_marginBottom="14dp"
+        android:background="@drawable/bg_card_view_rounded"
+        android:hint="Поиск блюда"
+        android:drawableEnd="?android:attr/actionModeWebSearchDrawable"
+        android:padding="8dp" />
+
+    <!-- Список -->
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rvDishes"
+        android:background="@drawable/bd_list_view"
+        android:layout_width="360dp"
+        android:layout_height="380dp"
+        android:layout_weight="1"
+        />
+
+    <!-- Текст -->
+    <TextView
+        android:layout_width="250dp"
+        android:layout_height="33dp"
+        android:text="Не нашли своё блюдо?"
+        android:textAlignment="center"
+        android:textColor="#5B5B5B"
+        android:textSize="16sp" />
+
+    <!-- Кнопка -->
+    <Button
+        android:id="@+id/ToAddDish"
+        style="@style/Widget.AppCompat.Button.Borderless"
+        android:layout_width="190dp"
+        android:layout_height="40dp"
+        android:text="+ Добавить своё блюдо"
+        android:textAppearance="@style/TextAppearance.AppCompat.Body2"
+        android:textColor="#757575"
+        android:textSize="14sp" />
+
+</LinearLayout>

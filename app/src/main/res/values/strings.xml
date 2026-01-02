@@ -1,0 +1,10 @@
+<resources>
+    <string name="app_name">MyHealth</string>
+    <string name="title_home">Home</string>
+    <string name="title_dashboard">Dashboard</string>
+    <string name="title_notifications">Notifications</string>
+    <string name="title_heart">АД/ЧСС</string>
+    <string name="title_diary">Дневник</string>
+    <string name="title_activity">Активность</string>
+    <string name="title_notification">Напоминание</string>
+</resources>

@@ -1,0 +1,359 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
+
+        <TextView
+            android:layout_width="311dp"
+            android:layout_height="42dp"
+            android:layout_gravity="center_horizontal"
+            android:text="Дневник питания"
+            android:textAlignment="center"
+            android:textColor="#858585"
+            android:textSize="24sp">
+
+        </TextView>
+
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="311dp"
+            android:layout_height="80dp"
+            android:layout_gravity="center_horizontal"
+            android:layout_margin="4dp"
+            app:cardCornerRadius="16dp"
+            app:cardElevation="2dp"
+            tools:ignore="ExtraText">
+
+            <androidx.constraintlayout.widget.ConstraintLayout
+                android:layout_width="311dp"
+                android:layout_height="80dp"
+                android:background="@drawable/bg_card_view_rounded"
+                android:padding="0dp">
+
+                <TextView
+                    android:id="@+id/tvTitleMorning"
+                    android:layout_width="156dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp"
+                    android:layout_marginEnd="108dp"
+                    android:layout_marginBottom="16dp"
+                    android:text="Утро"
+                    android:textColor="#000000"
+                    android:textSize="16sp"
+                    android:textStyle="normal"
+                    app:layout_constraintBottom_toTopOf="@+id/tvDescriptionMorning"
+                    app:layout_constraintEnd_toStartOf="@+id/imgFoodMorning"
+                    app:layout_constraintHorizontal_bias="0.0"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toTopOf="parent"
+                    app:layout_constraintVertical_bias="1.0" />
+
+                <TextView
+                    android:id="@+id/tvDescriptionMorning"
+                    android:layout_width="156dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp"
+                    android:layout_marginEnd="108dp"
+                    android:ellipsize="end"
+                    android:hint="Наименование"
+                    android:maxLines="4"
+                    android:textSize="13sp"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintEnd_toStartOf="@+id/imgFoodMorning"
+                    app:layout_constraintHorizontal_bias="0.0"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toTopOf="parent"
+                    app:layout_constraintVertical_bias="0.741" />
+
+                <ImageView
+                    android:id="@+id/imgFoodMorning"
+                    android:layout_width="80dp"
+                    android:layout_height="80dp"
+                    android:scaleType="centerCrop"
+                    android:src="@drawable/morning"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintHorizontal_bias="0.93"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toTopOf="parent"
+                    app:layout_constraintVertical_bias="0.0"
+                    app:shapeAppearanceOverlay="@style/Rounded_image" />
+
+                <ImageButton
+                    android:id="@+id/btnAddMorning"
+                    style="@android:style/Widget.ImageButton"
+                    android:layout_width="12dp"
+                    android:layout_height="12dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:src="@drawable/add1_foreground"
+                    tools:layout_editor_absoluteX="164dp"
+                    tools:layout_editor_absoluteY="47dp" />
+                >
+
+
+            </androidx.constraintlayout.widget.ConstraintLayout>
+
+        </com.google.android.material.card.MaterialCardView>
+
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="311dp"
+            android:layout_height="80dp"
+            android:layout_gravity="center_horizontal"
+            android:layout_margin="4dp"
+            app:cardCornerRadius="16dp"
+            app:cardElevation="6dp"
+            tools:ignore="ExtraText">
+
+            <androidx.constraintlayout.widget.ConstraintLayout
+                android:layout_width="311dp"
+                android:layout_height="80dp"
+                android:layout_gravity="center_horizontal"
+                android:background="@drawable/bg_card_view_rounded"
+                android:padding="0dp">
+
+
+                <TextView
+                    android:id="@+id/tvTitleLunch"
+                    android:layout_width="156dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp"
+                    android:layout_marginEnd="108dp"
+                    android:layout_marginBottom="16dp"
+                    android:text="Обед"
+                    android:textColor="#000000"
+                    android:textSize="16sp"
+                    android:textStyle="normal"
+                    app:layout_constraintBottom_toTopOf="@+id/tvDescriptionLunch"
+                    app:layout_constraintEnd_toStartOf="@+id/imgFoodLunch"
+                    app:layout_constraintHorizontal_bias="0.0"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toTopOf="parent"
+                    app:layout_constraintVertical_bias="1.0" />
+
+                <TextView
+                    android:id="@+id/tvDescriptionLunch"
+                    android:layout_width="156dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp"
+                    android:layout_marginEnd="108dp"
+                    android:ellipsize="end"
+                    android:hint="Наименование"
+                    android:maxLines="4"
+                    android:textSize="13sp"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintEnd_toStartOf="@+id/imgFoodLunch"
+                    app:layout_constraintHorizontal_bias="0.0"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toTopOf="parent"
+                    app:layout_constraintVertical_bias="0.693" />
+
+                <ImageView
+                    android:id="@+id/imgFoodLunch"
+                    android:layout_width="80dp"
+                    android:layout_height="80dp"
+                    android:scaleType="centerCrop"
+                    android:src="@drawable/lunch"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintHorizontal_bias="0.93"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toTopOf="parent"
+                    app:layout_constraintVertical_bias="0.0"
+                    app:shapeAppearanceOverlay="@style/Rounded_image" />
+
+                <ImageButton
+                    android:id="@+id/btnAddLunch"
+                    style="@android:style/Widget.ImageButton"
+                    android:layout_width="12dp"
+                    android:layout_height="12dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:src="@drawable/add1_foreground"
+                    tools:layout_editor_absoluteX="164dp"
+                    tools:layout_editor_absoluteY="44dp" />
+                >
+
+
+            </androidx.constraintlayout.widget.ConstraintLayout>
+
+        </com.google.android.material.card.MaterialCardView>
+
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="311dp"
+            android:layout_height="80dp"
+            android:layout_gravity="center_horizontal"
+            android:layout_margin="4dp"
+            app:cardCornerRadius="16dp"
+            app:cardElevation="6dp"
+            tools:ignore="ExtraText">
+
+            <androidx.constraintlayout.widget.ConstraintLayout
+                android:layout_width="311dp"
+                android:layout_height="80dp"
+                android:background="@drawable/bg_card_view_rounded"
+                android:padding="0dp">
+
+
+                <TextView
+                    android:id="@+id/tvTitleDinner"
+                    android:layout_width="156dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp"
+                    android:layout_marginEnd="108dp"
+                    android:layout_marginBottom="16dp"
+                    android:text="Ужин"
+                    android:textColor="#000000"
+                    android:textSize="16sp"
+                    android:textStyle="normal"
+                    app:layout_constraintBottom_toTopOf="@+id/tvDescriptionDinner"
+                    app:layout_constraintEnd_toStartOf="@+id/imgFoodDinner"
+                    app:layout_constraintHorizontal_bias="0.0"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toTopOf="parent"
+                    app:layout_constraintVertical_bias="1.0" />
+
+                <TextView
+                    android:id="@+id/tvDescriptionDinner"
+                    android:layout_width="156dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp"
+                    android:layout_marginEnd="108dp"
+                    android:ellipsize="end"
+                    android:hint="Наименование"
+                    android:maxLines="4"
+                    android:textSize="13sp"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintEnd_toStartOf="@+id/imgFoodDinner"
+                    app:layout_constraintHorizontal_bias="0.0"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toTopOf="parent"
+                    app:layout_constraintVertical_bias="0.693" />
+
+                <ImageView
+                    android:id="@+id/imgFoodDinner"
+                    android:layout_width="80dp"
+                    android:layout_height="80dp"
+                    android:scaleType="centerCrop"
+                    android:src="@drawable/dinner1"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintHorizontal_bias="0.93"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toTopOf="parent"
+                    app:layout_constraintVertical_bias="0.0"
+                    app:shapeAppearanceOverlay="@style/Rounded_image" />
+
+                <ImageButton
+                    android:id="@+id/btnAddDinner"
+                    style="@android:style/Widget.ImageButton"
+                    android:layout_width="12dp"
+                    android:layout_height="12dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:src="@drawable/add1_foreground"
+                    tools:layout_editor_absoluteX="164dp"
+                    tools:layout_editor_absoluteY="43dp" />
+                >
+
+
+            </androidx.constraintlayout.widget.ConstraintLayout>
+
+        </com.google.android.material.card.MaterialCardView>
+
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="311dp"
+            android:layout_height="80dp"
+            android:layout_gravity="center_horizontal"
+            android:layout_margin="4dp"
+            app:cardCornerRadius="16dp"
+            app:cardElevation="6dp"
+            tools:ignore="ExtraText">
+
+            <androidx.constraintlayout.widget.ConstraintLayout
+                android:layout_width="311dp"
+                android:layout_height="80dp"
+                android:background="@drawable/bg_card_view_rounded"
+                android:padding="0dp">
+
+
+                <TextView
+                    android:id="@+id/tvTitleCrunch"
+                    android:layout_width="156dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp"
+                    android:layout_marginEnd="108dp"
+                    android:layout_marginBottom="16dp"
+                    android:text="Перекус"
+                    android:textColor="#000000"
+                    android:textSize="16sp"
+                    android:textStyle="normal"
+                    app:layout_constraintBottom_toTopOf="@+id/tvDescriptionCrunch"
+                    app:layout_constraintEnd_toStartOf="@+id/imgFoodCrunch"
+                    app:layout_constraintHorizontal_bias="0.0"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toTopOf="parent"
+                    app:layout_constraintVertical_bias="1.0" />
+
+                <TextView
+                    android:id="@+id/tvDescriptionCrunch"
+                    android:layout_width="156dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp"
+                    android:layout_marginEnd="108dp"
+                    android:ellipsize="end"
+                    android:hint="Наименование"
+                    android:maxLines="4"
+                    android:textSize="13sp"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintEnd_toStartOf="@+id/imgFoodCrunch"
+                    app:layout_constraintHorizontal_bias="0.0"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toTopOf="parent"
+                    app:layout_constraintVertical_bias="0.741" />
+
+                <ImageView
+                    android:id="@+id/imgFoodCrunch"
+                    android:layout_width="80dp"
+                    android:layout_height="80dp"
+                    android:scaleType="centerCrop"
+                    android:src="@drawable/crunch"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintHorizontal_bias="0.93"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toTopOf="parent"
+                    app:layout_constraintVertical_bias="0.0"
+                    app:shapeAppearanceOverlay="@style/Rounded_image" />
+
+                <ImageButton
+                    android:id="@+id/btnAddCrunch"
+                    style="@android:style/Widget.ImageButton"
+                    android:layout_width="12dp"
+                    android:layout_height="12dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:src="@drawable/add1_foreground"
+                    tools:layout_editor_absoluteX="164dp"
+                    tools:layout_editor_absoluteY="47dp" />
+                >
+
+
+            </androidx.constraintlayout.widget.ConstraintLayout>
+
+        </com.google.android.material.card.MaterialCardView>
+
+        <Spinner
+            android:layout_width="156dp"
+            android:layout_height="35dp"
+            android:layout_gravity="right"
+            android:background="@drawable/bg_edittext_rounded">
+
+        </Spinner>
+
+
+    </LinearLayout>
+
+</FrameLayout>

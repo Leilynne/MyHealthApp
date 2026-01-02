@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Rounded_image">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">16dp</item>
+    </style>
+
+    <style name="CustomButtonStyle">
+    <item name="android:background">@drawable/bg_buttons_background</item>
+    <item name="android:textColor">#ffffff</item>
+    <item name="android:textSize">14sp</item>
+    <item name="android:colorControlNormal">#B3B3B3</item>
+    <item name="android:textStyle">normal</item>
+    </style>
+
+
+</resources>

@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/mobile_navigation"
+    app:startDestination="@+id/navigation_heart">
+
+    <fragment
+        android:id="@+id/navigation_heart"
+        android:name="com.example.myhealth.ui.heart.HeartFragment"
+        android:label="@string/title_home"
+        tools:layout="@layout/fragment_heart" >
+        />
+        <action
+            android:id="@+id/action_navigation_heart_to_navigation_diary"
+            app:destination="@id/navigation_diary" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/navigation_diary"
+        android:name="com.example.myhealth.ui.diary.DiaryFragment"
+        android:label="@string/title_dashboard"
+        tools:layout="@layout/fragment_diary" >
+        <action
+            android:id="@+id/action_navigation_diary_to_navigation_activity"
+            app:destination="@id/navigation_activity" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/navigation_activity"
+        android:name="com.example.myhealth.ui.activity.ActivityFragment"
+        android:label="@string/title_notifications"
+        tools:layout="@layout/fragment_activity" >
+   />
+        <action
+            android:id="@+id/action_navigation_activity_to_navigation_notification"
+            app:destination="@id/navigation_notification" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/navigation_notification"
+        android:name="com.example.myhealth.ui.notification.NotificationFragment"
+        android:label="@string/title_notifications"
+        tools:layout="@layout/fragment_notification" />
+
+
+
+</navigation>
