@@ -13,5 +13,13 @@
     <item name="android:textStyle">normal</item>
     </style>
 
+    <style name="DatePickerGreyTheme" parent="Theme.MaterialComponents.Light.Dialog">
+        <item name="colorPrimary">#B3B3B3</item>
+        <item name="colorPrimaryVariant">#B3B3B3</item>
+        <item name="colorAccent">#B3B3B3</item>
+        <item name="android:colorBackground">#E4E4E4</item>
+    </style>
+
+
 
 </resources>

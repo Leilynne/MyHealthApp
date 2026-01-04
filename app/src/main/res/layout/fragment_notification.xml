@@ -12,16 +12,6 @@ xmlns:tools="http://schemas.android.com/tools">
     android:orientation="vertical">
 
     <TextView
-        android:id="@+id/text_notification"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="@string/textview"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
-
-    <TextView
         android:layout_width="311dp"
         android:layout_height="42dp"
         android:layout_gravity="center_horizontal"
@@ -34,7 +24,7 @@ xmlns:tools="http://schemas.android.com/tools">
 
     <com.google.android.material.card.MaterialCardView
         android:layout_width="311dp"
-        android:layout_height="80dp"
+        android:layout_height="70dp"
         android:layout_gravity="center_horizontal"
         android:layout_margin="4dp"
         app:cardCornerRadius="16dp"
@@ -43,7 +33,7 @@ xmlns:tools="http://schemas.android.com/tools">
 
         <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="311dp"
-            android:layout_height="80dp"
+            android:layout_height="70dp"
             android:background="@drawable/bg_card_view_rounded"
             android:padding="0dp">
 
@@ -83,33 +73,32 @@ xmlns:tools="http://schemas.android.com/tools">
             <ImageButton
                 android:id="@+id/btnAddMorningLs"
                 style="@android:style/Widget.ImageButton"
-                android:layout_width="24dp"
-                android:layout_height="24dp"
+                android:layout_width="35dp"
+                android:layout_height="35dp"
                 android:layout_marginStart="13dp"
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:src="@drawable/add1_foreground"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintHorizontal_bias="0.272"
+                app:layout_constraintHorizontal_bias="0.0"
                 app:layout_constraintStart_toEndOf="@+id/btnDeleteMorningLs"
                 app:layout_constraintTop_toTopOf="parent"
-                app:layout_constraintVertical_bias="0.714" />
+                app:layout_constraintVertical_bias="0.514" />
 
             <ImageButton
                 android:id="@+id/btnDeleteMorningLs"
                 style="@android:style/Widget.ImageButton"
-                android:layout_width="24dp"
-                android:layout_height="24dp"
-                android:layout_marginStart="55dp"
+                android:layout_width="35dp"
+                android:layout_height="35dp"
                 android:layout_marginEnd="46dp"
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:src="@drawable/ic_delete_foreground"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintHorizontal_bias="0.277"
+                app:layout_constraintHorizontal_bias="0.725"
                 app:layout_constraintStart_toEndOf="@+id/tvDescriptionMorningLs"
                 app:layout_constraintTop_toTopOf="parent"
-                app:layout_constraintVertical_bias="0.714" />
+                app:layout_constraintVertical_bias="0.542" />
             >
 
 
@@ -119,7 +108,7 @@ xmlns:tools="http://schemas.android.com/tools">
 
     <com.google.android.material.card.MaterialCardView
         android:layout_width="311dp"
-        android:layout_height="80dp"
+        android:layout_height="70dp"
         android:layout_gravity="center_horizontal"
         android:layout_margin="4dp"
         app:cardCornerRadius="16dp"
@@ -128,7 +117,7 @@ xmlns:tools="http://schemas.android.com/tools">
 
         <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="311dp"
-            android:layout_height="80dp"
+            android:layout_height="70dp"
             android:layout_gravity="center_horizontal"
             android:background="@drawable/bg_card_view_rounded"
             android:padding="0dp">
@@ -169,32 +158,31 @@ xmlns:tools="http://schemas.android.com/tools">
             <ImageButton
                 android:id="@+id/btnAddLunchLs"
                 style="@android:style/Widget.ImageButton"
-                android:layout_width="24dp"
-                android:layout_height="24dp"
+                android:layout_width="35dp"
+                android:layout_height="35dp"
                 android:layout_marginStart="80dp"
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:src="@drawable/add1_foreground"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintHorizontal_bias="0.589"
+                app:layout_constraintHorizontal_bias="0.428"
                 app:layout_constraintStart_toEndOf="@+id/tvDescriptionLunchLs"
                 app:layout_constraintTop_toTopOf="parent"
-                app:layout_constraintVertical_bias="0.678" />
+                app:layout_constraintVertical_bias="0.514" />
 
             <ImageButton
                 android:id="@+id/btnDeleteLunchLs"
                 style="@android:style/Widget.ImageButton"
-                android:layout_width="24dp"
-                android:layout_height="24dp"
-                android:layout_marginStart="64dp"
+                android:layout_width="35dp"
+                android:layout_height="35dp"
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:src="@drawable/ic_delete_foreground"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintHorizontal_bias="0.0"
+                app:layout_constraintHorizontal_bias="0.416"
                 app:layout_constraintStart_toEndOf="@+id/tvDescriptionLunchLs"
                 app:layout_constraintTop_toTopOf="parent"
-                app:layout_constraintVertical_bias="0.66" />
+                app:layout_constraintVertical_bias="0.514" />
             >
 
 
@@ -204,7 +192,7 @@ xmlns:tools="http://schemas.android.com/tools">
 
     <com.google.android.material.card.MaterialCardView
         android:layout_width="311dp"
-        android:layout_height="80dp"
+        android:layout_height="70dp"
         android:layout_gravity="center_horizontal"
         android:layout_margin="4dp"
         app:cardCornerRadius="16dp"
@@ -213,7 +201,7 @@ xmlns:tools="http://schemas.android.com/tools">
 
         <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="311dp"
-            android:layout_height="80dp"
+            android:layout_height="70dp"
             android:background="@drawable/bg_card_view_rounded"
             android:padding="0dp">
 
@@ -253,32 +241,31 @@ xmlns:tools="http://schemas.android.com/tools">
             <ImageButton
                 android:id="@+id/btnAddDinnerLs"
                 style="@android:style/Widget.ImageButton"
-                android:layout_width="24dp"
-                android:layout_height="24dp"
+                android:layout_width="35dp"
+                android:layout_height="35dp"
                 android:layout_marginStart="60dp"
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:src="@drawable/add1_foreground"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintHorizontal_bias="0.728"
+                app:layout_constraintHorizontal_bias="0.666"
                 app:layout_constraintStart_toEndOf="@+id/tvDescriptionDinnerLs"
                 app:layout_constraintTop_toTopOf="parent"
-                app:layout_constraintVertical_bias="0.732" />
+                app:layout_constraintVertical_bias="0.514" />
 
             <ImageButton
                 android:id="@+id/btnDeleteDinnerLs"
                 style="@android:style/Widget.ImageButton"
-                android:layout_width="24dp"
-                android:layout_height="24dp"
-                android:layout_marginStart="50dp"
+                android:layout_width="35dp"
+                android:layout_height="35dp"
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:src="@drawable/ic_delete_foreground"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintHorizontal_bias="0.231"
+                app:layout_constraintHorizontal_bias="0.407"
                 app:layout_constraintStart_toEndOf="@+id/tvDescriptionDinnerLs"
                 app:layout_constraintTop_toTopOf="parent"
-                app:layout_constraintVertical_bias="0.714" />
+                app:layout_constraintVertical_bias="0.514" />
             >
 
         </androidx.constraintlayout.widget.ConstraintLayout>
@@ -328,7 +315,7 @@ xmlns:tools="http://schemas.android.com/tools">
 
     <com.google.android.material.card.MaterialCardView
         android:layout_width="311dp"
-        android:layout_height="80dp"
+        android:layout_height="70dp"
         android:layout_gravity="center_horizontal"
         android:layout_margin="4dp"
         app:cardCornerRadius="16dp"
@@ -337,7 +324,7 @@ xmlns:tools="http://schemas.android.com/tools">
 
         <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="311dp"
-            android:layout_height="80dp"
+            android:layout_height="70dp"
             android:background="@drawable/bg_card_view_rounded"
             android:padding="0dp">
 
@@ -384,10 +371,9 @@ xmlns:tools="http://schemas.android.com/tools">
                 android:src="@drawable/ic_ls_foreground"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintHorizontal_bias="0.272"
+                app:layout_constraintHorizontal_bias="0.36"
                 app:layout_constraintStart_toEndOf="@+id/btnDeleteMorningNotification"
-                app:layout_constraintTop_toTopOf="parent"
-                app:layout_constraintVertical_bias="0.714" />
+                app:layout_constraintTop_toTopOf="parent" />
 
             <ImageButton
                 android:id="@+id/btnDeleteMorningNotification"
@@ -400,10 +386,9 @@ xmlns:tools="http://schemas.android.com/tools">
                 android:src="@drawable/ic_ls_delete_foreground"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintHorizontal_bias="0.277"
+                app:layout_constraintHorizontal_bias="0.111"
                 app:layout_constraintStart_toEndOf="@+id/tvDescriptionMorningNotification"
-                app:layout_constraintTop_toTopOf="parent"
-                app:layout_constraintVertical_bias="0.714" />
+                app:layout_constraintTop_toTopOf="parent" />
             >
 
 
@@ -413,7 +398,7 @@ xmlns:tools="http://schemas.android.com/tools">
 
     <com.google.android.material.card.MaterialCardView
         android:layout_width="311dp"
-        android:layout_height="80dp"
+        android:layout_height="70dp"
         android:layout_gravity="center_horizontal"
         android:layout_margin="4dp"
         app:cardCornerRadius="16dp"
@@ -422,7 +407,7 @@ xmlns:tools="http://schemas.android.com/tools">
 
         <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="311dp"
-            android:layout_height="80dp"
+            android:layout_height="70dp"
             android:layout_gravity="center_horizontal"
             android:background="@drawable/bg_card_view_rounded"
             android:padding="0dp">
@@ -473,22 +458,20 @@ xmlns:tools="http://schemas.android.com/tools">
                 app:layout_constraintHorizontal_bias="0.589"
                 app:layout_constraintStart_toEndOf="@+id/tvDescriptionLunchNotification"
                 app:layout_constraintTop_toTopOf="parent"
-                app:layout_constraintVertical_bias="0.678" />
+                app:layout_constraintVertical_bias="0.565" />
 
             <ImageButton
                 android:id="@+id/btnDeleteLunchNotification"
                 style="@android:style/Widget.ImageButton"
-                android:layout_width="24dp"
-                android:layout_height="24dp"
-                android:layout_marginStart="64dp"
+                android:layout_width="30dp"
+                android:layout_height="30dp"
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:src="@drawable/ic_ls_delete_foreground"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintHorizontal_bias="0.0"
+                app:layout_constraintHorizontal_bias="0.46"
                 app:layout_constraintStart_toEndOf="@+id/tvDescriptionLunchNotification"
-                app:layout_constraintTop_toTopOf="parent"
-                app:layout_constraintVertical_bias="0.66" />
+                app:layout_constraintTop_toTopOf="parent" />
             >
 
 
@@ -498,7 +481,7 @@ xmlns:tools="http://schemas.android.com/tools">
 
     <com.google.android.material.card.MaterialCardView
         android:layout_width="311dp"
-        android:layout_height="80dp"
+        android:layout_height="70dp"
         android:layout_gravity="center_horizontal"
         android:layout_margin="4dp"
         app:cardCornerRadius="16dp"
@@ -507,7 +490,7 @@ xmlns:tools="http://schemas.android.com/tools">
 
         <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="311dp"
-            android:layout_height="80dp"
+            android:layout_height="70dp"
             android:background="@drawable/bg_card_view_rounded"
             android:padding="0dp">
 
@@ -556,23 +539,21 @@ xmlns:tools="http://schemas.android.com/tools">
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintHorizontal_bias="0.728"
                 app:layout_constraintStart_toEndOf="@+id/tvDescriptionDinnerNotification"
-                app:layout_constraintTop_toTopOf="parent"
-                app:layout_constraintVertical_bias="0.732" />
+                app:layout_constraintTop_toTopOf="parent" />
 
             <ImageButton
-                android:id="@+id/btnDeleteDinnerNotificaion"
+                android:id="@+id/btnDeleteDinnerNotification"
                 style="@android:style/Widget.ImageButton"
-                android:layout_width="24dp"
-                android:layout_height="24dp"
+                android:layout_width="30dp"
+                android:layout_height="30dp"
                 android:layout_marginStart="50dp"
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:src="@drawable/ic_ls_delete_foreground"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintHorizontal_bias="0.231"
+                app:layout_constraintHorizontal_bias="0.047"
                 app:layout_constraintStart_toEndOf="@+id/tvDescriptionDinnerNotification"
-                app:layout_constraintTop_toTopOf="parent"
-                app:layout_constraintVertical_bias="0.714" />
+                app:layout_constraintTop_toTopOf="parent" />
             >
 
         </androidx.constraintlayout.widget.ConstraintLayout>

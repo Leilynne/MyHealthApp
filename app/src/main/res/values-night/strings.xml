@@ -71,4 +71,5 @@
     <string name="newExercise">Новое упражнение</string>
     <string name="lossKkal">Расход энергии</string>
     <string name="_kkal">ккал</string>
+    <string name="password">Пароль</string>
 </resources>
