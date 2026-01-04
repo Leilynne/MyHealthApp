@@ -2,6 +2,7 @@ package com.example.myhealth.network;
 
 import com.example.myhealth.models.ExerciseDetailResponse;
 import com.example.myhealth.models.ExerciseListResponse;
+import com.example.myhealth.models.ExerciseSession;
 import com.example.myhealth.models.HeartParameterRequest;
 import com.example.myhealth.models.HeartParameterResponse;
 import com.example.myhealth.models.LoginRequest;
@@ -9,8 +10,11 @@ import com.example.myhealth.models.LoginResponse;
 import com.example.myhealth.models.RegisterRequest;
 import com.example.myhealth.models.RegisterResponse;
 import com.example.myhealth.ui.activity.CurrentUserResponse;
+import com.example.myhealth.ui.activity.ExerciseSessionResponse;
+import com.example.myhealth.ui.activity.TodayTotalResponse;
 import com.example.myhealth.ui.heart.HeartParameterListResponse;
 
+import java.util.List;
 import java.util.Map;
 
 import retrofit2.Call;
@@ -76,6 +80,20 @@ public interface ApiService {
     Call<ExerciseDetailResponse> addCustomExercise(
             @Header("Authorization") String bearerToken,
             @Body Map<String, Object> body
+    );
+
+    @GET("/api/exercise-session")
+    @Headers("Content-Type: application/ld+json")
+    Call<ExerciseSessionResponse> getExerciseSessions(
+            @Header("Authorization") String bearerToken,
+            @Query("period") String period
+    );
+
+
+    @GET("/api/exercise-session/today-total")
+    @Headers("Content-Type: application/ld+json")
+    Call<TodayTotalResponse> getTodayTotal(
+            @Header("Authorization") String bearerToken
     );
 
 

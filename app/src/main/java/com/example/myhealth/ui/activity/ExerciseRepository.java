@@ -1,9 +1,15 @@
 package com.example.myhealth.ui.activity;
 
 import android.content.Context;
+
+import com.example.myhealth.models.CalorySession;
 import com.example.myhealth.models.ExerciseDetailResponse;
 import com.example.myhealth.models.ExerciseListResponse;
+import com.example.myhealth.models.ExerciseSession;
 import com.example.myhealth.network.ApiService;
+
+import java.util.List;
+
 import retrofit2.Call;
 
 public class ExerciseRepository {
@@ -32,4 +38,21 @@ public class ExerciseRepository {
         if (token == null) return null;
         return apiService.getExerciseById("Bearer " + token, id);
     }
+
+    public Call<ExerciseSessionResponse> getExerciseSessions(String period) {
+        String token = getToken();
+        if (token == null) return null;
+        return apiService.getExerciseSessions("Bearer " + token, period);
+    }
+
+
+    public Call<TodayTotalResponse> getTodayTotal() {
+        String token = getToken();
+        if (token == null) return null;
+        return apiService.getTodayTotal("Bearer " + token);
+    }
+
+
+
+
 }
