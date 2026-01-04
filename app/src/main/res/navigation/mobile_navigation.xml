@@ -43,6 +43,13 @@
         android:label="@string/title_notifications"
         tools:layout="@layout/fragment_notification" />
 
+    <fragment
+        android:id="@+id/fragment_heart_diary"
+        android:name="com.example.myhealth.ui.heart.HeartDiaryFragment"
+        android:label="Heart Diary"
+        tools:layout="@layout/fragment_heart_diary" />
+
+
 
 
 </navigation>

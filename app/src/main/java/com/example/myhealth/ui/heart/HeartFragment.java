@@ -13,15 +13,15 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
+import androidx.navigation.NavController;
+import androidx.navigation.Navigation;
 
+import com.example.myhealth.R;
 import com.example.myhealth.databinding.FragmentHeartBinding;
 import com.github.mikephil.charting.components.XAxis;
 import com.github.mikephil.charting.data.BarData;
 import com.github.mikephil.charting.data.BarDataSet;
 import com.github.mikephil.charting.data.BarEntry;
-import com.github.mikephil.charting.data.Entry;
-import com.github.mikephil.charting.data.LineData;
-import com.github.mikephil.charting.data.LineDataSet;
 import com.github.mikephil.charting.formatter.IndexAxisValueFormatter;
 
 import java.util.ArrayList;
@@ -51,13 +51,20 @@ public class HeartFragment extends Fragment {
 
         binding = FragmentHeartBinding.inflate(inflater, container, false);
 
+        binding.toHeartDiary.setOnClickListener(v -> {
+            NavController navController = Navigation.findNavController(requireActivity(), R.id.nav_host_fragment_activity_main);
+            navController.navigate(R.id.fragment_heart_diary);
+        });
+
+
+
         setupArmSpinner();
         setupHeartParameterSpinner();
         setupDayWeekMonthSpinner();
         setupButton();
-
         setupSpinnerListeners();
-        reloadChart(); // сразу загружаем график при старте
+
+        reloadChart(); // сразу загружаем график
 
         return binding.getRoot();
     }
@@ -159,7 +166,7 @@ public class HeartFragment extends Fragment {
         String parameter = getSelectedParameter();
 
         heartViewModel.loadHeartParameters(period, data -> {
-            if (!isAdded() || binding == null) return; // защита от падения
+            if (!isAdded() || binding == null) return;
             requireActivity().runOnUiThread(() -> drawChart(data, parameter));
         });
     }
@@ -173,20 +180,28 @@ public class HeartFragment extends Fragment {
             return;
         }
 
-        List<Entry> entries1 = new ArrayList<>();
-        List<Entry> entries2 = new ArrayList<>();
+        List<BarEntry> entries1 = new ArrayList<>();
+        List<BarEntry> entries2 = new ArrayList<>();
         List<String> labels = new ArrayList<>();
+
+        float minY = Float.MAX_VALUE;
+        float maxY = Float.MIN_VALUE;
 
         for (int i = 0; i < data.size(); i++) {
             HeartParameterDto item = data.get(i);
-            String[] parts = item.datetime.split(" ");
-            labels.add(parts.length > 1 ? parts[1] : item.datetime);
+            labels.add(item.datetime.split(" ")[1].substring(0, 5)); // HH:mm
 
+            float x = i;
             if ("АД".equals(parameter)) {
-                entries1.add(new Entry(i, item.systola));
-                entries2.add(new Entry(i, item.diastola));
+                entries1.add(new BarEntry(x, item.systola));
+                entries2.add(new BarEntry(x, item.diastola));
+
+                minY = Math.min(minY, Math.min(item.systola, item.diastola));
+                maxY = Math.max(maxY, Math.max(item.systola, item.diastola));
             } else {
-                entries1.add(new Entry(i, item.heartbeat));
+                entries1.add(new BarEntry(x, item.heartbeat));
+                minY = Math.min(minY, item.heartbeat);
+                maxY = Math.max(maxY, item.heartbeat);
             }
         }
 
@@ -200,38 +215,38 @@ public class HeartFragment extends Fragment {
         xAxis.setPosition(XAxis.XAxisPosition.BOTTOM);
         xAxis.setGranularity(1f);
         xAxis.setValueFormatter(new IndexAxisValueFormatter(labels));
+        xAxis.setLabelRotationAngle(-45f);
+        xAxis.setDrawLabels(true);
+
+        // Авто-масштабирование Y с отступом 10%
+        float offset = (maxY - minY) * 0.2f;
+        if (offset == 0) offset = maxY * 0.2f;
+        binding.heartChart.getAxisLeft().setAxisMinimum(Math.max(0, minY - offset));
+        binding.heartChart.getAxisLeft().setAxisMaximum(maxY + offset);
 
         binding.heartChart.invalidate();
+        binding.heartChart.animateY(100);
     }
 
     @NonNull
-    private static BarData getBarData(String parameter, List<Entry> entries1, List<Entry> entries2) {
+    private static BarData getBarData(String parameter, List<BarEntry> entries1, List<BarEntry> entries2) {
         BarData barData;
 
-        List<BarEntry> barEntries1 = new ArrayList<>();
-        List<BarEntry> barEntries2 = new ArrayList<>();
-
-        for (Entry e : entries1) {
-            barEntries1.add(new BarEntry(e.getX(), e.getY()));
-        }
-        for (Entry e : entries2) {
-            barEntries2.add(new BarEntry(e.getX(), e.getY()));
-        }
-
         if ("АД".equals(parameter)) {
-            BarDataSet systolaSet = new BarDataSet(barEntries1, "Систола");
-            systolaSet.setColor(Color.parseColor("#716A6D"));
-            BarDataSet diastolaSet = new BarDataSet(barEntries2, "Диастола");
-            diastolaSet.setColor(Color.parseColor("#51797d"));
+            BarDataSet systolaSet = new BarDataSet(entries1, "Систола");
+            systolaSet.setColor(Color.parseColor("#486B85"));
+
+            BarDataSet diastolaSet = new BarDataSet(entries2, "Диастола");
+            diastolaSet.setColor(Color.parseColor("#93B4BC"));
 
             barData = new BarData(systolaSet, diastolaSet);
-            barData.setBarWidth(0.1f);
-            barData.groupBars(0f, 0.1f, 0f); // группировка систола/диастола
+            barData.setBarWidth(0.3f);
+            barData.groupBars(0.1f, 0.2f, 0f);
         } else {
-            BarDataSet heartbeatSet = new BarDataSet(barEntries1, "ЧСС");
-            heartbeatSet.setColor(Color.parseColor("#9B4C4C"));
+            BarDataSet heartbeatSet = new BarDataSet(entries1, "ЧСС");
+            heartbeatSet.setColor(Color.parseColor("#486B85"));
             barData = new BarData(heartbeatSet);
-            barData.setBarWidth(0.1f);
+            barData.setBarWidth(0.2f);
         }
 
         return barData;
