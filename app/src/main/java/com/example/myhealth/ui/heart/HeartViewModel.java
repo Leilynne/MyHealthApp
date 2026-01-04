@@ -1,5 +1,7 @@
 package com.example.myhealth.ui.heart;
 
+import static android.content.Context.MODE_PRIVATE;
+
 import android.app.Application;
 import android.widget.Toast;
 
@@ -10,6 +12,9 @@ import com.example.myhealth.network.ApiClient;
 import com.example.myhealth.network.ApiService;
 import com.example.myhealth.models.HeartParameterRequest;
 import com.example.myhealth.models.HeartParameterResponse;
+
+import java.util.List;
+import java.util.function.Consumer;
 
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -23,7 +28,7 @@ public class HeartViewModel extends AndroidViewModel {
 
     public void sendHeartParameters(String arm, int heartbeat, int systola, int diastola) {
         String token = getApplication().getSharedPreferences("MyHealthPrefs", 0)
-                .getString("user_token", null);
+                .getString("auth_token", null);
 
         if (token == null) {
             Toast.makeText(getApplication(), "Нет токена авторизации", Toast.LENGTH_SHORT).show();
@@ -50,4 +55,39 @@ public class HeartViewModel extends AndroidViewModel {
                     }
                 });
     }
+
+    public void loadHeartParameters(
+            String period,
+            Consumer<List<HeartParameterDto>> onSuccess
+    ) {
+        String token = getApplication()
+                .getSharedPreferences("MyHealthPrefs", MODE_PRIVATE)
+                .getString("auth_token", null);
+
+        if (token == null) {
+            Toast.makeText(getApplication(), "Нет токена", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        ApiService apiService = ApiClient.getClient().create(ApiService.class);
+
+        apiService.getHeartParameters("Bearer " + token, period)
+                .enqueue(new Callback<HeartParameterListResponse>() {
+                    @Override
+                    public void onResponse(
+                            Call<HeartParameterListResponse> call,
+                            Response<HeartParameterListResponse> response
+                    ) {
+                        if (response.isSuccessful() && response.body() != null) {
+                            onSuccess.accept(response.body().member);
+                        }
+                    }
+
+                    @Override
+                    public void onFailure(Call<HeartParameterListResponse> call, Throwable t) {
+                        Toast.makeText(getApplication(), "Ошибка загрузки", Toast.LENGTH_SHORT).show();
+                    }
+                });
+    }
+
 }

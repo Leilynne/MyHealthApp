@@ -40,6 +40,7 @@ dependencies {
     implementation libs.lifecycle.viewmodel.ktx
     implementation libs.navigation.fragment
     implementation libs.navigation.ui
+    implementation libs.mpandroidchart
     implementation libs.retrofit
     implementation libs.converter.gson
     testImplementation libs.junit
