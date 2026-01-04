@@ -10,7 +10,7 @@
         android:name="com.example.myhealth.ui.heart.HeartFragment"
         android:label="@string/title_home"
         tools:layout="@layout/fragment_heart" >
-        />
+
         <action
             android:id="@+id/action_navigation_heart_to_navigation_diary"
             app:destination="@id/navigation_diary" />
@@ -31,7 +31,7 @@
         android:name="com.example.myhealth.ui.activity.ActivityFragment"
         android:label="@string/title_notifications"
         tools:layout="@layout/fragment_activity" >
-   />
+
         <action
             android:id="@+id/action_navigation_activity_to_navigation_notification"
             app:destination="@id/navigation_notification" />
@@ -49,6 +49,33 @@
         android:label="Heart Diary"
         tools:layout="@layout/fragment_heart_diary" />
 
+    <fragment
+        android:id="@+id/addExerciseDiaryFragment"
+        android:name="com.example.myhealth.ui.activity.AddExerciseDiaryFragment"
+        android:label="AddExerciseDiary"
+        tools:layout="@layout/add_excersise_diary" />
+    <action
+        android:id="@+id/action_addExerciseDiary_to_exerciseDetail"
+        app:destination="@id/exerciseDetailFragment" />
+    <action
+        android:id="@+id/action_addExerciseDiary_to_newCustomExercise"
+        app:destination="@id/newCustomExerciseFragment" />
+
+
+    <fragment
+        android:id="@+id/exerciseDetailFragment"
+        android:name="com.example.myhealth.ui.activity.ExerciseDetailFragment"
+        tools:layout="@layout/card_exercise" />
+
+
+    <fragment
+        android:id="@+id/newCustomExerciseFragment"
+        android:name="com.example.myhealth.ui.activity.NewCustomExerciseFragment"
+        tools:layout="@layout/new_custom_exercise">
+        <action
+            android:id="@+id/action_newCustomExercise_to_exerciseDetail"
+            app:destination="@id/exerciseDetailFragment" />
+    </fragment>
 
 
 

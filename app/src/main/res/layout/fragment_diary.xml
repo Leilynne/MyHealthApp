@@ -372,7 +372,9 @@
             android:layout_width="156dp"
             android:layout_height="35dp"
             android:layout_gravity="right"
-            android:background="@drawable/bg_edittext_rounded"></Spinner>
+            android:background="@drawable/bg_edittext_rounded">
+
+        </Spinner>
     </LinearLayout>
 
 </FrameLayout>

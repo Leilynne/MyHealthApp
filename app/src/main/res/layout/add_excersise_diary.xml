@@ -27,6 +27,18 @@
         android:drawableEnd="?android:attr/actionModeWebSearchDrawable"
         android:padding="8dp" />
 
+    <Button
+        android:id="@+id/ToAddExercise"
+        style="@style/Widget.AppCompat.Button.Borderless"
+        android:backgroundTint="#C1C1C1"
+        android:layout_width="360dp"
+        android:layout_height="40dp"
+        android:text="Не нашли упражнение? Добавить свое"
+        android:textAppearance="@style/TextAppearance.AppCompat.Body2"
+        android:textColor="#757575"
+        android:textSize="14sp" />
+    <!-- Текст -->
+
     <!-- Список -->
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rvExercises"
@@ -36,24 +48,6 @@
         android:layout_weight="1"
         />
 
-    <!-- Текст -->
-    <TextView
-        android:layout_width="250dp"
-        android:layout_height="33dp"
-        android:text="@string/dontFindExercise"
-        android:textAlignment="center"
-        android:textColor="#5B5B5B"
-        android:textSize="16sp" />
 
-    <!-- Кнопка -->
-    <Button
-        android:id="@+id/ToAddExercise"
-        style="@style/Widget.AppCompat.Button.Borderless"
-        android:layout_width="190dp"
-        android:layout_height="40dp"
-        android:text="@string/addYourExercise"
-        android:textAppearance="@style/TextAppearance.AppCompat.Body2"
-        android:textColor="#757575"
-        android:textSize="14sp" />
 
 </LinearLayout>

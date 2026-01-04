@@ -1,12 +1,17 @@
 package com.example.myhealth.network;
 
+import com.example.myhealth.models.ExerciseDetailResponse;
+import com.example.myhealth.models.ExerciseListResponse;
 import com.example.myhealth.models.HeartParameterRequest;
 import com.example.myhealth.models.HeartParameterResponse;
 import com.example.myhealth.models.LoginRequest;
 import com.example.myhealth.models.LoginResponse;
 import com.example.myhealth.models.RegisterRequest;
 import com.example.myhealth.models.RegisterResponse;
+import com.example.myhealth.ui.activity.CurrentUserResponse;
 import com.example.myhealth.ui.heart.HeartParameterListResponse;
+
+import java.util.Map;
 
 import retrofit2.Call;
 import retrofit2.http.Body;
@@ -14,6 +19,7 @@ import retrofit2.http.GET;
 import retrofit2.http.Header;
 import retrofit2.http.Headers;
 import retrofit2.http.POST;
+import retrofit2.http.Path;
 import retrofit2.http.Query;
 
 public interface ApiService {
@@ -39,6 +45,38 @@ public interface ApiService {
             @Query("period") String period
     );
 
+    @Headers("Content-Type: application/ld+json")
+    @GET("/api/user/current")
+    Call<CurrentUserResponse> getCurrentUser(
+            @Header("Authorization") String bearerToken
+    );
+
+    @Headers("Content-Type: application/ld+json")
+    @GET("/api/exercise")
+    Call<ExerciseListResponse> getExercises(
+            @Header("Authorization") String bearerToken
+    );
+
+    @Headers("Content-Type: application/ld+json")
+    @GET("/api/exercise/{id}")
+    Call<ExerciseDetailResponse> getExerciseById(
+            @Header("Authorization") String bearerToken,
+            @Path("id") int id
+    );
+
+    @Headers("Content-Type: application/ld+json")
+    @POST("/api/exercise-session")
+    Call<Void> addExerciseSession(
+            @Header("Authorization") String bearerToken,
+            @Body Map<String, Object> body
+    );
+
+    @Headers("Content-Type: application/ld+json")
+    @POST("/api/exercise")
+    Call<ExerciseDetailResponse> addCustomExercise(
+            @Header("Authorization") String bearerToken,
+            @Body Map<String, Object> body
+    );
 
 
 
