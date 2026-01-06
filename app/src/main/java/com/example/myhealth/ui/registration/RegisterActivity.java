@@ -75,7 +75,7 @@ public class RegisterActivity extends AppCompatActivity  {
             if (response != null) {
                 getSharedPreferences("MyHealthPrefs", MODE_PRIVATE)
                         .edit()
-                        .putString("user_token", response.getToken())
+                        .putString("auth_token", response.getToken())
                         .apply();
 
                 Intent intent = new Intent(this, MainActivity.class);

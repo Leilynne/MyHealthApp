@@ -9,10 +9,14 @@ import com.example.myhealth.models.LoginRequest;
 import com.example.myhealth.models.LoginResponse;
 import com.example.myhealth.models.RegisterRequest;
 import com.example.myhealth.models.RegisterResponse;
+import com.example.myhealth.models.UserResponse;
 import com.example.myhealth.ui.activity.CurrentUserResponse;
 import com.example.myhealth.ui.activity.ExerciseSessionResponse;
 import com.example.myhealth.ui.activity.TodayTotalResponse;
 import com.example.myhealth.ui.heart.HeartParameterListResponse;
+import com.example.myhealth.ui.notification.MedicationScheduleRequest;
+import com.example.myhealth.ui.notification.MedicationScheduleResponse;
+import com.example.myhealth.ui.notification.MedicineResponse;
 
 import java.util.List;
 import java.util.Map;
@@ -22,6 +26,7 @@ import retrofit2.http.Body;
 import retrofit2.http.GET;
 import retrofit2.http.Header;
 import retrofit2.http.Headers;
+import retrofit2.http.PATCH;
 import retrofit2.http.POST;
 import retrofit2.http.Path;
 import retrofit2.http.Query;
@@ -97,5 +102,35 @@ public interface ApiService {
     );
 
 
+    @Headers("Content-Type: application/ld+json")
+    @GET("/api/medicine")
+    Call<MedicineResponse> getMedicines();
+
+
+    @Headers("Content-Type: application/ld+json")
+    @POST("/api/medication-schedule")
+    Call<MedicationScheduleResponse> addMedicationSchedule(
+            @Header("Authorization") String bearerToken,
+            @Body MedicationScheduleRequest request
+    );
+
+
+    @Headers("Content-Type: application/ld+json")
+    @POST("/api/medication-schedule")
+    Call<MedicationScheduleResponse> addMedicationSchedule(@Body Map<String, Object> body);
+
+    @Headers("Content-Type: application/merge-patch+json")
+    @PATCH("/api/user/edit")
+    Call<CurrentUserResponse> editUser(
+            @Header("Authorization") String bearerToken,
+            @Body Map<String, Object> fields
+    );
+
+    @Headers("Content-Type: application/merge-patch+json")
+    @PATCH("/api/user/edit")
+    Call<CurrentUserResponse> updateUser(
+            @Header("Authorization") String bearerToken,
+            @Body Map<String, Object> body
+    );
 
 }

@@ -46,6 +46,28 @@
             android:name=".ui.notification.NotificationReceiver"
             android:exported="false"/>
 
+
+        <activity android:name=".ui.notification.AddLsDiaryActivity"
+            android:exported="true"
+             />
+
+        <activity android:name=".ui.notification.LsDetailActivity"
+            android:exported="true"
+             />
+
+        <activity
+            android:name=".ui.notification.AddLsListActivity"
+            android:exported="false"/>
+
+        <activity android:name=".ui.notification.ProfileActivity"
+            android:exported="true" />
+
+        <activity android:name=".ui.notification.EditProfileActivity"
+            android:exported="true" />
+
+
+
+
     </application>
 
 </manifest>

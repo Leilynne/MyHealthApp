@@ -127,8 +127,8 @@ public class ActivityViewModel extends ViewModel {
                     return;
                 }
 
-                height = response.body().height;
-                targetWeight.postValue(response.body().targetWeight);
+                height = response.body().getHeight();
+                targetWeight.postValue(response.body().getTargetWeight());
             }
 
             @Override

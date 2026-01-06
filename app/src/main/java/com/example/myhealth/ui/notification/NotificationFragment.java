@@ -2,6 +2,7 @@ package com.example.myhealth.ui.notification;
 
 import android.Manifest;
 import android.annotation.SuppressLint;
+import android.app.Activity;
 import android.app.AlarmManager;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
@@ -17,8 +18,11 @@ import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Button;
 import android.widget.TextView;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.core.app.NotificationManagerCompat;
 import androidx.core.content.ContextCompat;
@@ -27,6 +31,7 @@ import androidx.lifecycle.ViewModelProvider;
 
 import com.example.myhealth.R;
 import com.example.myhealth.databinding.FragmentNotificationBinding;
+import com.example.myhealth.ui.login.LoginActivity;
 import com.example.myhealth.ui.profile.MyProfileActivity;
 
 import java.util.Calendar;
@@ -34,6 +39,7 @@ import java.util.Calendar;
 public class NotificationFragment extends Fragment {
 
     private FragmentNotificationBinding binding;
+    private SharedPreferences prefs;
     private static final String CHANNEL_ID = "reminder_channel";
     private static final String PREFS_NAME = "notification_prefs";
 
@@ -41,18 +47,28 @@ public class NotificationFragment extends Fragment {
     private static final int REQUEST_CODE_LUNCH = 101;
     private static final int REQUEST_CODE_DINNER = 102;
 
+
+
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater,
                              ViewGroup container, Bundle savedInstanceState) {
 
         new ViewModelProvider(this).get(NotificationViewModel.class);
+        View view = inflater.inflate(R.layout.fragment_notification, container, false);
 
         binding = FragmentNotificationBinding.inflate(inflater, container, false);
         View root = binding.getRoot();
 
+        prefs = requireContext().getSharedPreferences("MyHealthPrefs", Context.MODE_PRIVATE);
+        String morningMedicine = prefs.getString("morning_medicine_name", "");
+        String lunchMedicine = prefs.getString("lunch_medicine_name", "");
+        String dinnerMedicine = prefs.getString("dinner_medicine_name", "");
+
+        updateMedicineViews();
         createNotificationChannel();
         requestNotificationPermission();
         loadSavedTimes();
+
 
         binding.btnAddMorningNotification.setOnClickListener(v ->
                 showTimePicker(binding.tvDescriptionMorningNotification,
@@ -79,9 +95,88 @@ public class NotificationFragment extends Fragment {
                 cancelNotification(REQUEST_CODE_DINNER, "dinner_time", binding.tvDescriptionDinnerNotification));
 
         binding.ToProfile.setOnClickListener(v ->
-                startActivity(new Intent(getContext(), MyProfileActivity.class)));
+                startActivity(new Intent(getContext(), ProfileActivity.class)));
+
+        binding.btnAddMorningLs.setOnClickListener(v -> {
+            Intent intent = new Intent(getContext(), AddLsListActivity.class);
+            intent.putExtra("time_of_day", "morning");
+            startActivity(intent);
+        });
+
+        binding.btnAddLunchLs.setOnClickListener(v -> {
+            Intent intent = new Intent(getContext(), AddLsListActivity.class);
+            intent.putExtra("time_of_day", "lunch");
+            startActivity(intent);
+        });
+
+        binding.btnAddDinnerLs.setOnClickListener(v -> {
+            Intent intent = new Intent(getContext(), AddLsListActivity.class);
+            intent.putExtra("time_of_day", "dinner");
+            startActivity(intent);
+        });
+
+
+        binding.btnDeleteMorningLs.setOnClickListener(v -> deleteMedicine("morning"));
+        binding.btnDeleteLunchLs.setOnClickListener(v -> deleteMedicine("lunch"));
+        binding.btnDeleteDinnerLs.setOnClickListener(v -> deleteMedicine("dinner"));
+
+
+        if (!morningMedicine.isEmpty()) {
+            binding.tvDescriptionMorningLs.setText(morningMedicine);
+        }
+
+        if (!lunchMedicine.isEmpty()) {
+            binding.tvDescriptionLunchLs.setText(lunchMedicine);
+        }
+
+        if (!dinnerMedicine.isEmpty()) {
+            binding.tvDescriptionDinnerLs.setText(dinnerMedicine);
+        }
+
+        binding.Exit.setOnClickListener(v -> {
+            requireActivity().getSharedPreferences("MyHealthPrefs", Context.MODE_PRIVATE)
+                    .edit()
+                    .remove("auth_token")
+                    .apply();
+
+            Intent intent = new Intent(getContext(), LoginActivity.class);
+            intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+            startActivity(intent);
+        });
 
         return root;
+    }
+    private final ActivityResultLauncher<Intent> addLsLauncher = registerForActivityResult(
+            new ActivityResultContracts.StartActivityForResult(),
+            result -> {
+                if (result.getResultCode() == Activity.RESULT_OK) {
+                    updateMedicineViews();
+                }
+            }
+    );
+
+
+    private void openAddLsActivity(String timeOfDay) {
+        Intent intent = new Intent(getContext(), AddLsDiaryActivity.class);
+        intent.putExtra("time_of_day", timeOfDay);
+        addLsLauncher.launch(intent);
+    }
+
+    private void deleteMedicine(String timeOfDay) {
+        switch (timeOfDay) {
+            case "morning":
+                binding.tvDescriptionMorningLs.setText("");
+                break;
+            case "lunch":
+                binding.tvDescriptionLunchLs.setText("");
+                break;
+            case "dinner":
+                binding.tvDescriptionDinnerLs.setText("");
+                break;
+        }
+        prefs.edit().remove(timeOfDay + "_medicine_name")
+                .remove(timeOfDay + "_medicine_description")
+                .apply();
     }
 
     private void requestNotificationPermission() {
@@ -93,6 +188,7 @@ public class NotificationFragment extends Fragment {
             }
         }
     }
+
 
     private void showTimePicker(TextView targetTextView, String message, int requestCode, String prefKey) {
         Calendar now = Calendar.getInstance();
@@ -179,6 +275,34 @@ public class NotificationFragment extends Fragment {
 
     }
 
+    private void updateMedicineViews() {
+        SharedPreferences prefs = requireContext().getSharedPreferences("MyHealthPrefs", Context.MODE_PRIVATE);
+
+        binding.tvDescriptionMorningLs.setText(prefs.getString("morning_medicine_name", ""));
+        binding.tvDescriptionLunchLs.setText(prefs.getString("lunch_medicine_name", ""));
+        binding.tvDescriptionDinnerLs.setText(prefs.getString("dinner_medicine_name", ""));
+    }
+    @Override
+    public void onResume() {
+        super.onResume();
+        updateMedicineViews(); // считываем SharedPreferences и обновляем TextView
+    }
+
+
+
+    private void loadSavedMedicines() {
+        SharedPreferences prefs = requireContext().getSharedPreferences("MyHealthPrefs", Context.MODE_PRIVATE);
+
+        String morningDesc = prefs.getString("morning_medicine_description", "");
+        String lunchDesc = prefs.getString("lunch_medicine_description", "");
+        String dinnerDesc = prefs.getString("dinner_medicine_description", "");
+
+        binding.tvDescriptionMorningLs.setText(!morningDesc.isEmpty() ? morningDesc : prefs.getString("morning_medicine_name", ""));
+        binding.tvDescriptionLunchLs.setText(!lunchDesc.isEmpty() ? lunchDesc : prefs.getString("lunch_medicine_name", ""));
+        binding.tvDescriptionDinnerLs.setText(!dinnerDesc.isEmpty() ? dinnerDesc : prefs.getString("dinner_medicine_name", ""));
+    }
+
+
 
     private void cancelNotification(int requestCode, String prefKey, TextView targetTextView) {
         Intent intent = new Intent(requireContext(), NotificationReceiver.class);
@@ -207,6 +331,9 @@ public class NotificationFragment extends Fragment {
             manager.createNotificationChannel(channel);
         }
     }
+
+
+
 
     @Override
     public void onDestroyView() {

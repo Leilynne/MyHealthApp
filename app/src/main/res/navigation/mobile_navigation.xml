@@ -76,7 +76,4 @@
             android:id="@+id/action_newCustomExercise_to_exerciseDetail"
             app:destination="@id/exerciseDetailFragment" />
     </fragment>
-
-
-
 </navigation>

@@ -280,8 +280,8 @@ xmlns:tools="http://schemas.android.com/tools">
             android:id="@+id/viewNotification"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:layout_marginBottom="16dp"
+            android:layout_marginTop="24dp"
+            android:layout_marginBottom="24dp"
             android:hint="@string/notifications"
             android:textColorHint="#2A2A2A"
             android:textSize="16sp"
@@ -289,25 +289,8 @@ xmlns:tools="http://schemas.android.com/tools">
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/btnToDiaryLs" />
+            app:layout_constraintTop_toTopOf="parent" />
 
-        <Button
-            android:id="@+id/btnToDiaryLs"
-            style="@style/Widget.AppCompat.Button.Borderless"
-            android:layout_width="160dp"
-            android:layout_height="33dp"
-            android:layout_marginBottom="4dp"
-            android:text="@string/diaryLs"
-            android:textAllCaps="false"
-            android:textColor="#B3B3B3"
-            android:textSize="12sp"
-            android:textStyle="normal"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintHorizontal_bias="0.498"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintVertical_bias="0.0" />
 
 
     </androidx.constraintlayout.widget.ConstraintLayout>
@@ -569,9 +552,10 @@ xmlns:tools="http://schemas.android.com/tools">
     <Button
         android:id="@+id/ToProfile"
         style="@style/Widget.AppCompat.Button.Borderless"
-        android:layout_width="220dp"
+        android:layout_width="200dp"
         android:layout_height="40dp"
         android:text="@string/myProfileBtn"
+        android:layout_marginTop="24dp"
         android:textAppearance="@style/TextAppearance.AppCompat.Body2"
         android:textColor="#757575"
         android:textSize="14sp" />
@@ -582,6 +566,7 @@ xmlns:tools="http://schemas.android.com/tools">
         android:layout_width="190dp"
         android:layout_height="40dp"
         android:text="@string/exit"
+        android:layout_marginTop="24dp"
         android:textAppearance="@style/TextAppearance.AppCompat.Body2"
         android:textColor="#757575"
         android:textSize="14sp" />

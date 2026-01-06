@@ -44,6 +44,7 @@
         android:id="@+id/dateOfBirthProfileEdit"
         android:layout_width="240dp"
         android:layout_height="40dp"
+        android:layout_marginTop="28dp"
         android:background="@drawable/bg_edittext_rounded"
         android:ems="10"
         android:hint="@string/dateOfBirth"
@@ -51,17 +52,16 @@
         android:textAppearance="@style/TextAppearance.AppCompat.Medium"
         android:textColorHint="#B3B3B3B3"
         android:textSize="16sp"
-        app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintHorizontal_bias="0.497"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.234" />
+        app:layout_constraintTop_toBottomOf="@+id/profileNameEdit" />
 
     <EditText
         android:id="@+id/weightProfileEdit"
         android:layout_width="240dp"
         android:layout_height="40dp"
+        android:layout_marginTop="28dp"
         android:background="@drawable/bg_edittext_rounded"
         android:ems="10"
         android:hint="@string/weight"
@@ -69,17 +69,17 @@
         android:textAppearance="@style/TextAppearance.AppCompat.Medium"
         android:textColorHint="#B3B3B3B3"
         android:textSize="16sp"
-        app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintHorizontal_bias="0.497"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.331" />
+        app:layout_constraintTop_toBottomOf="@+id/dateOfBirthProfileEdit" />
+
 
     <EditText
         android:id="@+id/ProfilePassEdit"
         android:layout_width="240dp"
         android:layout_height="40dp"
+        android:layout_marginTop="28dp"
         android:background="@drawable/bg_edittext_rounded"
         android:ems="10"
         android:hint="@string/pass"
@@ -87,24 +87,21 @@
         android:textAppearance="@style/TextAppearance.AppCompat.Medium"
         android:textColorHint="#B3B3B3B3"
         android:textSize="16sp"
-        app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintHorizontal_bias="0.497"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.432" />
-
+        app:layout_constraintTop_toBottomOf="@+id/weightProfileEdit" />
 
     <Button
         android:id="@+id/saveProfile"
-        style="@style/Widget.Material3.MaterialTimePicker.Button"
+        style="@style/Widget.AppCompat.Button.Borderless"
         android:layout_width="241dp"
-        android:layout_height="34dp"
+        android:layout_height="54dp"
         android:layout_marginTop="317dp"
-        android:layout_marginBottom="42dp"
-        android:background="@drawable/bg_buttons_background"
+        android:layout_marginBottom="52dp"
         android:text="@string/save"
-        android:textColor="#FFFFFF"
+        android:textColor="#999999"
+        android:textColorHighlight="#FFEBEE"
         android:textSize="14sp"
         android:textStyle="normal"
         app:layout_constraintBottom_toBottomOf="parent"

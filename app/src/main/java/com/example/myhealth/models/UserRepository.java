@@ -1,9 +1,10 @@
 package com.example.myhealth.models;
-
 import android.content.Context;
 
 import com.example.myhealth.ui.activity.CurrentUserResponse;
 import com.example.myhealth.network.ApiService;
+
+import java.util.Map;
 
 import retrofit2.Call;
 
@@ -27,5 +28,18 @@ public class UserRepository {
         }
 
         return apiService.getCurrentUser("Bearer " + token);
+    }
+
+
+    public Call<CurrentUserResponse> updateUser(Map<String, Object> updates) {
+        String token = context
+                .getSharedPreferences("MyHealthPrefs", 0)
+                .getString("auth_token", null);
+
+        if (token == null) {
+            return null;
+        }
+
+        return apiService.updateUser("Bearer " + token, updates);
     }
 }
