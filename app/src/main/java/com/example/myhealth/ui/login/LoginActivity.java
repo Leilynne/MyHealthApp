@@ -62,7 +62,7 @@ public class LoginActivity extends AppCompatActivity {
 
 
             } else {
-                Toast.makeText(this, "Ошибка авторизации", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, "Неправильный логин и/или пароль", Toast.LENGTH_SHORT).show();
             }
         });
     }

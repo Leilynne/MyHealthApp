@@ -86,7 +86,7 @@ public class RegisterActivity extends AppCompatActivity  {
 
                 Toast.makeText(this, "Регистрация успешна", Toast.LENGTH_SHORT).show();
             } else {
-                Toast.makeText(this, "Ошибка регистрации", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, "Пользователь с таким emal уже зарегистрирован", Toast.LENGTH_SHORT).show();
             }
         });
     }

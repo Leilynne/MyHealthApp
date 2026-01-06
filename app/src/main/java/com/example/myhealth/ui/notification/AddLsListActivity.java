@@ -1,6 +1,10 @@
 package com.example.myhealth.ui.notification;
 
+
 import android.os.Bundle;
+import android.text.Editable;
+import android.text.TextWatcher;
+import android.widget.EditText;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -20,7 +24,9 @@ public class AddLsListActivity extends AppCompatActivity {
 
     private RecyclerView rv;
     private LsAdapter adapter;
-    private List<Medicine> medicineList;
+    private List<Medicine> allMedicines; // полный список
+    private List<Medicine> medicineList;  // отфильтрованный
+    private EditText etSearchLs;
     private String timeOfDay;
 
     @Override
@@ -33,11 +39,47 @@ public class AddLsListActivity extends AppCompatActivity {
         rv = findViewById(R.id.rvLs);
         rv.setLayoutManager(new LinearLayoutManager(this));
 
+        etSearchLs = findViewById(R.id.etSearchLs);
+
         medicineList = new ArrayList<>();
+        allMedicines = new ArrayList<>();
         adapter = new LsAdapter(this, medicineList, timeOfDay);
         rv.setAdapter(adapter);
 
+        setupSearch();
         loadMedicines();
+    }
+
+    private void setupSearch() {
+        etSearchLs.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+                filterMedicines(s.toString());
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {}
+        });
+    }
+
+    private void filterMedicines(String query) {
+        String lowerQuery = query.trim().toLowerCase();
+        medicineList.clear();
+
+        if (lowerQuery.isEmpty()) {
+            medicineList.addAll(allMedicines);
+        } else {
+            for (Medicine med : allMedicines) {
+                if (med.getName() != null && med.getName().toLowerCase().contains(lowerQuery)) {
+                    medicineList.add(med);
+                }
+            }
+        }
+
+        adapter.notifyDataSetChanged();
     }
 
     private void loadMedicines() {
@@ -47,15 +89,18 @@ public class AddLsListActivity extends AppCompatActivity {
             @Override
             public void onResponse(Call<MedicineResponse> call, Response<MedicineResponse> response) {
                 if (response.isSuccessful() && response.body() != null) {
+                    allMedicines.clear();
+                    allMedicines.addAll(response.body().getMember());
+
                     medicineList.clear();
-                    medicineList.addAll(response.body().getMember());
+                    medicineList.addAll(allMedicines);
+
                     adapter.notifyDataSetChanged();
                 }
             }
 
             @Override
-            public void onFailure(Call<MedicineResponse> call, Throwable t) {
-            }
+            public void onFailure(Call<MedicineResponse> call, Throwable t) {}
         });
     }
 }
