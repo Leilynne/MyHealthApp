@@ -23,6 +23,9 @@ import retrofit2.Response;
 import retrofit2.Retrofit;
 import retrofit2.converter.gson.GsonConverterFactory;
 
+import android.app.DatePickerDialog;
+import java.util.Calendar;
+
 public class EditProfileActivity extends AppCompatActivity {
 
     private EditText profileNameEdit;
@@ -44,6 +47,38 @@ public class EditProfileActivity extends AppCompatActivity {
         ProfilePassEdit = findViewById(R.id.ProfilePassEdit);
         saveProfile = findViewById(R.id.saveProfile);
 
+        dateOfBirthProfileEdit.setOnClickListener(v -> {
+            Calendar calendar = Calendar.getInstance();
+
+            String existingDate = dateOfBirthProfileEdit.getText().toString().trim();
+            if (!existingDate.isEmpty()) {
+                String[] parts = existingDate.split("-");
+                if (parts.length == 3) {
+                    try {
+                        calendar.set(Calendar.YEAR, Integer.parseInt(parts[0]));
+                        calendar.set(Calendar.MONTH, Integer.parseInt(parts[1]) - 1);
+                        calendar.set(Calendar.DAY_OF_MONTH, Integer.parseInt(parts[2]));
+                    } catch (NumberFormatException ignored) {}
+                }
+            }
+
+            int year = calendar.get(Calendar.YEAR);
+            int month = calendar.get(Calendar.MONTH);
+            int day = calendar.get(Calendar.DAY_OF_MONTH);
+
+            DatePickerDialog datePickerDialog = new DatePickerDialog(
+                    EditProfileActivity.this,
+                    R.style.DatePickerGreyTheme,
+                    (view, selectedYear, selectedMonth, selectedDay) -> {
+                        String date = String.format("%04d-%02d-%02d", selectedYear, selectedMonth + 1, selectedDay);
+                        dateOfBirthProfileEdit.setText(date);
+                    },
+                    year, month, day
+            );
+
+            datePickerDialog.show();
+        });
+
         Retrofit retrofit = new Retrofit.Builder()
                 .baseUrl("https://project.nas.hellsingoff.org/")
                 .addConverterFactory(GsonConverterFactory.create())
@@ -51,6 +86,8 @@ public class EditProfileActivity extends AppCompatActivity {
 
         ApiService apiService = retrofit.create(ApiService.class);
         userRepository = new UserRepository(getApplicationContext(), apiService);
+
+
 
         loadCurrentUser();
         setupSaveButton();
