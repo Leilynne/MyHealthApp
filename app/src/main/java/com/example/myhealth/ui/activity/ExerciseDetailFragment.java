@@ -33,7 +33,6 @@ public class ExerciseDetailFragment extends Fragment {
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.card_exercise, container, false);
 
-        // Получаем ID упражнения из аргументов
         Bundle args = getArguments();
         if (args == null || !args.containsKey("exerciseId")) {
             throw new IllegalArgumentException("Exercise ID must be passed to ExerciseDetailFragment");
@@ -46,11 +45,9 @@ public class ExerciseDetailFragment extends Fragment {
         NumberPicker minutesPicker = view.findViewById(R.id.minutesPicker);
         Button saveBtn = view.findViewById(R.id.saveExercise);
 
-        // Настройка редактируемых NumberPicker
         setupNumberPicker(hoursPicker, 0, 23);
         setupNumberPicker(minutesPicker, 0, 59);
 
-        // Загружаем данные упражнения с API
         ExerciseRepository repository = new ExerciseRepository(requireContext(), ApiClient.getApiService());
         Call<ExerciseDetailResponse> call = repository.getExerciseById(exerciseId);
         if (call != null) {
@@ -68,7 +65,6 @@ public class ExerciseDetailFragment extends Fragment {
             });
         }
 
-        // Сохраняем выполнение упражнения
         saveBtn.setOnClickListener(v -> {
             int hours = hoursPicker.getValue();
             int minutes = minutesPicker.getValue();

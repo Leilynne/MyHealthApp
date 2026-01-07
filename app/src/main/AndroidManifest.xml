@@ -3,8 +3,6 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.INTERNET" />
-
-
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
 
@@ -31,12 +29,10 @@
 
         </activity>
 
-        <!-- MAIN -->
         <activity
             android:name=".MainActivity"
             android:exported="false" />
 
-        <!-- REGISTRATION -->
         <activity
             android:name=".ui.registration.RegisterActivity"
             android:exported="false"

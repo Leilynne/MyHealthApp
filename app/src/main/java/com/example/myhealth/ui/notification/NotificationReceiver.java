@@ -34,7 +34,7 @@ public class NotificationReceiver extends BroadcastReceiver {
         if (text == null) return;
 
         NotificationCompat.Builder builder = new NotificationCompat.Builder(context, CHANNEL_ID)
-                .setSmallIcon(R.drawable.ic_launcher_background) // белая иконка
+                .setSmallIcon(R.drawable.ic_launcher_background)
                 .setContentTitle(title)
                 .setContentText(text)
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
@@ -50,7 +50,6 @@ public class NotificationReceiver extends BroadcastReceiver {
 
         notificationManager.notify(requestCode, builder.build());
 
-        // Перепланируем уведомление на следующий день
         Calendar next = Calendar.getInstance();
         next.set(Calendar.HOUR_OF_DAY, intent.getIntExtra("hour", next.get(Calendar.HOUR_OF_DAY)));
         next.set(Calendar.MINUTE, intent.getIntExtra("minute", next.get(Calendar.MINUTE)));

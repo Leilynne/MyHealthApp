@@ -65,7 +65,7 @@ public class HeartFragment extends Fragment {
         setupButton();
         setupSpinnerListeners();
 
-        reloadChart(); // сразу загружаем график
+        reloadChart();
 
         return binding.getRoot();
     }
@@ -219,7 +219,6 @@ public class HeartFragment extends Fragment {
         xAxis.setLabelRotationAngle(-45f);
         xAxis.setDrawLabels(true);
 
-        // Авто-масштабирование Y с отступом 10%
         float offset = (maxY - minY) * 0.2f;
         if (offset == 0) offset = maxY * 0.2f;
         binding.heartChart.getAxisLeft().setAxisMinimum(Math.max(0, minY - offset));

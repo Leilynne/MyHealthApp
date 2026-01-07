@@ -155,7 +155,6 @@ public class NewCustomDishActivity extends AppCompatActivity {
                 if (response.isSuccessful() && response.body() != null) {
                     FoodItem food = response.body();
 
-                    // Передаем все данные в карточку AddDishDiaryActivity
                     Intent intent = new Intent(NewCustomDishActivity.this, AddMealActivity.class);
                     intent.putExtra("food_id", food.getId());
                     intent.putExtra("food_name", food.getName());

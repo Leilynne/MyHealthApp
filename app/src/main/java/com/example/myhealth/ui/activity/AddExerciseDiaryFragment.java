@@ -17,10 +17,8 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.myhealth.R;
-import com.example.myhealth.ui.activity.ExerciseItem;
 import com.example.myhealth.models.ExerciseListResponse;
 import com.example.myhealth.network.ApiClient;
-import com.example.myhealth.ui.activity.ExerciseRepository;
 
 import java.util.ArrayList;
 
@@ -34,8 +32,8 @@ public class AddExerciseDiaryFragment extends Fragment {
     private final ArrayList<ExerciseItem> items = new ArrayList<>();
     private ExerciseAdapter adapter;
 
-    private final ArrayList<ExerciseItem> allItems = new ArrayList<>(); // весь список упражнений
-    private final ArrayList<ExerciseItem> filteredItems = new ArrayList<>(); // фильтрованный для адаптера
+    private final ArrayList<ExerciseItem> allItems = new ArrayList<>();
+    private final ArrayList<ExerciseItem> filteredItems = new ArrayList<>();
 
 
     @Override

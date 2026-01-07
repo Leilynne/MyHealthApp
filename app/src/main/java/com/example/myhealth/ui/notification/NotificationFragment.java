@@ -18,13 +18,11 @@ import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.Button;
 import android.widget.TextView;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
-import androidx.core.app.NotificationManagerCompat;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
@@ -32,7 +30,6 @@ import androidx.lifecycle.ViewModelProvider;
 import com.example.myhealth.R;
 import com.example.myhealth.databinding.FragmentNotificationBinding;
 import com.example.myhealth.ui.login.LoginActivity;
-import com.example.myhealth.ui.profile.MyProfileActivity;
 
 import java.util.Calendar;
 
@@ -244,7 +241,6 @@ public class NotificationFragment extends Fragment {
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             if (!alarmManager.canScheduleExactAlarms()) {
-                // Точное планирование невозможно — уведомление не ставим
                 return;
             }
         }
@@ -285,7 +281,7 @@ public class NotificationFragment extends Fragment {
     @Override
     public void onResume() {
         super.onResume();
-        updateMedicineViews(); // считываем SharedPreferences и обновляем TextView
+        updateMedicineViews();
     }
 
 
@@ -331,8 +327,6 @@ public class NotificationFragment extends Fragment {
             manager.createNotificationChannel(channel);
         }
     }
-
-
 
 
     @Override

@@ -7,7 +7,6 @@ import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.NumberPicker;
-import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
@@ -37,7 +36,6 @@ public class NewCustomExerciseFragment extends Fragment {
         EditText kcalField = view.findViewById(R.id.editTextNumber2);
         Button saveBtn = view.findViewById(R.id.saveNewExercise);
 
-        // Настройка NumberPicker
 
         saveBtn.setOnClickListener(v -> {
             String name = nameField.getText().toString().trim();

@@ -46,11 +46,7 @@ public class ProfileActivity extends AppCompatActivity {
         toEditProfileBtn.setOnClickListener(v -> {
             startActivity(new Intent(ProfileActivity.this, EditProfileActivity.class));
         });
-
-
-
     }
-
 
 
     private void loadUserProfile() {

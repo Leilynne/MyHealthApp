@@ -2,13 +2,9 @@ package com.example.myhealth.ui.activity;
 
 import android.content.Context;
 
-import com.example.myhealth.models.CalorySession;
 import com.example.myhealth.models.ExerciseDetailResponse;
 import com.example.myhealth.models.ExerciseListResponse;
-import com.example.myhealth.models.ExerciseSession;
 import com.example.myhealth.network.ApiService;
-
-import java.util.List;
 
 import retrofit2.Call;
 
@@ -51,8 +47,4 @@ public class ExerciseRepository {
         if (token == null) return null;
         return apiService.getTodayTotal("Bearer " + token);
     }
-
-
-
-
 }

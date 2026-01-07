@@ -5,7 +5,6 @@ import androidx.lifecycle.ViewModel;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.example.myhealth.models.UserRepository;
-import com.example.myhealth.ui.activity.ExerciseRepository;
 public class ActivityViewModelFactory implements ViewModelProvider.Factory {
 
     private final UserRepository repository;

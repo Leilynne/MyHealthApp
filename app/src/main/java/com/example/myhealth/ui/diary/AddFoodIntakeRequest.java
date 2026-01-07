@@ -2,7 +2,7 @@ package com.example.myhealth.ui.diary;
 
 public class AddFoodIntakeRequest {
 
-    private String type; // breakfast / lunch / dinner
+    private String type;
     private int foodId;
     private int amount;
 

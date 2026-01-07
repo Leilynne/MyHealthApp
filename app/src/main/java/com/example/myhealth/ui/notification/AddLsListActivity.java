@@ -24,8 +24,8 @@ public class AddLsListActivity extends AppCompatActivity {
 
     private RecyclerView rv;
     private LsAdapter adapter;
-    private List<Medicine> allMedicines; // полный список
-    private List<Medicine> medicineList;  // отфильтрованный
+    private List<Medicine> allMedicines;
+    private List<Medicine> medicineList;
     private EditText etSearchLs;
     private String timeOfDay;
 

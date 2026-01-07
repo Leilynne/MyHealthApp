@@ -1,6 +1,5 @@
 package com.example.myhealth.models;
 
-
 import com.google.gson.annotations.SerializedName;
 
 public class FoodRequest {

@@ -3,9 +3,6 @@ package com.example.myhealth.ui.activity;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
-
-import com.example.myhealth.ui.activity.ExerciseSessionDto;
-import com.example.myhealth.ui.activity.ExerciseSessionResponse;
 import com.example.myhealth.models.UserRepository;
 
 import java.util.List;

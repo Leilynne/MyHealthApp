@@ -9,7 +9,6 @@ import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.myhealth.R;
-import com.example.myhealth.ui.activity.ExerciseItem;
 
 import java.util.List;
 
@@ -55,7 +54,6 @@ public class ExerciseAdapter extends RecyclerView.Adapter<ExerciseAdapter.ViewHo
             }
         }
 
-        // Добавляем метод для обновления списка
         public void updateList(List<ExerciseItem> newList) {
             items.clear();
             items.addAll(newList);

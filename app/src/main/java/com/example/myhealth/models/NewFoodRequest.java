@@ -2,7 +2,7 @@ package com.example.myhealth.models;
 
 public class NewFoodRequest {
     public String name;
-    public String description; // например можно оставить пустым или заполнить как " "
+    public String description;
     public int proteins;
     public int fats;
     public int carbohydrates;

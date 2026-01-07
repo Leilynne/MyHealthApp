@@ -51,7 +51,6 @@ public class DiaryFragment extends Fragment {
                              Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.fragment_diary, container, false);
 
-        // Инициализация всех view
         tvDescriptionMorning = view.findViewById(R.id.tvDescriptionMorning);
         tvDescriptionLunch = view.findViewById(R.id.tvDescriptionLunch);
         tvDescriptionDinner = view.findViewById(R.id.tvDescriptionDinner);

@@ -17,7 +17,6 @@ import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.myhealth.R;
 import com.example.myhealth.databinding.FragmentActivityBinding;
-import com.example.myhealth.ui.activity.ExerciseSessionDto;
 import com.example.myhealth.models.UserRepository;
 import com.example.myhealth.network.ApiClient;
 import com.github.mikephil.charting.animation.Easing;
@@ -210,7 +209,6 @@ public class ActivityFragment extends Fragment {
             return "";
         }
     }
-
 
 
     @Override

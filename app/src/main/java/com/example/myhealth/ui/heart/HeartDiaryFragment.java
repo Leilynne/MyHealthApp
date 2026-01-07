@@ -82,7 +82,7 @@ public class HeartDiaryFragment extends Fragment {
         int margin = 20;
         int yPosition = 50;
         int rowHeight = 40;
-        int[] columnWidths = {130, 130, 130, 130}; // Время, Систола, Диастола, ЧСС
+        int[] columnWidths = {130, 130, 130, 130};
 
         textPaint.setColor(Color.BLACK);
         textPaint.setTextSize(14);
@@ -97,7 +97,6 @@ public class HeartDiaryFragment extends Fragment {
 
         int x;
 
-        // Заголовки таблицы
         String[] headers = {"Время", "Систола", "Диастола", "ЧСС"};
         x = margin;
         for (int i = 0; i < headers.length; i++) {
@@ -108,7 +107,6 @@ public class HeartDiaryFragment extends Fragment {
 
         yPosition += rowHeight;
 
-        // Данные
         for (HeartParameterDto item : dataList) {
             x = margin;
             String time = item.datetime.split(" ")[1].substring(0, 5);
@@ -125,7 +123,6 @@ public class HeartDiaryFragment extends Fragment {
 
             yPosition += rowHeight;
 
-            // Новая страница, если не помещается
             if (yPosition + rowHeight > pageHeight - margin) {
                 document.finishPage(page);
                 pageInfo = new PdfDocument.PageInfo.Builder(pageWidth, pageHeight, document.getPages().size() + 1).create();

@@ -66,7 +66,7 @@ public class AddMealActivity extends AppCompatActivity {
         super.onActivityResult(requestCode, resultCode, data);
 
         if (requestCode == 102 && resultCode == RESULT_OK) {
-            setResult(RESULT_OK); // прокидываем результат обратно в DiaryFragment
+            setResult(RESULT_OK);
             finish();
         }
     }

@@ -8,7 +8,7 @@ public class FoodIntakeItem {
     private int id;
 
     @SerializedName("type")
-    private String type; // breakfast / lunch / dinner
+    private String type;
 
     @SerializedName("foodId")
     private int foodId;
@@ -17,7 +17,7 @@ public class FoodIntakeItem {
     private String foodName;
 
     @SerializedName("amount")
-    private int amount; // <-- добавляем поле
+    private int amount;
 
     public int getId() {
         return id;

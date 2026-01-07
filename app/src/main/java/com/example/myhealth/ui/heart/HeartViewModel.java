@@ -23,8 +23,6 @@ import okhttp3.Response;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
-import retrofit2.Retrofit;
-import retrofit2.Callback;
 
 public class HeartViewModel extends AndroidViewModel {
 
@@ -34,7 +32,6 @@ public class HeartViewModel extends AndroidViewModel {
         super(application);
     }
 
-    // ------------------- Retrofit: отправка данных -------------------
     public void sendHeartParameters(String arm, int heartbeat, int systola, int diastola) {
         String token = getApplication().getSharedPreferences("MyHealthPrefs", 0)
                 .getString("auth_token", null);
@@ -65,7 +62,6 @@ public class HeartViewModel extends AndroidViewModel {
                 });
     }
 
-    // ------------------- OkHttp: получение данных -------------------
     public interface HeartDataCallback {
         void onDataLoaded(List<HeartParameterDto> data);
     }
@@ -134,6 +130,5 @@ public class HeartViewModel extends AndroidViewModel {
             }
         });
     }
-
 
 }
