@@ -18,6 +18,7 @@ import androidx.navigation.Navigation;
 
 import com.example.myhealth.R;
 import com.example.myhealth.databinding.FragmentHeartBinding;
+import com.github.mikephil.charting.animation.Easing;
 import com.github.mikephil.charting.components.XAxis;
 import com.github.mikephil.charting.data.BarData;
 import com.github.mikephil.charting.data.BarDataSet;
@@ -225,7 +226,9 @@ public class HeartFragment extends Fragment {
         binding.heartChart.getAxisLeft().setAxisMaximum(maxY + offset);
 
         binding.heartChart.invalidate();
-        binding.heartChart.animateY(100);
+        binding.heartChart.animateXY(500, 500);
+        binding.heartChart.animateY(800, Easing.EaseInOutCubic);
+
     }
 
     @NonNull

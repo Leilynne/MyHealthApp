@@ -65,6 +65,16 @@
         <activity android:name=".ui.notification.EditProfileActivity"
             android:exported="true" />
 
+        <activity android:name=".ui.diary.AddMealActivity"
+            android:exported="true" />
+
+        <activity android:name=".ui.diary.AddDishDiaryActivity"
+            android:exported="true" />
+
+        <activity android:name=".ui.diary.NewCustomDishActivity"
+            android:exported="true"/>
+
+
 
 
 

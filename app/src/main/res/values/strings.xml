@@ -81,4 +81,5 @@
     <string name="lossKkal">Расход энергии</string>
     <string name="_kkal">ккал</string>
     <string name="password">Пароль</string>
+    <string name="protein">Белки</string>
 </resources>

@@ -1,28 +1,37 @@
 package com.example.myhealth.network;
 
+import com.example.myhealth.models.BrandResponse;
+import com.example.myhealth.models.CategoryResponse;
 import com.example.myhealth.models.ExerciseDetailResponse;
 import com.example.myhealth.models.ExerciseListResponse;
-import com.example.myhealth.models.ExerciseSession;
+import com.example.myhealth.models.FoodItem;
+import com.example.myhealth.models.FoodListResponse;
+import com.example.myhealth.models.FoodRequest;
+import com.example.myhealth.models.FoodResponse;
 import com.example.myhealth.models.HeartParameterRequest;
 import com.example.myhealth.models.HeartParameterResponse;
 import com.example.myhealth.models.LoginRequest;
 import com.example.myhealth.models.LoginResponse;
+import com.example.myhealth.models.NewFoodRequest;
+import com.example.myhealth.models.NutrientsResponse;
 import com.example.myhealth.models.RegisterRequest;
 import com.example.myhealth.models.RegisterResponse;
-import com.example.myhealth.models.UserResponse;
 import com.example.myhealth.ui.activity.CurrentUserResponse;
 import com.example.myhealth.ui.activity.ExerciseSessionResponse;
 import com.example.myhealth.ui.activity.TodayTotalResponse;
+import com.example.myhealth.ui.diary.AddFoodIntakeRequest;
+import com.example.myhealth.ui.diary.FoodIntakeRequest;
+import com.example.myhealth.ui.diary.FoodIntakeResponse;
 import com.example.myhealth.ui.heart.HeartParameterListResponse;
 import com.example.myhealth.ui.notification.MedicationScheduleRequest;
 import com.example.myhealth.ui.notification.MedicationScheduleResponse;
 import com.example.myhealth.ui.notification.MedicineResponse;
 
-import java.util.List;
 import java.util.Map;
 
 import retrofit2.Call;
 import retrofit2.http.Body;
+import retrofit2.http.DELETE;
 import retrofit2.http.GET;
 import retrofit2.http.Header;
 import retrofit2.http.Headers;
@@ -132,5 +141,66 @@ public interface ApiService {
             @Header("Authorization") String bearerToken,
             @Body Map<String, Object> body
     );
+
+    @GET("api/food-intake")
+    @Headers("Content-Type: application/ld+json")
+    Call<FoodIntakeResponse> getFoodIntake(
+            @Header("Authorization") String bearerToken
+    );
+
+
+    @GET("api/food/{id}")
+    @Headers("Content-Type: application/ld+json")
+    Call<FoodItem> getFoodById(
+            @Path("id") int id,
+            @Header("Authorization") String bearerToken
+    );
+
+    @GET("api/food")
+    @Headers("Content-Type: application/ld+json")
+    Call<FoodListResponse> getAllFood(@Header("Authorization")
+                                  String bearerToken);
+
+    @POST("api/food-intake")
+    @Headers("Content-Type: application/ld+json")
+    Call<FoodIntakeResponse> addFoodIntake(
+            @Header("Authorization") String bearerToken,
+            @Body FoodIntakeRequest body
+    );
+
+    @POST("api/food-intake")
+    @Headers("Content-Type: application/ld+json")
+    Call<FoodIntakeResponse> addFoodIntake(
+            @Header("Authorization") String bearerToken,
+            @Body AddFoodIntakeRequest body
+    );
+
+    @GET("/api/food-intake/nutrients")
+    @Headers("Content-Type: application/ld+json")
+    Call<NutrientsResponse> getNutrients(
+            @Header("Authorization") String bearerToken,
+            @Query("period") String period
+    );
+
+    @GET("/api/brand")
+    @Headers("Content-Type: application/ld+json")
+    Call<BrandResponse> getBrands(@Header("Authorization") String bearerToken);
+
+    @GET("/api/category")
+    @Headers("Content-Type: application/ld+json")
+    Call<CategoryResponse> getCategories(@Header("Authorization") String bearerToken);
+
+    @POST("/api/food")
+    @Headers("Content-Type: application/ld+json")
+    Call<FoodItem> createFood(
+            @Header("Authorization") String bearerToken,
+            @Body FoodRequest request
+    );
+
+    @DELETE("/api/food-intake")
+    @Headers("Content-Type: application/ld+json")
+    Call<Void> deleteFoodIntake(
+            @Header("Authorization") String token,
+            @Query("type") String mealType);
 
 }

@@ -4,16 +4,17 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
 
+import java.util.List;
+
 public class DiaryViewModel extends ViewModel {
 
-    private final MutableLiveData<String> mText;
+    private final MutableLiveData<List<FoodIntakeItem>> foodIntakeLiveData = new MutableLiveData<>();
 
-    public DiaryViewModel() {
-        mText = new MutableLiveData<>();
-        mText.setValue("This is diary fragment");
+    public LiveData<List<FoodIntakeItem>> getFoodIntakeLiveData() {
+        return foodIntakeLiveData;
     }
 
-    public LiveData<String> getText() {
-        return mText;
+    public void setFoodIntake(List<FoodIntakeItem> items) {
+        foodIntakeLiveData.setValue(items);
     }
 }

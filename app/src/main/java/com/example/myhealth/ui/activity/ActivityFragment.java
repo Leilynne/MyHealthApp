@@ -20,6 +20,7 @@ import com.example.myhealth.databinding.FragmentActivityBinding;
 import com.example.myhealth.ui.activity.ExerciseSessionDto;
 import com.example.myhealth.models.UserRepository;
 import com.example.myhealth.network.ApiClient;
+import com.github.mikephil.charting.animation.Easing;
 import com.github.mikephil.charting.components.XAxis;
 import com.github.mikephil.charting.data.BarData;
 import com.github.mikephil.charting.data.BarDataSet;
@@ -126,6 +127,8 @@ public class ActivityFragment extends Fragment {
             binding.barChart.getDescription().setEnabled(false);
             binding.barChart.setFitBars(true);
             binding.barChart.invalidate();
+            binding.barChart.animateXY(500, 500);
+            binding.barChart.animateY(800, Easing.EaseInOutCubic);
         });
 
         TimePeriod[] periods = TimePeriod.values();
