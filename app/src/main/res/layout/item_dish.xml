@@ -6,7 +6,6 @@
     android:padding="12dp"
     android:gravity="center_vertical">
 
-    <!-- Название блюда -->
     <TextView
         android:id="@+id/tvDishName"
         android:layout_width="0dp"
@@ -16,12 +15,11 @@
         android:textSize="16sp"
         android:textColor="#000000"/>
 
-    <!-- Кнопка + -->
     <ImageButton
         android:id="@+id/btnAddDish"
-        android:layout_width="36dp"
-        android:layout_height="36dp"
-        android:src="@android:drawable/ic_input_add"
+        android:layout_width="25dp"
+        android:layout_height="25dp"
+        android:src="@drawable/add_foreground"
         android:background="?attr/selectableItemBackgroundBorderless"
         android:contentDescription="Добавить блюдо"/>
 </LinearLayout>

@@ -6,7 +6,7 @@
     <corners android:radius="16dp" />
 
     <!-- Цвет фона -->
-    <solid android:color="#EDE7F6" />
+    <solid android:color="#F6F6F6" />
 
     <!-- Рамка -->
     <stroke

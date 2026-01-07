@@ -9,18 +9,8 @@ xmlns:tools="http://schemas.android.com/tools">
 <LinearLayout
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:layout_marginTop="50dp"
     android:orientation="vertical">
-
-    <TextView
-        android:layout_width="311dp"
-        android:layout_height="42dp"
-        android:layout_gravity="center_horizontal"
-        android:text="@string/ls"
-        android:textAlignment="center"
-        android:textColor="#858585"
-        android:textSize="24sp">
-
-    </TextView>
 
     <com.google.android.material.card.MaterialCardView
         android:layout_width="311dp"
@@ -557,7 +547,7 @@ xmlns:tools="http://schemas.android.com/tools">
         android:text="@string/myProfileBtn"
         android:layout_marginTop="2dp"
         android:textAppearance="@style/TextAppearance.AppCompat.Body2"
-        android:textColor="#757575"
+        android:textColor="#729969"
         android:textSize="14sp" />
 
     <Button
@@ -568,7 +558,7 @@ xmlns:tools="http://schemas.android.com/tools">
         android:text="@string/exit"
         android:layout_marginTop="2dp"
         android:textAppearance="@style/TextAppearance.AppCompat.Body2"
-        android:textColor="#757575"
+        android:textColor="#729969"
         android:textSize="14sp" />
 
 </LinearLayout>

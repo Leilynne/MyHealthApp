@@ -10,7 +10,7 @@
         android:id="@+id/exportPdfButton"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Выгрузить в PDF"
+        android:text="Скачать в PDF"
         android:layout_margin="16dp"
         android:backgroundTint="@color/teal_700"
         android:textColor="@android:color/white"/>

@@ -5,27 +5,11 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
-    <TextView
-        android:id="@+id/myProfileEdit"
-        android:layout_width="311dp"
-        android:layout_height="42dp"
-        android:layout_marginTop="16dp"
-        android:hint="@string/editProfile"
-        android:textAlignment="center"
-        android:textColor="#858585"
-        android:textSize="24sp"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.026" />
-
     <EditText
         android:id="@+id/profileNameEdit"
         android:layout_width="240dp"
         android:layout_height="40dp"
         android:layout_marginTop="8dp"
-        android:layout_marginBottom="596dp"
         android:background="@drawable/bg_edittext_rounded"
         android:ems="10"
         android:hint="@string/name"
@@ -37,8 +21,8 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintHorizontal_bias="0.497"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/myProfileEdit"
-        app:layout_constraintVertical_bias="0.909" />
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintVertical_bias="0.087" />
 
     <EditText
         android:id="@+id/dateOfBirthProfileEdit"
@@ -100,7 +84,7 @@
         android:layout_marginTop="317dp"
         android:layout_marginBottom="52dp"
         android:text="@string/save"
-        android:textColor="#999999"
+        android:textColor="#729969"
         android:textColorHighlight="#FFEBEE"
         android:textSize="14sp"
         android:textStyle="normal"

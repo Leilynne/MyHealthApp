@@ -8,7 +8,7 @@
     <fragment
         android:id="@+id/navigation_heart"
         android:name="com.example.myhealth.ui.heart.HeartFragment"
-        android:label="@string/title_home"
+        android:label="АД / ЧСС"
         tools:layout="@layout/fragment_heart" >
 
         <action
@@ -19,7 +19,7 @@
     <fragment
         android:id="@+id/navigation_diary"
         android:name="com.example.myhealth.ui.diary.DiaryFragment"
-        android:label="@string/title_dashboard"
+        android:label="Дневник питания"
         tools:layout="@layout/fragment_diary" >
         <action
             android:id="@+id/action_navigation_diary_to_navigation_activity"
@@ -29,7 +29,7 @@
     <fragment
         android:id="@+id/navigation_activity"
         android:name="com.example.myhealth.ui.activity.ActivityFragment"
-        android:label="@string/title_notifications"
+        android:label="Активность"
         tools:layout="@layout/fragment_activity" >
 
         <action
@@ -40,19 +40,19 @@
     <fragment
         android:id="@+id/navigation_notification"
         android:name="com.example.myhealth.ui.notification.NotificationFragment"
-        android:label="@string/title_notifications"
+        android:label="Прием лекарств"
         tools:layout="@layout/fragment_notification" />
 
     <fragment
         android:id="@+id/fragment_heart_diary"
         android:name="com.example.myhealth.ui.heart.HeartDiaryFragment"
-        android:label="Heart Diary"
+        android:label="Выгрузка измерений"
         tools:layout="@layout/fragment_heart_diary" />
 
     <fragment
         android:id="@+id/addExerciseDiaryFragment"
         android:name="com.example.myhealth.ui.activity.AddExerciseDiaryFragment"
-        android:label="AddExerciseDiary"
+        android:label="Добавить упражнение"
         tools:layout="@layout/add_excersise_diary" />
     <action
         android:id="@+id/action_addExerciseDiary_to_exerciseDetail"
@@ -65,13 +65,15 @@
     <fragment
         android:id="@+id/exerciseDetailFragment"
         android:name="com.example.myhealth.ui.activity.ExerciseDetailFragment"
-        tools:layout="@layout/card_exercise" />
+        tools:layout="@layout/card_exercise"
+        android:label="Карточка упражнения"/>
 
 
     <fragment
         android:id="@+id/newCustomExerciseFragment"
         android:name="com.example.myhealth.ui.activity.NewCustomExerciseFragment"
-        tools:layout="@layout/new_custom_exercise">
+        tools:layout="@layout/new_custom_exercise"
+        android:label="Новое упражнение">
         <action
             android:id="@+id/action_newCustomExercise_to_exerciseDetail"
             app:destination="@id/exerciseDetailFragment" />

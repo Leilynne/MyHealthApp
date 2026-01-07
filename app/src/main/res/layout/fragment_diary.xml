@@ -13,17 +13,6 @@
         android:layout_height="match_parent"
         android:orientation="vertical">
 
-        <TextView
-            android:layout_width="311dp"
-            android:layout_height="42dp"
-            android:layout_gravity="center_horizontal"
-            android:text="@string/diaryFood"
-            android:textAlignment="center"
-            android:textColor="#858585"
-            android:textSize="24sp">
-
-        </TextView>
-
         <com.google.android.material.card.MaterialCardView
             android:layout_width="311dp"
             android:layout_height="80dp"
@@ -326,9 +315,9 @@
         <com.github.mikephil.charting.charts.PieChart
             android:id="@+id/nutrientsPieChart"
             android:layout_width="match_parent"
-            android:layout_height="250dp"
+            android:layout_height="300dp"
             android:layout_gravity="bottom"
-            android:layout_marginTop="45dp"/>
+            android:layout_marginTop="30dp"/>
     </LinearLayout>
 
 
