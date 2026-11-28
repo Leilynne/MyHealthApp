@@ -129,57 +129,6 @@ myhealthapp-ci:docker://myhealthapp-ci-job:local,myhealthapp-gate:docker://myhea
 находятся в отдельном Android image; Gradle 8.9 запускается через Wrapper с SHA-256.
 SDK image принимает Android SDK licenses при сборке.
 
-## Применение настроек репозитория Forgejo
-
-Используйте административный API-токен с `write:repository`.
-Команды ниже предназначены для zsh; ввод токена скрыт и не сохраняется в history:
-
-```bash
-read -rs 'FORGEJO_TOKEN?Forgejo admin token: '; echo
-export FORGEJO_TOKEN
-python3 scripts/ci/configure-forgejo.py enable-actions
-python3 scripts/ci/configure-forgejo.py configure-queue \
-  --protocol-file /tmp/myhealthapp-shared-queue.json
-```
-
-Команды включают Actions, Packages, Pull Requests и сохраняют параметры текущей
-общей очереди как repository variables. После переименования инфраструктурных
-идентификаторов повторно прочитайте протокол с `serv` и выполните `configure-queue`.
-Сначала приведите все проекты к одному протоколу, затем возобновите тяжёлые задачи.
-
-В **Settings → Actions → Secrets** добавьте `PACKAGES_TOKEN`: отдельный токен
-владельца пакетов `Leilynne` с `write:package`. Только шаг публикации после push
-получает этот токен; в PR шаги он не передаётся. Временный токен Actions для
-публикации не используется. Изменять workflow должны только доверенные участники.
-
-Загрузите изменения в отдельную ветку и откройте PR в Forgejo:
-
-```bash
-git switch -c codex/forgejo-ci-dependabot
-git add .forgejo .github .gitignore scripts/ci infra/ci docs/ci-cd.md gradlew gradlew.bat gradle/wrapper
-git commit -m "ci: add queued MyHealthApp Forgejo pipeline and Dependabot"
-git push -u origin codex/forgejo-ci-dependabot
-```
-
-После успешного PR workflow включите защиту `master`:
-
-```bash
-python3 scripts/ci/configure-forgejo.py protect --sha <PR_HEAD_SHA>
-unset FORGEJO_TOKEN
-```
-
-Скрипт проверяет успешный контекст `MyHealthApp CI / CI · Required checks (pull_request)`
-до изменения правила и повторно читает настройки после записи. Если сервер
-сообщает другое имя статуса, перенесите точное имя gate из ответа в
-`.forgejo/branch-protection.json`. Прямые push запрещаются, включая deploy keys;
-требуются успешная gate и актуальная ветка PR. Правило учитывает отклонённые review
-и применяется к администраторам. Новые обязательные approvals не добавляются;
-существующие более строгие требования и дополнительные статусы сохраняются.
-При пересекающихся правилах проверьте их приоритет в Forgejo UI.
-
-После мержа проверьте успешную публикацию и пакет на
-`https://forgejo.hellsingoff.org/Leilynne/-/packages`.
-
 ## Dependabot в GitHub-зеркале
 
 `.github/dependabot.yml` проверяет Gradle/version catalog и GitHub Actions по
@@ -220,7 +169,6 @@ Version updates включаются наличием конфигурации �
 JAVA_HOME=/path/to/jdk-17 ANDROID_HOME=/path/to/android-sdk \
   ./gradlew --no-daemon :app:lintDebug :app:testDebugUnitTest :app:assembleDebug :app:assembleRelease
 bash -n scripts/ci/*.sh
-python3 scripts/ci/configure-forgejo.py --help
 ```
 
 Справка: [Forgejo Actions](https://forgejo.org/docs/latest/user/actions/reference/),
