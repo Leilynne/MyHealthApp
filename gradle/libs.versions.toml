@@ -11,7 +11,7 @@ lifecycleViewmodelKtx = "2.9.0"
 mpandroidchart = "v3.1.0"
 navigationFragment = "2.9.0"
 navigationUi = "2.9.0"
-retrofit = "2.9.0"
+retrofit = "3.0.0"
 
 [libraries]
 converter-gson = { module = "com.squareup.retrofit2:converter-gson", version.ref = "retrofit" }
