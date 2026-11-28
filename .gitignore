@@ -1,0 +1,13 @@
+# Local Android/Gradle and IDE state
+.gradle/
+.kotlin/
+.idea/
+*.iml
+local.properties
+**/build/
+captures/
+*.apk
+*.aab
+*.jks
+*.keystore
+.DS_Store
