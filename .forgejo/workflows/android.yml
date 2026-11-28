@@ -1,0 +1,54 @@
+name: MyHealthApp CI
+
+on:
+  pull_request:
+    branches: [master]
+  push:
+    branches: [master]
+
+concurrency:
+  group: myhealthapp-ci-${{ forgejo.ref }}
+  cancel-in-progress: false
+
+jobs:
+  android-quality:
+    name: Android · Lint, tests & APKs
+    runs-on: myhealthapp-ci
+    # 40m shared queue + 60m Gradle + 50m copy, publication and cleanup.
+    timeout-minutes: 150
+    env:
+      CI_LOCK_WAIT_SECONDS: "2400"
+    steps:
+      - uses: https://github.com/actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Test shared queue compatibility
+        run: python3 -m unittest discover -s scripts/ci -p "test_*.py" -v
+      - name: Wait for shared capacity and check Android client
+        env:
+          CI_SHARED_LOCK_NAME: ${{ vars.CI_SHARED_LOCK_NAME }}
+          CI_SHARED_LABEL_PREFIX: ${{ vars.CI_SHARED_LABEL_PREFIX }}
+          CI_SHARED_TICKET_PREFIX: ${{ vars.CI_SHARED_TICKET_PREFIX }}
+        run: bash scripts/ci/android-check.sh
+      - name: Publish APKs and checksums after merge
+        if: forgejo.event_name == 'push' && forgejo.ref == 'refs/heads/master'
+        env:
+          FORGEJO_SERVER_URL: ${{ forgejo.server_url }}
+          FORGEJO_REPOSITORY_OWNER: ${{ forgejo.repository_owner }}
+          CI_COMMIT_SHA: ${{ forgejo.sha }}
+          CI_RUN_NUMBER: ${{ forgejo.run_number }}
+          CI_RUN_ATTEMPT: ${{ forgejo.run_attempt }}
+          PACKAGES_TOKEN: ${{ secrets.PACKAGES_TOKEN }}
+        run: bash scripts/ci/publish-packages.sh
+
+  ci-required:
+    name: CI · Required checks
+    if: always()
+    needs: [android-quality]
+    runs-on: myhealthapp-gate
+    timeout-minutes: 5
+    steps:
+      - name: Require successful Android checks
+        env:
+          QUALITY_RESULT: ${{ needs.android-quality.result }}
+        run: test "$QUALITY_RESULT" = success

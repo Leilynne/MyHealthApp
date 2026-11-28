@@ -1,0 +1,21 @@
+# Register serv-myhealthapp-ci in Leilynne/MyHealthApp, with CI and gate labels.
+log:
+  level: info
+runner:
+  file: /data/.runner
+  capacity: 1
+  timeout: 3h
+  shutdown_timeout: 30m
+  fetch_interval: 5s
+  envs:
+    # Matches the existing isolated DinD network on serv; never the host socket.
+    DOCKER_HOST: tcp://172.20.0.2:2375
+  labels:
+    - myhealthapp-ci:docker://myhealthapp-ci-job:local
+    - myhealthapp-gate:docker://myhealthapp-ci-job:local
+cache:
+  enabled: false
+container:
+  force_pull: false
+  docker_host: "-"
+  options: --memory=512m --cpus=1

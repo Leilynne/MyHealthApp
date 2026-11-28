@@ -1,0 +1,21 @@
+# Merge this service into ~/forgejo-runner/compose.yaml on serv.
+# Keep the existing shared network and SSD-guarded systemd lifecycle.
+services:
+  myhealthapp-ci:
+    image: data.forgejo.org/forgejo/runner:13.1.0@sha256:c4af85fd9f0dd03788676a534781a87c71aa2c6a37737143e017eb94d4312952
+    container_name: forgejo-runner-myhealthapp
+    user: "1000:1000"
+    working_dir: /data
+    environment:
+      DOCKER_HOST: tcp://docker-daemon:2375
+    command: ["forgejo-runner", "daemon", "--config", "/data/config.yaml"]
+    volumes:
+      - ./myhealthapp-ci:/data
+    networks: [ci]
+    depends_on:
+      docker-daemon:
+        condition: service_healthy
+    mem_limit: 256m
+    cpus: 0.5
+    restart: "no"
+    stop_grace_period: 31m

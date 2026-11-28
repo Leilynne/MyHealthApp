@@ -11,3 +11,5 @@ captures/
 *.jks
 *.keystore
 .DS_Store
+dist/
+__pycache__/
