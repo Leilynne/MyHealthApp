@@ -1,16 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<com.google.android.material.card.MaterialCardView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:padding="8dp"
-    android:orientation="vertical">
-
-    <TextView
-        android:id="@+id/tvItemNameLs"
+    style="@style/Widget.MyHealth.Card"
+    android:foreground="?attr/selectableItemBackground">
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Название лекарства"
-        android:textSize="18sp"
-        android:textColor="#000000"
-        android:padding="4dp"/>
-</LinearLayout>
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:padding="16dp">
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:id="@+id/tvItemNameLs"
+            style="@style/Text.MyHealth.Body"
+            android:text=""
+            android:layout_weight="1"
+            android:minHeight="48dp"
+            android:gravity="center_vertical" />
+    </LinearLayout>
+</com.google.android.material.card.MaterialCardView>

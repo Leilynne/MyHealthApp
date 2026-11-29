@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="match_parent" android:layout_height="match_parent" android:fitsSystemWindows="true" android:background="@color/app_background">
+  <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:padding="@dimen/screen_padding">
+    <com.google.android.material.textfield.TextInputLayout android:layout_width="match_parent" android:layout_height="wrap_content" style="@style/Widget.MyHealth.Field" android:hint="@string/searchDish" app:endIconMode="clear_text">
+      <com.google.android.material.textfield.TextInputEditText android:id="@+id/etSearch" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="text" android:singleLine="true" android:imeOptions="actionSearch" />
+    </com.google.android.material.textfield.TextInputLayout>
+    <ProgressBar android:id="@+id/foodProgress" style="?android:attr/progressBarStyleHorizontal" android:layout_width="match_parent" android:layout_height="4dp" android:indeterminate="true" />
+    <TextView android:id="@+id/foodStatus" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:accessibilityLiveRegion="polite" />
+    <com.google.android.material.button.MaterialButton style="@style/Widget.MyHealth.Button.Outlined" android:textColor="@color/food_action" app:strokeColor="@color/food_action" android:id="@+id/retryFood" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/retry_action" android:visibility="gone" />
+    <androidx.recyclerview.widget.RecyclerView android:id="@+id/rvDishes" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:layout_marginTop="12dp" android:clipToPadding="false" />
+    <com.google.android.material.button.MaterialButton style="@style/Widget.MyHealth.Button" android:id="@+id/toAddDish" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="52dp" android:text="@string/addyourDish" app:cornerRadius="16dp" app:backgroundTint="@color/food_button_background" android:textColor="@color/food_button_text" />
+  </LinearLayout>
+</FrameLayout>

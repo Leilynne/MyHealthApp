@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" ?>
 <resources>
     <color name="purple_200">#CFD8DF</color>
     <color name="purple_500">#A1C0C2</color>
@@ -11,6 +11,16 @@
     <color name="fat_color">#116062</color>
     <color name="carb_color">#009090</color>
     <color name="dark_gray">#CFD8DF</color>
-
     <color name="food_action">#246B5B</color>
+    <color name="app_background">#F5F8F6</color>
+    <color name="app_surface">#FFFFFF</color>
+    <color name="app_surface_variant">#E8F0EB</color>
+    <color name="app_text">#182F29</color>
+    <color name="app_text_secondary">#52675E</color>
+    <color name="app_outline">#B8CCC1</color>
+    <color name="app_error">#AF3939</color>
+    <color name="app_on_action">#FFFFFF</color>
+    <color name="app_action_disabled">#DDE6E0</color>
+    <color name="app_on_disabled">#526159</color>
+    <color name="chart_secondary">#7A9EBC</color>
 </resources>

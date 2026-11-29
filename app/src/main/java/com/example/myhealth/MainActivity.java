@@ -36,4 +36,9 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
+    @Override
+    public boolean onSupportNavigateUp() {
+        NavController controller = Navigation.findNavController(this, R.id.nav_host_fragment_activity_main);
+        return controller.navigateUp() || super.onSupportNavigateUp();
+    }
 }
