@@ -8,7 +8,7 @@ on:
 
 concurrency:
   group: myhealthapp-ci-${{ forgejo.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   android-quality:
