@@ -104,8 +104,8 @@ public class AddDishDiaryActivity extends AppCompatActivity {
 
         int amount;
         try {
-            amount = Integer.parseInt(amountStr);
-        } catch (NumberFormatException e) {
+            amount = com.example.myhealth.validation.DecimalInput.positiveInt(amountStr);
+        } catch (IllegalArgumentException e) {
             Toast.makeText(this, "Неверное количество", Toast.LENGTH_SHORT).show();
             return;
         }
@@ -117,11 +117,13 @@ public class AddDishDiaryActivity extends AppCompatActivity {
 
         AddFoodIntakeRequest body = new AddFoodIntakeRequest(mealType, foodId, amount);
 
+        saveNewDish.setEnabled(false);
         ApiClient.getApiService()
                 .addFoodIntake("Bearer " + token, body)
                 .enqueue(new Callback<FoodIntakeResponse>() {
                     @Override
                     public void onResponse(Call<FoodIntakeResponse> call, Response<FoodIntakeResponse> response) {
+                        saveNewDish.setEnabled(true);
                         if (response.isSuccessful()) {
                             Toast.makeText(AddDishDiaryActivity.this,
                                     "Блюдо добавлено", Toast.LENGTH_SHORT).show();
@@ -135,6 +137,7 @@ public class AddDishDiaryActivity extends AppCompatActivity {
 
                     @Override
                     public void onFailure(Call<FoodIntakeResponse> call, Throwable t) {
+                        saveNewDish.setEnabled(true);
                         Toast.makeText(AddDishDiaryActivity.this,
                                 "Ошибка сети", Toast.LENGTH_SHORT).show();
                     }

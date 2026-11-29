@@ -16,7 +16,7 @@ public class ActivityViewModel extends ViewModel {
     private final UserRepository repository;
     private final ExerciseRepository exerciseRepository;
 
-    private final MutableLiveData<Integer> targetWeight = new MutableLiveData<>();
+    private final MutableLiveData<Double> targetWeight = new MutableLiveData<>();
     private final MutableLiveData<Double> imt = new MutableLiveData<>();
 
     private final MutableLiveData<List<ExerciseSessionDto>> caloriesGraph =
@@ -57,7 +57,7 @@ public class ActivityViewModel extends ViewModel {
     }
 
 
-    public LiveData<Integer> getTargetWeight() {
+    public LiveData<Double> getTargetWeight() {
         return targetWeight;
     }
 
@@ -104,7 +104,9 @@ public class ActivityViewModel extends ViewModel {
             return;
         }
 
-        double weight = Double.parseDouble(weightText);
+        double weight;
+        try { weight = com.example.myhealth.validation.DecimalInput.parse(weightText); }
+        catch (IllegalArgumentException error) { imt.setValue(null); return; }
         double h = height / 100.0;
         imt.setValue(weight / (h * h));
     }

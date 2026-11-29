@@ -103,7 +103,9 @@ public class EditProfileActivity extends AppCompatActivity {
             }
 
             @Override
-            public void onFailure(Call<CurrentUserResponse> call, Throwable t) { }
+            public void onFailure(Call<CurrentUserResponse> call, Throwable t) {
+                Toast.makeText(EditProfileActivity.this, R.string.request_failed, Toast.LENGTH_LONG).show();
+            }
         });
     }
 
@@ -112,19 +114,36 @@ public class EditProfileActivity extends AppCompatActivity {
             String name = profileNameEdit.getText().toString().trim();
             String dateOfBirth = dateOfBirthProfileEdit.getText().toString().trim();
             String weightStr = weightProfileEdit.getText().toString().trim();
-            String password = ProfilePassEdit.getText().toString().trim();
+            String password = ProfilePassEdit.getText().toString();
 
             Map<String, Object> body = new HashMap<>();
             if (!name.isEmpty()) body.put("name", name);
             if (!dateOfBirth.isEmpty()) body.put("dateOfBirth", dateOfBirth);
-            if (!weightStr.isEmpty()) body.put("targetWeight", Integer.parseInt(weightStr));
+            if (!weightStr.isEmpty()) {
+                try {
+                    body.put("targetWeight", com.example.myhealth.validation.DecimalInput.parse(weightStr));
+                    weightProfileEdit.setError(null);
+                } catch (IllegalArgumentException error) { weightProfileEdit.setError(error.getMessage()); return; }
+            }
             if (!password.isEmpty()) body.put("password", password);
 
             Call<CurrentUserResponse> call = userRepository.updateUser(body);
+            if (call == null) return;
+            saveProfile.setEnabled(false);
             call.enqueue(new Callback<CurrentUserResponse>() {
                 @Override
                 public void onResponse(Call<CurrentUserResponse> call, Response<CurrentUserResponse> response) {
+                    saveProfile.setEnabled(true);
                     if (response.isSuccessful() && response.body() != null) {
+                        if (!password.isEmpty()) {
+                            com.example.myhealth.network.ApiClient.clearSession();
+                            Intent login = new Intent(EditProfileActivity.this, com.example.myhealth.ui.login.LoginActivity.class);
+                            login.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                            Toast.makeText(EditProfileActivity.this, R.string.password_changed_sign_in, Toast.LENGTH_LONG).show();
+                            startActivity(login);
+                            finish();
+                            return;
+                        }
                         CurrentUserResponse updatedUser = response.body();
                         Intent intent = new Intent(EditProfileActivity.this, ProfileActivity.class);
                         intent.putExtra("name", updatedUser.getName());
@@ -134,11 +153,14 @@ public class EditProfileActivity extends AppCompatActivity {
                         Toast.makeText(EditProfileActivity.this, "Профиль успешно обновлен", Toast.LENGTH_SHORT).show();
                         startActivity(intent);
                         finish();
-                    }
+                    } else { Toast.makeText(EditProfileActivity.this, R.string.request_failed, Toast.LENGTH_LONG).show(); }
                 }
 
                 @Override
-                public void onFailure(Call<CurrentUserResponse> call, Throwable t) { }
+                public void onFailure(Call<CurrentUserResponse> call, Throwable t) {
+                    saveProfile.setEnabled(true);
+                    Toast.makeText(EditProfileActivity.this, R.string.request_failed, Toast.LENGTH_LONG).show();
+                }
             });
         });
     }
