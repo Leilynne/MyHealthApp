@@ -1,67 +1,157 @@
 <?xml version="1.0" encoding="utf-8"?>
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:layout_width="match_parent" android:layout_height="match_parent"
-    android:fitsSystemWindows="true" android:background="?android:attr/colorBackground">
-    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent"
-        android:orientation="vertical" android:padding="20dp">
-
-    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:text="@string/food_form_title" android:textAppearance="@style/TextAppearance.MaterialComponents.Headline5" />
-    <ScrollView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
-        android:fillViewport="true" android:layout_marginTop="12dp">
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
-    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:text="@string/food_form_hint" android:layout_marginBottom="16dp" />
-    <com.google.android.material.textfield.TextInputLayout
-        android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="12dp"
-        style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox" android:hint="@string/food_name_label">
-        <com.google.android.material.textfield.TextInputEditText android:id="@+id/nameDish"
-            android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:inputType="textCapSentences" android:singleLine="true" android:maxLength="255"
-            android:imeOptions="actionNext" />
-    </com.google.android.material.textfield.TextInputLayout>
-    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/food_brand_label" android:labelFor="@id/brandSpinner" />
-    <Spinner android:id="@+id/brandSpinner" android:layout_width="match_parent" android:layout_height="52dp" android:layout_marginBottom="12dp" />
-    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/food_category_label" android:labelFor="@id/categorySpinner" />
-    <Spinner android:id="@+id/categorySpinner" android:layout_width="match_parent" android:layout_height="52dp" android:layout_marginBottom="12dp" />
-    <com.google.android.material.textfield.TextInputLayout
-        android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="12dp"
-        style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox" android:hint="@string/food_calories_label">
-        <com.google.android.material.textfield.TextInputEditText android:id="@+id/caloriesInput"
-            android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:inputType="number" android:digits="0123456789,." android:singleLine="true" android:maxLength="10"
-            android:imeOptions="actionNext" />
-    </com.google.android.material.textfield.TextInputLayout>
-    <com.google.android.material.textfield.TextInputLayout
-        android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="12dp"
-        style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox" android:hint="@string/food_protein_label">
-        <com.google.android.material.textfield.TextInputEditText android:id="@+id/proteinsInput"
-            android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:inputType="numberDecimal" android:digits="0123456789,." android:singleLine="true" android:maxLength="10"
-            android:imeOptions="actionNext" />
-    </com.google.android.material.textfield.TextInputLayout>
-    <com.google.android.material.textfield.TextInputLayout
-        android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="12dp"
-        style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox" android:hint="@string/food_fat_label">
-        <com.google.android.material.textfield.TextInputEditText android:id="@+id/fatsInput"
-            android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:inputType="numberDecimal" android:digits="0123456789,." android:singleLine="true" android:maxLength="10"
-            android:imeOptions="actionNext" />
-    </com.google.android.material.textfield.TextInputLayout>
-    <com.google.android.material.textfield.TextInputLayout
-        android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="12dp"
-        style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox" android:hint="@string/food_carbs_label">
-        <com.google.android.material.textfield.TextInputEditText android:id="@+id/carbsInput"
-            android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:inputType="numberDecimal" android:digits="0123456789,." android:singleLine="true" android:maxLength="10"
-            android:imeOptions="actionNext" />
-    </com.google.android.material.textfield.TextInputLayout>
-    </LinearLayout></ScrollView>
-    <com.google.android.material.button.MaterialButton style="@style/Widget.MaterialComponents.Button.OutlinedButton" android:textColor="@color/food_action" app:strokeColor="@color/food_action" android:id="@+id/retryOptions" android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:text="@string/retry_action" android:visibility="gone" />
-    <com.google.android.material.button.MaterialButton android:id="@+id/saveNewCustomDish"
-        android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="52dp"
-        android:text="@string/food_save_action" app:cornerRadius="16dp" app:backgroundTint="@color/food_button_background" android:textColor="@color/food_button_text" />
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fitsSystemWindows="true"
+    android:background="@color/app_background">
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:padding="@dimen/screen_padding">
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/food_form_title"
+            android:textAppearance="@style/Text.MyHealth.Title" />
+        <ScrollView
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:fillViewport="true"
+            android:layout_marginTop="12dp">
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/food_form_hint"
+                    android:layout_marginBottom="16dp" />
+                <com.google.android.material.textfield.TextInputLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="12dp"
+                    style="@style/Widget.MyHealth.Field"
+                    android:hint="@string/food_name_label">
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/nameDish"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:inputType="textCapSentences"
+                        android:singleLine="true"
+                        android:maxLength="255"
+                        android:imeOptions="actionNext" />
+                </com.google.android.material.textfield.TextInputLayout>
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/food_brand_label"
+                    android:labelFor="@id/brandSpinner" />
+                <Spinner
+                    style="@style/Widget.MyHealth.Spinner"
+                    android:id="@+id/brandSpinner"
+                    android:layout_width="match_parent"
+                    android:layout_height="56dp"
+                    android:layout_marginBottom="12dp" />
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/food_category_label"
+                    android:labelFor="@id/categorySpinner" />
+                <Spinner
+                    style="@style/Widget.MyHealth.Spinner"
+                    android:id="@+id/categorySpinner"
+                    android:layout_width="match_parent"
+                    android:layout_height="56dp"
+                    android:layout_marginBottom="12dp" />
+                <com.google.android.material.textfield.TextInputLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="12dp"
+                    style="@style/Widget.MyHealth.Field"
+                    android:hint="@string/food_calories_label">
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/caloriesInput"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:inputType="number"
+                        android:digits="0123456789,."
+                        android:singleLine="true"
+                        android:maxLength="10"
+                        android:imeOptions="actionNext" />
+                </com.google.android.material.textfield.TextInputLayout>
+                <com.google.android.material.textfield.TextInputLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="12dp"
+                    style="@style/Widget.MyHealth.Field"
+                    android:hint="@string/food_protein_label">
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/proteinsInput"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:inputType="numberDecimal"
+                        android:digits="0123456789,."
+                        android:singleLine="true"
+                        android:maxLength="10"
+                        android:imeOptions="actionNext" />
+                </com.google.android.material.textfield.TextInputLayout>
+                <com.google.android.material.textfield.TextInputLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="12dp"
+                    style="@style/Widget.MyHealth.Field"
+                    android:hint="@string/food_fat_label">
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/fatsInput"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:inputType="numberDecimal"
+                        android:digits="0123456789,."
+                        android:singleLine="true"
+                        android:maxLength="10"
+                        android:imeOptions="actionNext" />
+                </com.google.android.material.textfield.TextInputLayout>
+                <com.google.android.material.textfield.TextInputLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="12dp"
+                    style="@style/Widget.MyHealth.Field"
+                    android:hint="@string/food_carbs_label">
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/carbsInput"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:inputType="numberDecimal"
+                        android:digits="0123456789,."
+                        android:singleLine="true"
+                        android:maxLength="10"
+                        android:imeOptions="actionNext" />
+                </com.google.android.material.textfield.TextInputLayout>
+            </LinearLayout>
+        </ScrollView>
+        <com.google.android.material.button.MaterialButton
+            style="@style/Widget.MyHealth.Button.Outlined"
+            android:textColor="@color/food_action"
+            app:strokeColor="@color/food_action"
+            android:id="@+id/retryOptions"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/retry_action"
+            android:visibility="gone" />
+        <com.google.android.material.button.MaterialButton
+            style="@style/Widget.MyHealth.Button"
+            android:id="@+id/saveNewCustomDish"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="52dp"
+            android:text="@string/food_save_action"
+            app:cornerRadius="16dp"
+            app:backgroundTint="@color/food_button_background"
+            android:textColor="@color/food_button_text" />
     </LinearLayout>
 </FrameLayout>

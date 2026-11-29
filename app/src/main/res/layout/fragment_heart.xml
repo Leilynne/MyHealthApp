@@ -1,160 +1,148 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.core.widget.NestedScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    tools:context=".ui.heart.HeartFragment">
-
-    <TextView
-        android:id="@+id/textViewHeartbeat"
-        android:layout_width="99dp"
-        android:layout_height="44dp"
-        android:gravity="bottom"
-        android:text="@string/pulse"
-        android:textColor="#000000"
-        android:textSize="16sp"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.214"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.023" />
-
-    <EditText
-        android:id="@+id/hearbeat"
-        android:layout_width="152dp"
-        android:layout_height="56dp"
-        android:background="@drawable/bg_edittext_rounded"
-        android:ems="10"
-        android:hint="@string/_75"
-        android:inputType="number"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.857"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.019" />
-
-    <TextView
-        android:id="@+id/textView2"
-        android:layout_width="99dp"
-        android:layout_height="44dp"
-        android:gravity="bottom"
-        android:text="@string/ad"
-        android:textColor="#000000"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.214"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.117" />
-
-    <Spinner
-        android:id="@+id/armEnum"
-        android:layout_width="152dp"
-        android:layout_height="56dp"
-        android:background="@drawable/bg_edittext_rounded"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.857"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.12" />
-
-    <EditText
-        android:id="@+id/systola"
-        android:layout_width="152dp"
-        android:layout_height="56dp"
-        android:background="@drawable/bg_edittext_rounded"
-        android:ems="10"
-        android:hint="@string/_110"
-        android:inputType="number"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.166"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.216" />
-
-    <EditText
-        android:id="@+id/dyastola"
-        android:layout_width="152dp"
-        android:layout_height="56dp"
-        android:background="@drawable/bg_edittext_rounded"
-        android:ems="10"
-        android:hint="@string/_70"
-        android:inputType="number"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.857"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.216" />
-
-    <Button
-        android:id="@+id/buttonAddHeart"
-        style="@android:style/Widget.DeviceDefault.Button.Borderless"
-        android:layout_width="wrap_content"
+    android:fillViewport="true"
+    android:background="@color/app_background"
+    android:fitsSystemWindows="true"
+    android:clipToPadding="false">
+    <LinearLayout
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="@string/write"
-        android:textAppearance="@style/TextAppearance.AppCompat.Medium"
-        android:textColor="#729969"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.816"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.306" />
-
-    <Button
-        android:id="@+id/toHeartDiary"
-        style="@android:style/Widget.DeviceDefault.Button.Borderless"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="@string/diary"
-        android:textAppearance="@style/TextAppearance.AppCompat.Medium"
-        android:textColor="#729969"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.196"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.306" />
-
-    <Spinner
-        android:id="@+id/heartParameterEnum"
-        android:layout_width="152dp"
-        android:layout_height="wrap_content"
-        android:background="@drawable/bg_edittext_rounded"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.166"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.386" />
-
-    <Spinner
-        android:id="@+id/dayWeekMonthEnum"
-        android:layout_width="152dp"
-        android:layout_height="wrap_content"
-        android:background="@drawable/bg_edittext_rounded"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.857"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.386" />
-
-    <com.github.mikephil.charting.charts.BarChart
-        android:id="@+id/heartChart"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        android:layout_marginTop="4dp"
-        android:layout_marginBottom="56dp"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/dayWeekMonthEnum" />
-
-</androidx.constraintlayout.widget.ConstraintLayout>
+        android:orientation="vertical"
+        android:padding="@dimen/screen_padding"
+        android:paddingBottom="32dp">
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            style="@style/Text.MyHealth.Title"
+            android:text="@string/ui_heart_title" />
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            style="@style/Text.MyHealth.Supporting"
+            android:text="@string/ui_heart_hint" />
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            style="@style/Widget.MyHealth.Card">
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp">
+                <com.google.android.material.textfield.TextInputLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    style="@style/Widget.MyHealth.Field"
+                    android:hint="@string/ui_pulse_label">
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:id="@+id/hearbeat"
+                        style="@style/Widget.MyHealth.Input"
+                        android:inputType="number"
+                        android:singleLine="true"
+                        android:imeOptions="actionNext" />
+                </com.google.android.material.textfield.TextInputLayout>
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    style="@style/Text.MyHealth.Section"
+                    android:text="@string/ui_arm" />
+                <Spinner
+                    android:layout_width="match_parent"
+                    android:layout_height="56dp"
+                    android:id="@+id/armEnum"
+                    style="@style/Widget.MyHealth.Spinner"
+                    android:contentDescription="@string/ui_arm" />
+                <com.google.android.material.textfield.TextInputLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    style="@style/Widget.MyHealth.Field"
+                    android:hint="@string/ui_systolic_label">
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:id="@+id/systola"
+                        style="@style/Widget.MyHealth.Input"
+                        android:inputType="number"
+                        android:singleLine="true"
+                        android:imeOptions="actionNext" />
+                </com.google.android.material.textfield.TextInputLayout>
+                <com.google.android.material.textfield.TextInputLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    style="@style/Widget.MyHealth.Field"
+                    android:hint="@string/ui_diastolic_label">
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:id="@+id/dyastola"
+                        style="@style/Widget.MyHealth.Input"
+                        android:inputType="number"
+                        android:singleLine="true"
+                        android:imeOptions="actionNext" />
+                </com.google.android.material.textfield.TextInputLayout>
+                <com.google.android.material.button.MaterialButton
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:id="@+id/buttonAddHeart"
+                    style="@style/Widget.MyHealth.Button"
+                    android:text="@string/write" />
+                <com.google.android.material.button.MaterialButton
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:id="@+id/toHeartDiary"
+                    style="@style/Widget.MyHealth.Button.Outlined"
+                    android:text="@string/diary" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            style="@style/Widget.MyHealth.Card">
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp">
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    style="@style/Text.MyHealth.Section"
+                    android:text="@string/ui_dynamics" />
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    style="@style/Text.MyHealth.Section"
+                    android:text="@string/ui_metric" />
+                <Spinner
+                    android:layout_width="match_parent"
+                    android:layout_height="56dp"
+                    android:id="@+id/heartParameterEnum"
+                    style="@style/Widget.MyHealth.Spinner"
+                    android:contentDescription="@string/ui_metric" />
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    style="@style/Text.MyHealth.Section"
+                    android:text="@string/ui_period" />
+                <Spinner
+                    android:layout_width="match_parent"
+                    android:layout_height="56dp"
+                    android:id="@+id/dayWeekMonthEnum"
+                    style="@style/Widget.MyHealth.Spinner"
+                    android:contentDescription="@string/ui_period" />
+                <com.github.mikephil.charting.charts.BarChart
+                    android:layout_width="match_parent"
+                    android:layout_height="280dp"
+                    android:id="@+id/heartChart"
+                    android:layout_marginTop="12dp"
+                    android:contentDescription="@string/ui_chart_description" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

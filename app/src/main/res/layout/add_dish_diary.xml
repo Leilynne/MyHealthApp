@@ -1,168 +1,151 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout
+<androidx.core.widget.NestedScrollView
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:id="@+id/addWeightMeal"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:fitsSystemWindows="true">
-
-    <TextView
-        android:id="@+id/nameDish"
-        android:layout_width="311dp"
-        android:layout_height="42dp"
-        android:hint="@string/naming"
-        android:textAlignment="center"
-        android:textColor="#858585"
-        android:textSize="24sp"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.452"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.007" />
-
-    <EditText
-        android:id="@+id/editTextNumber"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="11dp"
-        android:background="@drawable/bg_edittext_rounded"
-        android:ems="10"
-        android:hint="@string/_100"
-        android:inputType="number"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.646"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/nameDish"
-        app:layout_constraintVertical_bias="0.001" />
-
-    <TextView
-        android:id="@+id/textView3"
-        android:layout_width="21dp"
-        android:layout_height="24dp"
-        android:text="@string/gramm"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.912"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.106" />
-
-    <Button
-        android:id="@+id/saveNewDish"
-        android:layout_width="241dp"
-        android:layout_height="44dp"
-        style="@style/Widget.AppCompat.Button.Borderless"
-        android:backgroundTint="#C1C1C1"
-        android:textColor="#729969"
-        android:textColorHighlight="#FFEBEE"
-        android:layout_marginTop="8dp"
-        android:text="@string/save"
-        android:textSize="14sp"
-        android:textStyle="normal"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/editTextNumber"
-        app:layout_constraintVertical_bias="0.022" />
-
-    <ImageView
-        android:id="@+id/imageView"
-        android:layout_width="63dp"
-        android:layout_height="69dp"
-        android:layout_marginEnd="24dp"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toStartOf="@+id/editTextNumber"
-        app:layout_constraintHorizontal_bias="1.0"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/nameDish"
-        app:layout_constraintVertical_bias="0.0"
-        app:srcCompat="@mipmap/ic_plus" />
-
+    android:id="@+id/addWeightMeal"
+    android:fillViewport="true"
+    android:background="@color/app_background"
+    android:fitsSystemWindows="true"
+    android:clipToPadding="false">
     <LinearLayout
-        android:id="@+id/nutritionInfo"
-        android:layout_width="241dp"
-        android:layout_height="264dp"
-        android:layout_marginTop="16dp"
-        android:background="#EBEBEF"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="16dp"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/saveNewDish"
-        app:layout_constraintVertical_bias="0.01">
-
+        android:padding="@dimen/screen_padding"
+        android:paddingBottom="32dp">
         <TextView
-            android:id="@+id/caloriesTitle"
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="@string/calory"
-            android:textColor="#4D4B4B"
-            android:textSize="14sp" />
-
+            android:id="@+id/nameDish"
+            style="@style/Text.MyHealth.Title"
+            android:hint="@string/naming" />
         <TextView
-            android:id="@+id/caloriesValue"
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="12dp"
-            android:text="@string/_0"
-            android:textColor="#000000"
-            android:textSize="16sp" />
-
-        <TextView
-            android:id="@+id/fatsTitle"
-            android:layout_width="wrap_content"
+            style="@style/Text.MyHealth.Supporting"
+            android:text="@string/ui_nutrition" />
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="@string/fats"
-            android:textColor="#4D4B4B"
-            android:textSize="14sp" />
-
-        <TextView
-            android:id="@+id/fatsValue"
-            android:layout_width="wrap_content"
+            style="@style/Widget.MyHealth.Card">
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp">
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:id="@+id/nutritionInfo"
+                    android:orientation="vertical">
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:paddingTop="8dp"
+                        android:paddingBottom="8dp">
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:id="@+id/caloriesTitle"
+                            style="@style/Text.MyHealth.Body"
+                            android:text="@string/calory"
+                            android:layout_weight="1" />
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:id="@+id/caloriesValue"
+                            style="@style/Text.MyHealth.Body"
+                            android:text="@string/_0" />
+                    </LinearLayout>
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:paddingTop="8dp"
+                        android:paddingBottom="8dp">
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:id="@+id/proteinsTitle"
+                            style="@style/Text.MyHealth.Body"
+                            android:text="@string/nutrients"
+                            android:layout_weight="1" />
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:id="@+id/proteinsValue"
+                            style="@style/Text.MyHealth.Body"
+                            android:text="@string/_0" />
+                    </LinearLayout>
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:paddingTop="8dp"
+                        android:paddingBottom="8dp">
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:id="@+id/fatsTitle"
+                            style="@style/Text.MyHealth.Body"
+                            android:text="@string/fats"
+                            android:layout_weight="1" />
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:id="@+id/fatsValue"
+                            style="@style/Text.MyHealth.Body"
+                            android:text="@string/_0" />
+                    </LinearLayout>
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:paddingTop="8dp"
+                        android:paddingBottom="8dp">
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:id="@+id/carbsTitle"
+                            style="@style/Text.MyHealth.Body"
+                            android:text="@string/uglevod"
+                            android:layout_weight="1" />
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:id="@+id/carbsValue"
+                            style="@style/Text.MyHealth.Body"
+                            android:text="@string/_0" />
+                    </LinearLayout>
+                </LinearLayout>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+        <com.google.android.material.textfield.TextInputLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="8dp"
-            android:text="@string/_0"
-            android:textColor="#000000"
-            android:textSize="16sp" />
-
-        <TextView
-            android:id="@+id/proteinsTitle"
-            android:layout_width="wrap_content"
+            style="@style/Widget.MyHealth.Field"
+            android:hint="@string/ui_portion">
+            <com.google.android.material.textfield.TextInputEditText
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:id="@+id/editTextNumber"
+                style="@style/Widget.MyHealth.Input"
+                android:inputType="number"
+                android:singleLine="true"
+                android:imeOptions="actionNext" />
+        </com.google.android.material.textfield.TextInputLayout>
+        <com.google.android.material.button.MaterialButton
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="@string/nutrients"
-            android:textColor="#4D4B4B"
-            android:textSize="14sp" />
-
-        <TextView
-            android:id="@+id/proteinsValue"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="8dp"
-            android:text="@string/_0"
-            android:textColor="#000000"
-            android:textSize="16sp" />
-
-        <TextView
-            android:id="@+id/carbsTitle"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/uglevod"
-            android:textColor="#4D4B4B"
-            android:textSize="14sp" />
-
-        <TextView
-            android:id="@+id/carbsValue"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/_0"
-            android:textColor="#000000"
-            android:textSize="16sp" />
-
+            android:id="@+id/saveNewDish"
+            style="@style/Widget.MyHealth.Button"
+            android:text="@string/ui_save_portion" />
     </LinearLayout>
-
-</androidx.constraintlayout.widget.ConstraintLayout>
-
+</androidx.core.widget.NestedScrollView>

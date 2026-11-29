@@ -49,7 +49,7 @@ public class DishAdapter extends RecyclerView.Adapter<DishAdapter.DishViewHolder
         FoodItem dish = data.get(position);
         holder.tvDishName.setText(dish.getName());
 
-        holder.tvDishName.setOnClickListener(v -> listener.onDishClick(dish));
+        holder.itemView.setOnClickListener(v -> listener.onDishClick(dish));
         holder.btnAddDish.setOnClickListener(v -> listener.onDishClick(dish));
     }
 

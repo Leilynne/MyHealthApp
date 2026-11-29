@@ -65,6 +65,7 @@ public class DiaryFragment extends Fragment {
 
         timeForDishTv = view.findViewById(R.id.timeForDishTv);
         nutrientsPieChart = view.findViewById(R.id.nutrientsPieChart);
+        com.example.myhealth.ui.ChartAppearance.apply(nutrientsPieChart);
 
         setupPeriodSpinner();
         setupButtons(view);
@@ -225,6 +226,7 @@ public class DiaryFragment extends Fragment {
 
                         nutrientsPieChart.setUsePercentValues(true);
                         nutrientsPieChart.setData(pieData);
+                        com.example.myhealth.ui.ChartAppearance.apply(nutrientsPieChart);
                         nutrientsPieChart.getDescription().setEnabled(false);
                         nutrientsPieChart.animateY(800);
                         nutrientsPieChart.invalidate();

@@ -1,6 +1,5 @@
 package com.example.myhealth.ui.activity;
 
-import android.graphics.Color;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
@@ -44,6 +43,7 @@ public class ActivityFragment extends Fragment {
             Bundle savedInstanceState
     ) {
         binding = FragmentActivityBinding.inflate(inflater, container, false);
+        com.example.myhealth.ui.ChartAppearance.apply(binding.barChart);
 
         binding.buttonAddCalory.setOnClickListener(v ->
                 NavHostFragment.findNavController(this)
@@ -100,10 +100,11 @@ public class ActivityFragment extends Fragment {
             BarDataSet dataSet = new BarDataSet(entries, "Калории");
             BarData barData = new BarData(dataSet);
             barData.setBarWidth(0.2f);
-            dataSet.setColor(Color.parseColor("#486B85"));
+            dataSet.setColor(androidx.core.content.ContextCompat.getColor(requireContext(), R.color.food_action));
 
 
             binding.barChart.setData(barData);
+            com.example.myhealth.ui.ChartAppearance.apply(binding.barChart);
 
 
 

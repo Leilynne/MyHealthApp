@@ -1,98 +1,96 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.core.widget.NestedScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:fitsSystemWindows="true">
-
-    <EditText
-        android:id="@+id/profileNameEdit"
-        android:layout_width="240dp"
-        android:layout_height="40dp"
-        android:layout_marginTop="8dp"
-        android:background="@drawable/bg_edittext_rounded"
-        android:ems="10"
-        android:hint="@string/name"
-        android:inputType="text"
-        android:textAppearance="@style/TextAppearance.AppCompat.Medium"
-        android:textColorHint="#B3B3B3B3"
-        android:textSize="16sp"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.497"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.087" />
-
-    <EditText
-        android:id="@+id/dateOfBirthProfileEdit"
-        android:layout_width="240dp"
-        android:layout_height="40dp"
-        android:layout_marginTop="28dp"
-        android:background="@drawable/bg_edittext_rounded"
-        android:ems="10"
-        android:hint="@string/dateOfBirth"
-        android:inputType="date"
-        android:textAppearance="@style/TextAppearance.AppCompat.Medium"
-        android:textColorHint="#B3B3B3B3"
-        android:textSize="16sp"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.497"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/profileNameEdit" />
-
-    <EditText
-        android:id="@+id/weightProfileEdit"
-        android:layout_width="240dp"
-        android:layout_height="40dp"
-        android:layout_marginTop="28dp"
-        android:background="@drawable/bg_edittext_rounded"
-        android:ems="10"
-        android:hint="@string/weight"
-        android:inputType="numberDecimal" android:digits="0123456789,."
-        android:textAppearance="@style/TextAppearance.AppCompat.Medium"
-        android:textColorHint="#B3B3B3B3"
-        android:textSize="16sp"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.497"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/dateOfBirthProfileEdit" />
-
-
-    <EditText
-        android:id="@+id/ProfilePassEdit"
-        android:layout_width="240dp"
-        android:layout_height="40dp"
-        android:layout_marginTop="28dp"
-        android:background="@drawable/bg_edittext_rounded"
-        android:ems="10"
-        android:hint="@string/pass"
-        android:inputType="textPassword"
-        android:textAppearance="@style/TextAppearance.AppCompat.Medium"
-        android:textColorHint="#B3B3B3B3"
-        android:textSize="16sp"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.497"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/weightProfileEdit" />
-
-    <Button
-        android:id="@+id/saveProfile"
-        style="@style/Widget.AppCompat.Button.Borderless"
-        android:layout_width="241dp"
-        android:layout_height="54dp"
-        android:layout_marginTop="317dp"
-        android:layout_marginBottom="52dp"
-        android:text="@string/save"
-        android:textColor="#729969"
-        android:textColorHighlight="#FFEBEE"
-        android:textSize="14sp"
-        android:textStyle="normal"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/ProfilePassEdit"
-        app:layout_constraintVertical_bias="1.0" />
-
-</androidx.constraintlayout.widget.ConstraintLayout>
+    android:id="@+id/main"
+    android:fillViewport="true"
+    android:background="@color/app_background"
+    android:fitsSystemWindows="true"
+    android:clipToPadding="false">
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="@dimen/screen_padding"
+        android:paddingBottom="32dp">
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            style="@style/Text.MyHealth.Title"
+            android:text="@string/editProfile" />
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            style="@style/Text.MyHealth.Supporting"
+            android:text="@string/ui_edit_hint" />
+        <com.google.android.material.textfield.TextInputLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            style="@style/Widget.MyHealth.Field"
+            android:hint="@string/name">
+            <com.google.android.material.textfield.TextInputEditText
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:id="@+id/profileNameEdit"
+                style="@style/Widget.MyHealth.Input"
+                android:inputType="textCapWords"
+                android:singleLine="true"
+                android:imeOptions="actionNext" />
+        </com.google.android.material.textfield.TextInputLayout>
+        <com.google.android.material.textfield.TextInputLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            style="@style/Widget.MyHealth.Field"
+            android:hint="@string/dateOfBirth">
+            <com.google.android.material.textfield.TextInputEditText
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:id="@+id/dateOfBirthProfileEdit"
+                style="@style/Widget.MyHealth.Input"
+                android:inputType="text"
+                android:singleLine="true"
+                android:imeOptions="actionNext"
+                android:focusable="false"
+                android:clickable="true" />
+        </com.google.android.material.textfield.TextInputLayout>
+        <com.google.android.material.textfield.TextInputLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            style="@style/Widget.MyHealth.Field"
+            android:hint="@string/ui_target_weight_label">
+            <com.google.android.material.textfield.TextInputEditText
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:id="@+id/weightProfileEdit"
+                style="@style/Widget.MyHealth.Input"
+                android:inputType="numberDecimal"
+                android:singleLine="true"
+                android:imeOptions="actionNext"
+                android:digits="0123456789,." />
+        </com.google.android.material.textfield.TextInputLayout>
+        <com.google.android.material.textfield.TextInputLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            style="@style/Widget.MyHealth.Field"
+            android:hint="@string/ui_new_password"
+            app:endIconMode="password_toggle"
+            app:helperText="@string/ui_password_hint">
+            <com.google.android.material.textfield.TextInputEditText
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:id="@+id/ProfilePassEdit"
+                style="@style/Widget.MyHealth.Input"
+                android:inputType="textPassword"
+                android:singleLine="true"
+                android:imeOptions="actionNext" />
+        </com.google.android.material.textfield.TextInputLayout>
+        <com.google.android.material.button.MaterialButton
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:id="@+id/saveProfile"
+            style="@style/Widget.MyHealth.Button"
+            android:text="@string/save" />
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>
