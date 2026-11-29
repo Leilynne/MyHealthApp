@@ -14,7 +14,7 @@ jobs:
   android-quality:
     name: Android · Lint, tests & APKs
     runs-on: myhealthapp-ci
-    # 40m shared queue + 60m Gradle + 50m copy, publication and cleanup.
+    # 40m shared queue + 90m environment/Gradle + 20m copy, publication and cleanup.
     timeout-minutes: 150
     env:
       CI_LOCK_WAIT_SECONDS: "2400"
@@ -22,9 +22,9 @@ jobs:
       - uses: https://github.com/actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
-      - name: Test shared queue compatibility
+      - name: Test environment preparation and shared queue compatibility
         run: python3 -m unittest discover -s scripts/ci -p "test_*.py" -v
-      - name: Wait for shared capacity and check Android client
+      - name: Prepare client environment and build in the shared queue
         env:
           CI_SHARED_LOCK_NAME: ${{ vars.CI_SHARED_LOCK_NAME }}
           CI_SHARED_LABEL_PREFIX: ${{ vars.CI_SHARED_LABEL_PREFIX }}

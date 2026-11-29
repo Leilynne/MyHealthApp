@@ -40,22 +40,26 @@ trap cleanup EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
 
-# Toolchain images are provisioned once through the serv maintenance queue.
-# No image build, SDK download or Gradle work happens before admission.
-image=myhealthapp-android-ci:local
+# Reuse the generic image that already runs this Forgejo job. All environment
+# preparation happens INSIDE the queue-owning worker, after admission.
+image=myhealthapp-ci-job:local
 docker image inspect "$image" >/dev/null
 docker create --name "$worker" --memory=2304m --cpus=2 \
+  --workdir /workspace \
   --env "CI_LOCK_WAIT_SECONDS=${CI_LOCK_WAIT_SECONDS:-2400}" \
+  --env GRADLE_USER_HOME=/gradle-cache --env ANDROID_HOME=/android-sdk \
   --label myhealthapp.ci.worker=true --label "myhealthapp.ci.run=$GITHUB_RUN_ID" \
   --volume myhealthapp-gradle-cache:/gradle-cache \
+  --volume myhealthapp-android-sdk-cache:/android-sdk \
   "$image" bash -ec '
     deadline=$((SECONDS + ${CI_LOCK_WAIT_SECONDS:-2400} + 600))
     while [ ! -f /tmp/myhealthapp-start ]; do
       [ "$SECONDS" -lt "$deadline" ] || exit 124
       sleep 1
     done
-    exec timeout --kill-after=30s 3600 ./gradlew --no-daemon --max-workers=2 \
-      "-Dorg.gradle.jvmargs=-Xmx1536m -Dfile.encoding=UTF-8" \
+    exec timeout --kill-after=30s 5400 python3 scripts/ci/android_environment.py -- \
+      ./gradlew --no-daemon --max-workers=1 \
+      "-Dorg.gradle.jvmargs=-Xmx1280m -Dfile.encoding=UTF-8" \
       :app:lintDebug :app:testDebugUnitTest :app:assembleDebug :app:assembleRelease
   ' >/dev/null
 docker start "$worker" >/dev/null

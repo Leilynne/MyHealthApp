@@ -12,6 +12,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import com.example.myhealth.R;
 import com.example.myhealth.models.UserRepository;
 import com.example.myhealth.network.ApiService;
+import com.example.myhealth.network.ApiClient;
 import com.example.myhealth.ui.activity.CurrentUserResponse;
 
 import java.util.HashMap;
@@ -20,8 +21,6 @@ import java.util.Map;
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
-import retrofit2.Retrofit;
-import retrofit2.converter.gson.GsonConverterFactory;
 
 import android.app.DatePickerDialog;
 import java.util.Calendar;
@@ -79,12 +78,7 @@ public class EditProfileActivity extends AppCompatActivity {
             datePickerDialog.show();
         });
 
-        Retrofit retrofit = new Retrofit.Builder()
-                .baseUrl("https://project.nas.hellsingoff.org/")
-                .addConverterFactory(GsonConverterFactory.create())
-                .build();
-
-        ApiService apiService = retrofit.create(ApiService.class);
+        ApiService apiService = ApiClient.getApiService();
         userRepository = new UserRepository(getApplicationContext(), apiService);
 
 
