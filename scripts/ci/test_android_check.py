@@ -10,6 +10,7 @@ ROOT = Path(__file__).resolve().parents[2]
 DOCKER = r'''#!/bin/bash
 printf 'docker %s\n' "$*" >> "$CALLS"
 case "$1" in
+  logs) [ "$SCENARIO" != cancelled ] || kill -TERM "$PPID" ;;
   cp) [ "$2" != - ] || cat >/dev/null ;;
   inspect)
     if [[ "$*" == *State.Running* ]]; then
@@ -91,6 +92,14 @@ class AndroidCheckTests(unittest.TestCase):
         result, calls = self.invoke("stop-failed")
         self.assertNotEqual(0, result.returncode)
         self.assertNotIn("released", calls)
+
+    def test_cancellation_stops_worker_before_releasing_capacity(self):
+        result, calls = self.invoke("cancelled")
+        self.assertEqual(143, result.returncode, result.stderr)
+        stop = next(index for index, call in enumerate(calls)
+                    if call.startswith("docker rm -f myhealthapp-ci-build-"))
+        self.assertLess(stop, calls.index("released"))
+        self.assertFalse(any(".apk" in call for call in calls))
 
 
 if __name__ == "__main__":

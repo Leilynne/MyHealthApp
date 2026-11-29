@@ -8,7 +8,8 @@ on:
 
 concurrency:
   group: myhealthapp-ci-${{ forgejo.ref }}
-  cancel-in-progress: true
+  # Superseded PR checks may stop; master also publishes packages and must finish.
+  cancel-in-progress: ${{ forgejo.event_name == 'pull_request' }}
 
 jobs:
   android-quality:
