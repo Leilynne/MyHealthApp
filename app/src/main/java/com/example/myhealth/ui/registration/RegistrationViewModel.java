@@ -19,7 +19,7 @@ public class RegistrationViewModel extends ViewModel {
         return registerResponse;
     }
 
-    public void register(String email, String name, int height, int targetWeight, String dateOfBirth, String password) {
+    public void register(String email, String name, int height, double targetWeight, String dateOfBirth, String password) {
         ApiService apiService = ApiClient.getClient().create(ApiService.class);
         RegisterRequest request = new RegisterRequest(email, name, height, targetWeight, dateOfBirth, password);
 

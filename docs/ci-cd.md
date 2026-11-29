@@ -236,3 +236,10 @@ Gradle — в `gradle/wrapper/gradle-wrapper.properties`. Изменения э�
 прямые OkHttp-запросы также используют этот адрес. Старый домен возвращает 301,
 поэтому обращаться к нему из приложения нельзя: редирект на другой хост удаляет
 Authorization и может изменить метод POST.
+
+## Kotlin
+
+AGP 9 компилирует Java и Kotlin совместно; отдельный Kotlin Android plugin не нужен.
+`kotlin.compiler.execution.strategy=in-process` сохраняет компиляцию в ограниченной
+Gradle JVM worker. Kotlin JVM-тесты входят в существующий `testDebugUnitTest`.
+Контракты API и порядок выпуска связанных изменений: [обновление клиента](client-upgrade.md).

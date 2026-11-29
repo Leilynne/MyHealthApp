@@ -1,46 +1,35 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:gravity="center_horizontal"
-    android:padding="4dp"
-    android:fitsSystemWindows="true">
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:fitsSystemWindows="true" android:background="?android:attr/colorBackground">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent"
+        android:orientation="vertical" android:padding="20dp">
 
-    <EditText
-        android:id="@+id/etSearch"
-        android:layout_width="311dp"
-        android:layout_height="44dp"
-        android:layout_marginBottom="44dp"
-        android:background="@drawable/bg_card_view_rounded"
-        android:hint="@string/searchDish"
-        android:drawableEnd="?android:attr/actionModeWebSearchDrawable"
-        android:padding="8dp" />
-
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/rvDishes"
-        android:background="@drawable/bd_list_view"
-        android:layout_width="360dp"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        />
-
-    <TextView
-        android:layout_width="250dp"
-        android:layout_height="33dp"
-        android:text="@string/dontFindDish"
-        android:textAlignment="center"
-        android:textColor="#5B5B5B"
-        android:textSize="16sp" />
-
-    <Button
-        android:id="@+id/ToAddDish"
-        style="@style/Widget.AppCompat.Button.Borderless"
-        android:layout_width="190dp"
-        android:layout_height="40dp"
-        android:text="@string/addyourDish"
-        android:textAppearance="@style/TextAppearance.AppCompat.Body2"
-        android:textColor="#729969"
-        android:textSize="14sp" />
-
-</LinearLayout>
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="@string/food_catalog_title" android:textAppearance="@style/TextAppearance.MaterialComponents.Headline5" />
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="8dp" android:layout_marginBottom="20dp"
+        android:text="@string/food_catalog_hint" android:textAppearance="@style/TextAppearance.MaterialComponents.Body2" />
+    <com.google.android.material.textfield.TextInputLayout
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+        android:hint="@string/searchDish" app:endIconMode="clear_text">
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/etSearch" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:inputType="text" android:singleLine="true" android:imeOptions="actionSearch" />
+    </com.google.android.material.textfield.TextInputLayout>
+    <ProgressBar android:id="@+id/foodProgress" style="?android:attr/progressBarStyleHorizontal"
+        android:layout_width="match_parent" android:layout_height="4dp" android:indeterminate="true" />
+    <TextView android:id="@+id/foodStatus" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="12dp" android:accessibilityLiveRegion="polite" />
+    <com.google.android.material.button.MaterialButton style="@style/Widget.MaterialComponents.Button.OutlinedButton" android:textColor="@color/food_action" app:strokeColor="@color/food_action" android:id="@+id/retryFood" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="@string/retry_action" android:visibility="gone" />
+    <androidx.recyclerview.widget.RecyclerView android:id="@+id/rvDishes"
+        android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
+        android:layout_marginTop="12dp" android:clipToPadding="false" />
+    <com.google.android.material.button.MaterialButton android:id="@+id/toAddDish"
+        android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="52dp"
+        android:text="@string/addyourDish" app:cornerRadius="16dp" app:backgroundTint="@color/food_button_background" android:textColor="@color/food_button_text" />
+    </LinearLayout>
+</FrameLayout>

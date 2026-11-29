@@ -50,10 +50,7 @@ public class LoginActivity extends AppCompatActivity {
         viewModel.getLoginResult().observe(this, response -> {
             if (response != null && response.getToken() != null) {
 
-                getSharedPreferences("MyHealthPrefs", MODE_PRIVATE)
-                        .edit()
-                        .putString("auth_token", response.getToken())
-                        .apply();
+                com.example.myhealth.network.ApiClient.saveSession(response.getToken(), response.getRefreshToken());
 
                 Intent intent = new Intent(this, MainActivity.class);
                 intent.putExtra("open_screen", "heart");

@@ -55,7 +55,7 @@
         android:background="@drawable/bg_card_view"
         android:ems="10"
         android:hint="@string/kilo"
-        android:inputType="number"
+        android:inputType="numberDecimal" android:digits="0123456789,."
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintHorizontal_bias="0.833"

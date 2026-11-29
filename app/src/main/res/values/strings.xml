@@ -82,4 +82,24 @@
     <string name="_kkal">ккал</string>
     <string name="password">Пароль</string>
     <string name="protein">Белки</string>
+
+    <string name="required_field">Заполните поле</string>
+    <string name="request_failed">Не удалось загрузить или сохранить данные. Проверьте соединение и повторите.</string>
+    <string name="food_empty">Ничего не найдено. Попробуйте другое название или добавьте продукт.</string>
+    <string name="food_count">Продуктов: %1$d</string>
+    <string name="loading_food">Загружаем продукты…</string>
+    <string name="retry_action">Повторить</string>
+    <string name="food_catalog_title">Что вы съели?</string>
+    <string name="food_catalog_hint">Найдите продукт и укажите размер порции</string>
+    <string name="food_form_title">Новый продукт</string>
+    <string name="food_form_hint">Пищевая ценность на 100 г. Дробные значения можно вводить с точкой или запятой.</string>
+    <string name="food_name_label">Название продукта</string>
+    <string name="food_brand_label">Бренд</string>
+    <string name="food_category_label">Категория</string>
+    <string name="food_calories_label">Энергия, ккал</string>
+    <string name="food_protein_label">Белки, г</string>
+    <string name="food_fat_label">Жиры, г</string>
+    <string name="food_carbs_label">Углеводы, г</string>
+    <string name="food_save_action">Сохранить продукт</string>
+    <string name="password_changed_sign_in">Пароль изменён. Войдите с новым паролем.</string>
 </resources>

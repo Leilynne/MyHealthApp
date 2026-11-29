@@ -62,21 +62,23 @@ public class RegisterActivity extends AppCompatActivity  {
             String sDob = dob.getText().toString();
             String sPassword = password.getText().toString();
 
-            int sHeight = 0;
-            int sWeight = 0;
-
-            sWeight = Integer.parseInt(weight.getText().toString());
-            sHeight = Integer.parseInt(height.getText().toString());
+            int sHeight;
+            double sWeight;
+            try {
+                sWeight = com.example.myhealth.validation.DecimalInput.parse(weight.getText().toString());
+                weight.setError(null);
+            } catch (IllegalArgumentException error) { weight.setError(error.getMessage()); return; }
+            try {
+                sHeight = com.example.myhealth.validation.DecimalInput.positiveInt(height.getText().toString());
+                height.setError(null);
+            } catch (IllegalArgumentException error) { height.setError(error.getMessage()); return; }
 
             viewModel.register(sEmail, sName,sHeight, sWeight, sDob, sPassword);
         });
 
         viewModel.getRegisterResponse().observe(this, response -> {
             if (response != null) {
-                getSharedPreferences("MyHealthPrefs", MODE_PRIVATE)
-                        .edit()
-                        .putString("auth_token", response.getToken())
-                        .apply();
+                com.example.myhealth.network.ApiClient.saveSession(response.getToken(), response.getRefreshToken());
 
                 Intent intent = new Intent(this, MainActivity.class);
                 intent.putExtra("open_screen", "heart");

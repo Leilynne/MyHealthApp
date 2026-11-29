@@ -7,12 +7,12 @@ public class UserResponse {
     private String name;
 
     @SerializedName("targetWeight")
-    private int targetWeight;
+    private double targetWeight;
 
     private String dateOfBirth;
 
     public String getEmail() { return email; }
     public String getName() { return name; }
-    public int getTargetWeight() { return targetWeight; }
+    public double getTargetWeight() { return targetWeight; }
     public String getDateOfBirth() { return dateOfBirth; }
 }

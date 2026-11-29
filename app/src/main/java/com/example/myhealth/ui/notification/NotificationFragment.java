@@ -131,10 +131,7 @@ public class NotificationFragment extends Fragment {
         }
 
         binding.Exit.setOnClickListener(v -> {
-            requireActivity().getSharedPreferences("MyHealthPrefs", Context.MODE_PRIVATE)
-                    .edit()
-                    .remove("auth_token")
-                    .apply();
+            com.example.myhealth.network.ApiClient.clearSession();
 
             Intent intent = new Intent(getContext(), LoginActivity.class);
             intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
