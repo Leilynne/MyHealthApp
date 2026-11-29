@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Run on serv from the uploaded setup directory, not in the production daemon.
+# Initial provisioning of the generic Forgejo runner image only.
+# Android/JDK changes need no invocation of this infrastructure helper.
 set -euo pipefail
 mapfile -t settings < <(python3 - "${1:?Path to shared queue JSON is required}" <<'PY'
 import json, re, sys
@@ -44,9 +45,5 @@ trap 'interrupted=true; exit 143' TERM
 docker run --detach --rm --name "$owner" --memory=16m --cpus=0.1 busybox:1.37 sleep infinity >/dev/null
 q_acquire
 slot_acquired=true
-for kind in bootstrap android; do
-  image=myhealthapp-ci-job:local
-  [ "$kind" != android ] || image=myhealthapp-android-ci:local
-  tar -C infra/ci -cf - . | docker build --memory=2304m --file "$kind.Dockerfile" --tag "$image" -
-done
-echo 'MyHealthApp bootstrap and Android toolchain images built in the shared CI daemon'
+tar -C infra/ci -cf - . | docker build --memory=2304m --file bootstrap.Dockerfile --tag myhealthapp-ci-job:local -
+echo 'Generic MyHealthApp Forgejo runner image built in the shared CI daemon'

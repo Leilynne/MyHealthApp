@@ -2,7 +2,7 @@
 
 Основной репозиторий: `https://forgejo.hellsingoff.org/Leilynne/MyHealthApp`.
 GitHub-зеркало: `https://github.com/Leilynne/MyHealthApp`. Основная ветка: `master`.
-Сервер CI: `ssh serv`. Настройки серверов не применены автоматически.
+Сервер CI: `ssh serv`. Для обновления JDK, AGP или SDK действия на сервере не нужны.
 
 ## Forgejo pipeline и нейминг
 
@@ -18,9 +18,9 @@ GitHub-зеркало: `https://github.com/Leilynne/MyHealthApp`. Основна
 | Метки runner                       | `myhealthapp-ci`, `myhealthapp-gate`                 |
 | Compose service / контейнер runner | `myhealthapp-ci` / `forgejo-runner-myhealthapp`      |
 | Bootstrap image                    | `myhealthapp-ci-job:local`                           |
-| Android toolchain image            | `myhealthapp-android-ci:local`                       |
 | Контейнер сборки                   | `myhealthapp-ci-build-<run>-<job>-attempt-<attempt>` |
-| Gradle cache volume                | `myhealthapp-gradle-cache`                           |
+| Gradle и JDK cache volume          | `myhealthapp-gradle-cache`                           |
+| Android SDK cache volume           | `myhealthapp-android-sdk-cache`                      |
 | Forgejo Generic Package            | `myhealthapp-android`                                |
 
 `android-quality` выполняет Android Lint, JVM unit-тесты, сборку debug и release APK.
@@ -57,23 +57,28 @@ Workflow concurrency ограничивает только этот workflow, п
 Legacy-настройки нормализуются в нейтральные; произвольная отдельная очередь отклоняется.
 
 До получения слота работает только лёгкий shell в контейнере ожидания.
-После допуска копируются исходники и запускается Gradle. Сам контейнер сборки
-является владельцем блокировки: при потере runner другие проекты продолжают
+После допуска копируются исходники, автоматически готовится окружение и запускается
+Gradle. Сам контейнер сборки является владельцем блокировки: при потере runner другие проекты продолжают
 видеть живого владельца до окончания тяжёлой операции. Ожидание ограничено 40
-минутами, Gradle — 60 минутами, job — 150 минутами с запасом на очередь и I/O.
+минутами, подготовка окружения и Gradle — 90 минутами суммарно, job — 150 минутами
+с запасом на очередь и I/O.
 Cleanup сначала останавливает worker, затем снимает только принадлежащую ему
 блокировку. Чужие stale locks не удаляются этим проектом: их обслуживает общий
 reaper сервера. Итоговая gate job и HTTP-публикация APK не занимают тяжёлый слот.
 
-Worker ограничен 2304 MiB / 2 CPU; Gradle использует максимум два worker и heap
-1536 MiB. Кеш не очищается. Production Docker socket не монтируется.
+Worker ограничен 2304 MiB / 2 CPU; Gradle использует один worker и heap
+1280 MiB. Кеши Gradle/JDK и Android SDK не очищаются. Production Docker socket не монтируется.
 Отчёты Lint и unit-тестов копируются в `dist/` workspace job.
 Добавьте `myhealthapp-ci-build-*` в существующий idle-only cleanup на `serv`:
 удалять только остановленные контейнеры старше принятого общего срока 24h.
 Их можно выбирать также по `label=myhealthapp.ci.worker=true`. Живые worker
-не трогайте; Gradle cache volume сохраняйте.
+не трогайте; оба cache volume сохраняйте.
 
-## Подготовка общей инфраструктуры
+## Однократная подготовка runner
+
+Этот раздел относится только к установке нового runner. Действующий runner на
+`serv` уже предоставляет универсальный образ с Python, tar и CA certificates.
+Смена Java, Gradle, AGP, SDK и Build Tools не требует пересборки образа или SSH.
 
 Снимок действующей схемы проверен через `ssh serv`: общий стек находится в
 `~/forgejo-runner/compose.yaml`, сеть — `forgejo-runner-ci`, Docker daemon —
@@ -88,7 +93,7 @@ ssh serv 'cat ~/forgejo-runner/shared-queue.sh' \
   | python3 scripts/ci/read-serv-queue.py > /tmp/myhealthapp-shared-queue.json
 ```
 
-Первоначальная сборка образов тоже должна занять общий слот. Передайте только
+Первоначальная сборка универсального runner-образа тоже занимает общий слот. Передайте только
 настройки и файлы CI на сервер и выполните подготовленный helper:
 
 ```bash
@@ -98,7 +103,8 @@ scp /tmp/myhealthapp-shared-queue.json serv:myhealthapp-ci-setup/shared-queue.js
 ssh serv 'cd ~/myhealthapp-ci-setup && bash scripts/ci/build-serv-images.sh shared-queue.json'
 ```
 
-Helper обращается к socket изолированного daemon через его контейнер, а не к
+Helper собирает только `infra/ci/bootstrap.Dockerfile`, без JDK и Android SDK.
+Он обращается к socket изолированного daemon через его контейнер, а не к
 production daemon. При прерывании подготовки он сохраняет reservation, чтобы
 не освободить слот при ещё работающем builder. Перед ручным снятием reservation
 убедитесь, что сборка действительно остановилась. Имя владельца выводится в ошибке.
@@ -125,17 +131,52 @@ myhealthapp-ci:docker://myhealthapp-ci-job:local,myhealthapp-gate:docker://myhea
    `Leilynne/MyHealthApp`. Production сервисы менять не нужно.
 
 Один процесс с capacity=1 обслуживает обе метки данного репозитория; gate
-не захватывает общую блокировку. JDK 17 / Android SDK 35 / Build Tools 34.0.0
-находятся в отдельном Android image; Gradle 8.9 запускается через Wrapper с SHA-256.
-SDK image принимает Android SDK licenses при сборке.
+не захватывает общую блокировку. Worker использует тот же универсальный образ
+`myhealthapp-ci-job:local`, который уже запускает Forgejo job. Отдельный образ
+Android не требуется.
+
+## Автоматическая подготовка окружения
+
+После получения общего слота worker запускает `scripts/ci/android_environment.py`:
+
+1. Читает версию и vendor JVM из штатного файла Gradle
+   `gradle/gradle-daemon-jvm.properties`. Поддерживается Eclipse Adoptium.
+   Это JVM сборки, независимо от Java source/targetCompatibility в приложении.
+2. При отсутствии кеша скачивает Temurin для архитектуры worker, проверяет SHA-256
+   из Adoptium API и атомарно устанавливает JDK в `myhealthapp-gradle-cache`.
+   Изменение JVM criteria выбирает отдельную установку; готовые JDK используются повторно.
+3. Устанавливает Android command-line tools по URL и SHA-256 из
+   `infra/ci/android-commandline-tools.json` в `myhealthapp-android-sdk-cache`.
+   Изменение контрольной суммы выбирает отдельную версию инструментов.
+   Закреплена Java-реализация sdkmanager 20, которая создаёт файлы принятых
+   licenses для Gradle; версия SDK при этом определяется AGP, а не sdkmanager.
+4. Принимает актуальные SDK licenses и запускает `./gradlew` текущего коммита.
+   Wrapper определяет Gradle, version catalog — AGP и библиотеки. Сам AGP определяет
+   платформу SDK, Build Tools и другие SDK-пакеты из вычисленной модели Gradle и
+   автоматически устанавливает недостающие пакеты в SDK cache. Версии SDK не
+   дублируются в shell, Dockerfile или workflow; Groovy/Kotlin DSL не парсится регулярками.
+
+Неполные загрузки и установки не считаются готовым кешем. Ошибка загрузки,
+контрольной суммы, принятия licenses или сборки завершает job с ошибкой.
+Подготовка выполняется в самом worker, владеющем общей блокировкой: потеря runner
+не освобождает слот, пока worker ещё работает. До допуска нет скачивания JDK/SDK
+или запуска Gradle. Изменять протокол общей очереди или обходить его не нужно.
+
+Первый запуск с пустыми кешами скачивает окружение автоматически. Последующие
+запуски сохраняют JDK, SDK-пакеты, Gradle distributions и кеш зависимостей.
+SDK cache общий для версий клиента, доступ сериализован общей очередью.
+Автозагрузку SDK не следует отключать через `android.builder.sdkDownload=false`.
+
+Справка: [автозагрузка SDK через Gradle](https://developer.android.com/studio/intro/update#download-with-gradle),
+[JVM criteria Gradle](https://docs.gradle.org/current/userguide/gradle_daemon.html#sec:daemon_jvm_criteria).
 
 ## Dependabot в GitHub-зеркале
 
-`.github/dependabot.yml` проверяет Gradle/version catalog и GitHub Actions по
-понедельникам в 09:00 Asia/Yekaterinburg. Minor/patch AndroidX объединены;
-major-обновления остаются отдельными PR. GitHub Actions ecosystem обслуживает
-`.github/workflows`; закреплённый checkout SHA в `.forgejo/workflows` нужно
-синхронизировать вручную.
+`.github/dependabot.yml` проверяет Gradle/version catalog по понедельникам
+в 09:00 Asia/Yekaterinburg. Minor/patch AndroidX объединены;
+major-обновления остаются отдельными PR. GitHub Actions не используются:
+все проверки и сборка выполняются в Forgejo. Закреплённый checkout SHA в
+`.forgejo/workflows` обновляется вручную.
 
 1. Доставьте изменения в `master` GitHub-зеркала существующим зеркалированием.
    При ручной синхронизации после мержа: `git push github master`.
@@ -150,12 +191,9 @@ major-обновления остаются отдельными PR. GitHub Acti
    gh api repos/Leilynne/MyHealthApp/automated-security-fixes
    ```
 
-4. Разрешите GitHub Actions и запись dependency graph для workflow
-   `.github/workflows/dependency-submission.yml`. Он отправляет разрешённые
-   Gradle-зависимости после push в `master` или ручного запуска. Для Gradle security
-   alerts нужна успешная отправка графа, одного Dependabot YAML недостаточно.
-   Workflow работает на GitHub-hosted runner и не нагружает `serv`.
-5. Проверьте **Actions → MyHealthApp Dependency Graph** и **Insights → Dependency graph → Dependabot**.
+Без отправки разрешённого Gradle dependency graph покрытие security alerts для
+транзитивных зависимостей может быть неполным. Version updates Dependabot
+работают отдельно и не требуют GitHub Actions.
 
 Version updates включаются наличием конфигурации в основной ветке. Рекомендации
 и PR появятся в GitHub; автоматически переносить их в Forgejo этот pipeline не будет.
@@ -171,6 +209,30 @@ JAVA_HOME=/path/to/jdk-17 ANDROID_HOME=/path/to/android-sdk \
 bash -n scripts/ci/*.sh
 ```
 
+При запущенном эмуляторе или подключённом устройстве дополнительно:
+
+```bash
+JAVA_HOME=/path/to/jdk-17 ANDROID_HOME=/path/to/android-sdk \
+  ./gradlew --no-daemon :app:connectedDebugAndroidTest
+```
+
+Инструментальные smoke-тесты проверяют запуск входа, регистрации и основной
+навигации без сохранённых учётных данных. Они не создают пользователей и не
+записывают данные на сервер.
+
 Справка: [Forgejo Actions](https://forgejo.org/docs/latest/user/actions/reference/),
 [Generic Packages](https://forgejo.org/docs/latest/user/packages/generic/),
 [Dependabot ecosystems](https://docs.github.com/en/code-security/reference/supply-chain-security/supported-ecosystems-and-repositories).
+
+## Android SDK и адрес API
+
+Текущие версии языка и SDK находятся в `app/build.gradle`, JVM сборки —
+в `gradle/gradle-daemon-jvm.properties`, AGP — в `gradle/libs.versions.toml`,
+Gradle — в `gradle/wrapper/gradle-wrapper.properties`. Изменения этих файлов
+подхватываются следующим запуском Forgejo без подготовки образов на сервере.
+
+Единственный адрес API задаётся в `app/build.gradle` через `BuildConfig.API_BASE_URL`:
+`https://myhealth.hellsingoff.org/`. Все Retrofit-клиенты используют общий ApiClient;
+прямые OkHttp-запросы также используют этот адрес. Старый домен возвращает 301,
+поэтому обращаться к нему из приложения нельзя: редирект на другой хост удаляет
+Authorization и может изменить метод POST.

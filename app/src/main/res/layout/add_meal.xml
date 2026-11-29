@@ -4,7 +4,8 @@
     android:layout_height="match_parent"
     android:orientation="vertical"
     android:gravity="center_horizontal"
-    android:padding="4dp">
+    android:padding="4dp"
+    android:fitsSystemWindows="true">
 
     <EditText
         android:id="@+id/etSearch"

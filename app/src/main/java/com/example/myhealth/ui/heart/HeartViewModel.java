@@ -9,6 +9,7 @@ import androidx.lifecycle.AndroidViewModel;
 import com.example.myhealth.models.HeartParameterRequest;
 import com.example.myhealth.models.HeartParameterResponse;
 import com.example.myhealth.network.ApiClient;
+import com.example.myhealth.BuildConfig;
 import com.example.myhealth.network.ApiService;
 
 import java.io.IOException;
@@ -76,7 +77,7 @@ public class HeartViewModel extends AndroidViewModel {
             return;
         }
 
-        String url = "https://project.nas.hellsingoff.org/api/heart-parameters?period=" + period;
+        String url = BuildConfig.API_BASE_URL + "api/heart-parameters?period=" + period;
         Request request = new Request.Builder()
                 .url(url)
                 .addHeader("accept", "application/ld+json")
