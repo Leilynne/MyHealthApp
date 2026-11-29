@@ -12,7 +12,8 @@ printf 'docker %s\n' "$*" >> "$CALLS"
 case "$1" in
   cp) [ "$2" != - ] || cat >/dev/null ;;
   inspect)
-    if [[ "$*" == *State.Running* ]]; then echo false
+    if [[ "$*" == *State.Running* ]]; then
+      [ "${@: -1}" != fixture-controller ] && echo false || echo true
     elif [[ "$*" == *State.ExitCode* ]]; then
       [ "$SCENARIO" != build-failed ] && echo 0 || echo 1
     fi ;;
@@ -42,6 +43,8 @@ class AndroidCheckTests(unittest.TestCase):
             binary.mkdir()
             (binary / "docker").write_text(DOCKER)
             (binary / "docker").chmod(0o755)
+            (binary / "hostname").write_text("#!/bin/sh\necho fixture-controller\n")
+            (binary / "hostname").chmod(0o755)
             calls = directory / "calls"
             environment = dict(os.environ, PATH=str(binary) + os.pathsep + os.environ["PATH"],
                                DOCKER_HOST="tcp://isolated:2375", GITHUB_RUN_ID="123",
@@ -66,6 +69,8 @@ class AndroidCheckTests(unittest.TestCase):
         self.assertIn("myhealthapp-ci-job:local", create)
         self.assertIn("myhealthapp-gradle-cache:/gradle-cache", create)
         self.assertIn("myhealthapp-android-sdk-cache:/android-sdk", create)
+        self.assertIn("CI_CONTROLLER=fixture-controller", create)
+        self.assertIn("DOCKER_HOST=tcp://", create)
         self.assertIn("android_environment.py --", "\n".join(calls))
         self.assertLess(next(i for i, c in enumerate(calls) if c.startswith("docker rm -f ")),
                         calls.index("released"))
