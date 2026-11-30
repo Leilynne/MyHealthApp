@@ -18,6 +18,9 @@ PY
 [[ "$gateway" =~ ^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$ ]] || exit 1
 export DOCKER_HOST="tcp://$gateway:2375"
 docker info >/dev/null
+controller=$(hostname)
+controller_running=$(docker inspect --format '{{.State.Running}}' "$controller")
+[ "$controller_running" = true ] || exit 1
 
 key="$GITHUB_RUN_ID-$GITHUB_JOB-attempt-$GITHUB_RUN_ATTEMPT"
 worker="myhealthapp-ci-build-$key"
@@ -46,6 +49,7 @@ image=myhealthapp-ci-job:local
 docker image inspect "$image" >/dev/null
 docker create --name "$worker" --memory=2304m --cpus=2 \
   --workdir /workspace \
+  --env "DOCKER_HOST=$DOCKER_HOST" --env "CI_CONTROLLER=$controller" \
   --env "CI_LOCK_WAIT_SECONDS=${CI_LOCK_WAIT_SECONDS:-2400}" \
   --env GRADLE_USER_HOME=/gradle-cache --env ANDROID_HOME=/android-sdk \
   --label myhealthapp.ci.worker=true --label "myhealthapp.ci.run=$GITHUB_RUN_ID" \
@@ -55,6 +59,10 @@ docker create --name "$worker" --memory=2304m --cpus=2 \
     deadline=$((SECONDS + ${CI_LOCK_WAIT_SECONDS:-2400} + 600))
     while [ ! -f /tmp/myhealthapp-start ]; do
       [ "$SECONDS" -lt "$deadline" ] || exit 124
+      # Before admission a live worker alone does not mean its waiter still exists.
+      # Fail closed on an unavailable daemon too: no build has started yet.
+      running=$(timeout 10s docker inspect --format "{{.State.Running}}" "$CI_CONTROLLER") || exit 125
+      [ "$running" = true ] || exit 125
       sleep 1
     done
     exec timeout --kill-after=30s 5400 python3 scripts/ci/android_environment.py -- \
@@ -65,7 +73,8 @@ docker create --name "$worker" --memory=2304m --cpus=2 \
 docker start "$worker" >/dev/null
 # The actual worker owns the lock. If the runner disappears, other projects
 # still see a live owner until Gradle exits; then their existing stale-lock
-# reaper may safely release it. Waiting workers expire without starting Java.
+# reaper may safely release it. Before admission, an orphan exits within one poll
+# (plus the bounded Docker query); after admission, Gradle keeps the reservation.
 q_acquire
 tar --exclude=.git --exclude=.gradle --exclude='*/build' --exclude=local.properties \
   --exclude='.env*' --exclude='*.keystore' --exclude='*.jks' -cf - . | \
