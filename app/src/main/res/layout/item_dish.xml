@@ -1,25 +1,33 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<com.google.android.material.card.MaterialCardView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:orientation="horizontal"
-    android:padding="12dp"
-    android:gravity="center_vertical">
-
-    <TextView
-        android:id="@+id/tvDishName"
-        android:layout_width="0dp"
+    style="@style/Widget.MyHealth.Card"
+    android:foreground="?attr/selectableItemBackground">
+    <LinearLayout
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_weight="1"
-        android:text="Борщ"
-        android:textSize="16sp"
-        android:textColor="#000000"/>
-
-    <ImageButton
-        android:id="@+id/btnAddDish"
-        android:layout_width="25dp"
-        android:layout_height="25dp"
-        android:src="@drawable/add_foreground"
-        android:background="?attr/selectableItemBackgroundBorderless"
-        android:contentDescription="Добавить блюдо"/>
-</LinearLayout>
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:padding="16dp">
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:id="@+id/tvDishName"
+            style="@style/Text.MyHealth.Body"
+            android:text=""
+            android:layout_weight="1"
+            android:minHeight="48dp"
+            android:gravity="center_vertical" />
+        <androidx.appcompat.widget.AppCompatImageButton
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:id="@+id/btnAddDish"
+            style="@style/Widget.MyHealth.IconButton"
+            android:contentDescription="@string/ui_add_food"
+            android:src="@drawable/ic_ui_add"
+            app:tint="@color/food_action" />
+    </LinearLayout>
+</com.google.android.material.card.MaterialCardView>

@@ -1,6 +1,5 @@
 package com.example.myhealth.ui.heart;
 
-import android.graphics.Color;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.view.LayoutInflater;
@@ -51,6 +50,7 @@ public class HeartFragment extends Fragment {
         ).get(HeartViewModel.class);
 
         binding = FragmentHeartBinding.inflate(inflater, container, false);
+        com.example.myhealth.ui.ChartAppearance.apply(binding.heartChart);
 
         binding.toHeartDiary.setOnClickListener(v -> {
             NavController navController = Navigation.findNavController(requireActivity(), R.id.nav_host_fragment_activity_main);
@@ -208,6 +208,7 @@ public class HeartFragment extends Fragment {
 
         BarData barData = getBarData(parameter, entries1, entries2);
         binding.heartChart.setData(barData);
+        com.example.myhealth.ui.ChartAppearance.apply(binding.heartChart);
 
         binding.heartChart.getDescription().setEnabled(false);
         binding.heartChart.getAxisRight().setEnabled(false);
@@ -231,22 +232,22 @@ public class HeartFragment extends Fragment {
     }
 
     @NonNull
-    private static BarData getBarData(String parameter, List<BarEntry> entries1, List<BarEntry> entries2) {
+    private BarData getBarData(String parameter, List<BarEntry> entries1, List<BarEntry> entries2) {
         BarData barData;
 
         if ("АД".equals(parameter)) {
             BarDataSet systolaSet = new BarDataSet(entries1, "Систола");
-            systolaSet.setColor(Color.parseColor("#486B85"));
+            systolaSet.setColor(androidx.core.content.ContextCompat.getColor(requireContext(), R.color.food_action));
 
             BarDataSet diastolaSet = new BarDataSet(entries2, "Диастола");
-            diastolaSet.setColor(Color.parseColor("#93B4BC"));
+            diastolaSet.setColor(androidx.core.content.ContextCompat.getColor(requireContext(), R.color.chart_secondary));
 
             barData = new BarData(systolaSet, diastolaSet);
             barData.setBarWidth(0.3f);
             barData.groupBars(0.1f, 0.2f, 0f);
         } else {
             BarDataSet heartbeatSet = new BarDataSet(entries1, "ЧСС");
-            heartbeatSet.setColor(Color.parseColor("#486B85"));
+            heartbeatSet.setColor(androidx.core.content.ContextCompat.getColor(requireContext(), R.color.food_action));
             barData = new BarData(heartbeatSet);
             barData.setBarWidth(0.2f);
         }

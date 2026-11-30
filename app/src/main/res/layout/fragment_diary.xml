@@ -1,321 +1,262 @@
 <?xml version="1.0" encoding="utf-8"?>
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.core.widget.NestedScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:fillViewport="true"
+    android:background="@color/app_background"
     android:fitsSystemWindows="true"
-    android:paddingTop="2dp">
-
+    android:clipToPadding="false">
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:orientation="vertical">
-
-        <com.google.android.material.card.MaterialCardView
-            android:layout_width="311dp"
-            android:layout_height="80dp"
-            android:layout_gravity="center_horizontal"
-            android:layout_margin="10dp"
-            app:cardCornerRadius="16dp"
-            app:cardElevation="2dp"
-            tools:ignore="ExtraText">
-
-            <androidx.constraintlayout.widget.ConstraintLayout
-                android:layout_width="311dp"
-                android:layout_height="80dp"
-                android:background="@drawable/bg_card_view_rounded"
-                android:padding="0dp">
-
-                <TextView
-                    android:id="@+id/tvTitleMorning"
-                    android:layout_width="156dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="12dp"
-                    android:layout_marginEnd="108dp"
-                    android:layout_marginBottom="16dp"
-                    android:text="@string/morning"
-                    android:textColor="#000000"
-                    android:textSize="16sp"
-                    android:textStyle="normal"
-                    app:layout_constraintBottom_toTopOf="@+id/tvDescriptionMorning"
-                    app:layout_constraintEnd_toStartOf="@+id/imgFoodMorning"
-                    app:layout_constraintHorizontal_bias="0.0"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toTopOf="parent"
-                    app:layout_constraintVertical_bias="1.0" />
-
-                <TextView
-                    android:id="@+id/tvDescriptionMorning"
-                    android:layout_width="156dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="12dp"
-                    android:layout_marginEnd="108dp"
-                    android:ellipsize="end"
-                    android:hint="@string/naming"
-                    android:maxLines="4"
-                    android:textSize="13sp"
-                    app:layout_constraintBottom_toBottomOf="parent"
-                    app:layout_constraintEnd_toStartOf="@+id/imgFoodMorning"
-                    app:layout_constraintHorizontal_bias="0.0"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toTopOf="parent"
-                    app:layout_constraintVertical_bias="0.741" />
-
-                <ImageView
-                    android:id="@+id/imgFoodMorning"
-                    android:layout_width="78dp"
-                    android:layout_height="78dp"
-                    android:scaleType="centerCrop"
-                    android:src="@drawable/morning"
-                    app:layout_constraintBottom_toBottomOf="parent"
-                    app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintHorizontal_bias="0.931"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toTopOf="parent"
-                    app:shapeAppearanceOverlay="@style/Rounded_image" />
-
-                <ImageButton
-                    android:id="@+id/btnAddMorning"
-                    style="@android:style/Widget.ImageButton"
-                    android:layout_width="28dp"
-                    android:layout_height="28dp"
-                    android:layout_marginEnd="44dp"
-                    android:background="?attr/selectableItemBackgroundBorderless"
-                    android:src="@drawable/add1_foreground"
-                    app:layout_constraintBottom_toBottomOf="parent"
-                    app:layout_constraintEnd_toStartOf="@+id/imgFoodMorning"
-                    app:layout_constraintTop_toTopOf="parent"
-                    app:layout_constraintVertical_bias="0.442" />
-
-                <ImageButton
-                    android:id="@+id/DeleteMorningDish"
-                    android:layout_width="25dp"
-                    android:layout_height="25dp"
-                    android:layout_marginStart="10dp"
-                    android:layout_marginEnd="9dp"
-                    app:layout_constraintBottom_toBottomOf="parent"
-                    app:layout_constraintEnd_toStartOf="@+id/imgFoodMorning"
-                    app:layout_constraintStart_toEndOf="@+id/btnAddMorning"
-                    app:layout_constraintTop_toTopOf="parent"
-                    app:srcCompat="@drawable/ic_delete_foreground" />
-                >
-
-
-            </androidx.constraintlayout.widget.ConstraintLayout>
-
-        </com.google.android.material.card.MaterialCardView>
-
-        <com.google.android.material.card.MaterialCardView
-            android:layout_width="311dp"
-            android:layout_height="80dp"
-            android:layout_gravity="center_horizontal"
-            android:layout_margin="10dp"
-            app:cardCornerRadius="16dp"
-            app:cardElevation="6dp"
-            tools:ignore="ExtraText">
-
-            <androidx.constraintlayout.widget.ConstraintLayout
-                android:layout_width="311dp"
-                android:layout_height="80dp"
-                android:layout_gravity="center_horizontal"
-                android:background="@drawable/bg_card_view_rounded"
-                android:padding="0dp">
-
-
-                <ImageButton
-                    android:id="@+id/deleteLunchDish"
-                    android:layout_width="25dp"
-                    android:layout_height="25dp"
-                    android:layout_marginStart="16dp"
-                    android:layout_marginEnd="19dp"
-                    app:layout_constraintBottom_toBottomOf="parent"
-                    app:layout_constraintEnd_toStartOf="@+id/imgFoodLunch"
-                    app:layout_constraintHorizontal_bias="0.375"
-                    app:layout_constraintStart_toEndOf="@+id/btnAddLunch"
-                    app:layout_constraintTop_toTopOf="parent"
-                    app:layout_constraintVertical_bias="0.509"
-                    app:srcCompat="@drawable/ic_delete_foreground" />
-
-                <TextView
-                    android:id="@+id/tvTitleLunch"
-                    android:layout_width="156dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="12dp"
-                    android:layout_marginEnd="108dp"
-                    android:layout_marginBottom="16dp"
-                    android:text="@string/lunch"
-                    android:textColor="#000000"
-                    android:textSize="16sp"
-                    android:textStyle="normal"
-                    app:layout_constraintBottom_toTopOf="@+id/tvDescriptionLunch"
-                    app:layout_constraintEnd_toStartOf="@+id/imgFoodLunch"
-                    app:layout_constraintHorizontal_bias="0.0"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toTopOf="parent"
-                    app:layout_constraintVertical_bias="1.0" />
-
-                <TextView
-                    android:id="@+id/tvDescriptionLunch"
-                    android:layout_width="156dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="12dp"
-                    android:layout_marginEnd="108dp"
-                    android:ellipsize="end"
-                    android:hint="@string/naming"
-                    android:maxLines="4"
-                    android:textSize="13sp"
-                    app:layout_constraintBottom_toBottomOf="parent"
-                    app:layout_constraintEnd_toStartOf="@+id/imgFoodLunch"
-                    app:layout_constraintHorizontal_bias="0.0"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toTopOf="parent"
-                    app:layout_constraintVertical_bias="0.693" />
-
-                <ImageView
-                    android:id="@+id/imgFoodLunch"
-                    android:layout_width="78dp"
-                    android:layout_height="78dp"
-                    android:scaleType="centerCrop"
-                    android:src="@drawable/lunch"
-                    app:layout_constraintBottom_toBottomOf="parent"
-                    app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintHorizontal_bias="0.931"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toTopOf="parent"
-                    app:layout_constraintVertical_bias="1.0"
-                    app:shapeAppearanceOverlay="@style/Rounded_image" />
-
-                <ImageButton
-                    android:id="@+id/btnAddLunch"
-                    style="@android:style/Widget.ImageButton"
-                    android:layout_width="28dp"
-                    android:layout_height="28dp"
-                    android:layout_marginEnd="44dp"
-                    android:layout_marginBottom="8dp"
-                    android:background="?attr/selectableItemBackgroundBorderless"
-                    android:src="@drawable/add1_foreground"
-                    app:layout_constraintBottom_toBottomOf="parent"
-                    app:layout_constraintEnd_toStartOf="@+id/imgFoodLunch"
-                    app:layout_constraintTop_toTopOf="parent" />
-                >
-
-
-            </androidx.constraintlayout.widget.ConstraintLayout>
-
-        </com.google.android.material.card.MaterialCardView>
-
-        <com.google.android.material.card.MaterialCardView
-            android:layout_width="311dp"
-            android:layout_height="80dp"
-            android:layout_gravity="center_horizontal"
-            android:layout_margin="10dp"
-            app:cardCornerRadius="16dp"
-            app:cardElevation="6dp"
-            tools:ignore="ExtraText">
-
-            <androidx.constraintlayout.widget.ConstraintLayout
-                android:layout_width="311dp"
-                android:layout_height="80dp"
-                android:background="@drawable/bg_card_view_rounded"
-                android:padding="0dp">
-
-
-                <ImageButton
-                    android:id="@+id/deleteDinnerDish"
-                    android:layout_width="25dp"
-                    android:layout_height="25dp"
-                    android:layout_marginStart="10dp"
-                    android:layout_marginEnd="9dp"
-                    app:layout_constraintBottom_toBottomOf="parent"
-                    app:layout_constraintEnd_toStartOf="@+id/imgFoodDinner"
-                    app:layout_constraintHorizontal_bias="0.0"
-                    app:layout_constraintStart_toEndOf="@+id/btnAddDinner"
-                    app:layout_constraintTop_toTopOf="parent"
-                    app:layout_constraintVertical_bias="0.49"
-                    app:srcCompat="@drawable/ic_delete_foreground" />
-
-                <TextView
-                    android:id="@+id/tvTitleDinner"
-                    android:layout_width="156dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="12dp"
-                    android:layout_marginEnd="108dp"
-                    android:layout_marginBottom="16dp"
-                    android:text="@string/dinner"
-                    android:textColor="#000000"
-                    android:textSize="16sp"
-                    android:textStyle="normal"
-                    app:layout_constraintBottom_toTopOf="@+id/tvDescriptionDinner"
-                    app:layout_constraintEnd_toStartOf="@+id/imgFoodDinner"
-                    app:layout_constraintHorizontal_bias="0.0"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toTopOf="parent"
-                    app:layout_constraintVertical_bias="1.0" />
-
-                <TextView
-                    android:id="@+id/tvDescriptionDinner"
-                    android:layout_width="156dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="12dp"
-                    android:layout_marginEnd="108dp"
-                    android:ellipsize="end"
-                    android:hint="@string/naming"
-                    android:maxLines="4"
-                    android:textSize="13sp"
-                    app:layout_constraintBottom_toBottomOf="parent"
-                    app:layout_constraintEnd_toStartOf="@+id/imgFoodDinner"
-                    app:layout_constraintHorizontal_bias="0.0"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toTopOf="parent"
-                    app:layout_constraintVertical_bias="0.693" />
-
-                <ImageView
-                    android:id="@+id/imgFoodDinner"
-                    android:layout_width="78dp"
-                    android:layout_height="78dp"
-                    android:scaleType="centerCrop"
-                    android:src="@drawable/dinner1"
-                    app:layout_constraintBottom_toBottomOf="parent"
-                    app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintHorizontal_bias="0.931"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toTopOf="parent"
-                    app:shapeAppearanceOverlay="@style/Rounded_image" />
-
-                <ImageButton
-                    android:id="@+id/btnAddDinner"
-                    style="@android:style/Widget.ImageButton"
-                    android:layout_width="28dp"
-                    android:layout_height="28dp"
-                    android:layout_marginEnd="44dp"
-                    android:background="?attr/selectableItemBackgroundBorderless"
-                    android:src="@drawable/add1_foreground"
-                    app:layout_constraintBottom_toBottomOf="parent"
-                    app:layout_constraintEnd_toStartOf="@+id/imgFoodDinner"
-                    app:layout_constraintTop_toTopOf="parent"
-                    app:layout_constraintVertical_bias="0.442" />
-                >
-
-
-            </androidx.constraintlayout.widget.ConstraintLayout>
-
-        </com.google.android.material.card.MaterialCardView>
-
-        <Spinner
-            android:id="@+id/timeForDishTv"
-            android:layout_width="156dp"
-            android:layout_height="45dp"
-            android:layout_gravity="right"
-            android:layout_marginTop="20dp"
-            android:layout_marginEnd="50dp"
-            android:background="@drawable/bg_edittext_rounded"/>
-
-        <com.github.mikephil.charting.charts.PieChart
-            android:id="@+id/nutrientsPieChart"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="@dimen/screen_padding"
+        android:paddingBottom="32dp">
+        <TextView
             android:layout_width="match_parent"
-            android:layout_height="300dp"
-            android:layout_gravity="bottom"
-            android:layout_marginTop="30dp"/>
+            android:layout_height="wrap_content"
+            style="@style/Text.MyHealth.Title"
+            android:text="@string/diaryFood" />
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            style="@style/Text.MyHealth.Supporting"
+            android:text="@string/ui_diary_hint" />
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            style="@style/Widget.MyHealth.Card">
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp">
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical">
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:layout_weight="1">
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:id="@+id/tvTitleMorning"
+                            style="@style/Text.MyHealth.Section"
+                            android:text="@string/morning" />
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:id="@+id/tvDescriptionMorning"
+                            style="@style/Text.MyHealth.Body"
+                            android:hint="@string/ui_empty_meal"
+                            android:textColorHint="@color/app_text_secondary" />
+                    </LinearLayout>
+                    <com.google.android.material.imageview.ShapeableImageView
+                        android:layout_width="64dp"
+                        android:layout_height="64dp"
+                        android:id="@+id/imgFoodMorning"
+                        android:layout_marginStart="12dp"
+                        android:scaleType="centerCrop"
+                        android:src="@drawable/morning"
+                        android:importantForAccessibility="no"
+                        app:shapeAppearanceOverlay="@style/Rounded_image" />
+                </LinearLayout>
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="end">
+                    <androidx.appcompat.widget.AppCompatImageButton
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:id="@+id/btnAddMorning"
+                        style="@style/Widget.MyHealth.IconButton"
+                        android:contentDescription="@string/ui_add_morning"
+                        android:src="@drawable/ic_ui_add"
+                        app:tint="@color/food_action" />
+                    <androidx.appcompat.widget.AppCompatImageButton
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:id="@+id/DeleteMorningDish"
+                        style="@style/Widget.MyHealth.IconButton"
+                        android:contentDescription="@string/ui_delete_morning"
+                        android:src="@drawable/ic_ui_delete"
+                        app:tint="@color/app_error" />
+                </LinearLayout>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            style="@style/Widget.MyHealth.Card">
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp">
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical">
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:layout_weight="1">
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:id="@+id/tvTitleLunch"
+                            style="@style/Text.MyHealth.Section"
+                            android:text="@string/lunch" />
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:id="@+id/tvDescriptionLunch"
+                            style="@style/Text.MyHealth.Body"
+                            android:hint="@string/ui_empty_meal"
+                            android:textColorHint="@color/app_text_secondary" />
+                    </LinearLayout>
+                    <com.google.android.material.imageview.ShapeableImageView
+                        android:layout_width="64dp"
+                        android:layout_height="64dp"
+                        android:id="@+id/imgFoodLunch"
+                        android:layout_marginStart="12dp"
+                        android:scaleType="centerCrop"
+                        android:src="@drawable/lunch"
+                        android:importantForAccessibility="no"
+                        app:shapeAppearanceOverlay="@style/Rounded_image" />
+                </LinearLayout>
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="end">
+                    <androidx.appcompat.widget.AppCompatImageButton
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:id="@+id/btnAddLunch"
+                        style="@style/Widget.MyHealth.IconButton"
+                        android:contentDescription="@string/ui_add_lunch"
+                        android:src="@drawable/ic_ui_add"
+                        app:tint="@color/food_action" />
+                    <androidx.appcompat.widget.AppCompatImageButton
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:id="@+id/deleteLunchDish"
+                        style="@style/Widget.MyHealth.IconButton"
+                        android:contentDescription="@string/ui_delete_lunch"
+                        android:src="@drawable/ic_ui_delete"
+                        app:tint="@color/app_error" />
+                </LinearLayout>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            style="@style/Widget.MyHealth.Card">
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp">
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical">
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:layout_weight="1">
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:id="@+id/tvTitleDinner"
+                            style="@style/Text.MyHealth.Section"
+                            android:text="@string/dinner" />
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:id="@+id/tvDescriptionDinner"
+                            style="@style/Text.MyHealth.Body"
+                            android:hint="@string/ui_empty_meal"
+                            android:textColorHint="@color/app_text_secondary" />
+                    </LinearLayout>
+                    <com.google.android.material.imageview.ShapeableImageView
+                        android:layout_width="64dp"
+                        android:layout_height="64dp"
+                        android:id="@+id/imgFoodDinner"
+                        android:layout_marginStart="12dp"
+                        android:scaleType="centerCrop"
+                        android:src="@drawable/dinner1"
+                        android:importantForAccessibility="no"
+                        app:shapeAppearanceOverlay="@style/Rounded_image" />
+                </LinearLayout>
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="end">
+                    <androidx.appcompat.widget.AppCompatImageButton
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:id="@+id/btnAddDinner"
+                        style="@style/Widget.MyHealth.IconButton"
+                        android:contentDescription="@string/ui_add_dinner"
+                        android:src="@drawable/ic_ui_add"
+                        app:tint="@color/food_action" />
+                    <androidx.appcompat.widget.AppCompatImageButton
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:id="@+id/deleteDinnerDish"
+                        style="@style/Widget.MyHealth.IconButton"
+                        android:contentDescription="@string/ui_delete_dinner"
+                        android:src="@drawable/ic_ui_delete"
+                        app:tint="@color/app_error" />
+                </LinearLayout>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            style="@style/Widget.MyHealth.Card">
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp">
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    style="@style/Text.MyHealth.Section"
+                    android:text="@string/ui_nutrients_title" />
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    style="@style/Text.MyHealth.Section"
+                    android:text="@string/ui_period" />
+                <Spinner
+                    android:layout_width="match_parent"
+                    android:layout_height="56dp"
+                    android:id="@+id/timeForDishTv"
+                    style="@style/Widget.MyHealth.Spinner"
+                    android:contentDescription="@string/ui_period" />
+                <com.github.mikephil.charting.charts.PieChart
+                    android:layout_width="match_parent"
+                    android:layout_height="280dp"
+                    android:id="@+id/nutrientsPieChart"
+                    android:layout_marginTop="12dp"
+                    android:contentDescription="@string/ui_chart_description" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
     </LinearLayout>
-</FrameLayout>
+</androidx.core.widget.NestedScrollView>
