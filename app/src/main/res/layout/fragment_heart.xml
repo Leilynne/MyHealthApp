@@ -58,34 +58,43 @@
                     android:id="@+id/armEnum"
                     style="@style/Widget.MyHealth.Spinner"
                     android:contentDescription="@string/ui_arm" />
-                <com.google.android.material.textfield.TextInputLayout
+                <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    style="@style/Widget.MyHealth.Field"
-                    android:hint="@string/ui_systolic_label">
-                    <com.google.android.material.textfield.TextInputEditText
-                        android:layout_width="match_parent"
+                    android:orientation="horizontal">
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:id="@+id/systola"
-                        style="@style/Widget.MyHealth.Input"
-                        android:inputType="number"
-                        android:singleLine="true"
-                        android:imeOptions="actionNext" />
-                </com.google.android.material.textfield.TextInputLayout>
-                <com.google.android.material.textfield.TextInputLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    style="@style/Widget.MyHealth.Field"
-                    android:hint="@string/ui_diastolic_label">
-                    <com.google.android.material.textfield.TextInputEditText
-                        android:layout_width="match_parent"
+                        android:layout_weight="1"
+                        style="@style/Widget.MyHealth.Field"
+                        android:layout_marginEnd="6dp"
+                        android:hint="@string/ui_systolic_label">
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:id="@+id/systola"
+                            style="@style/Widget.MyHealth.Input"
+                            android:inputType="number"
+                            android:singleLine="true"
+                            android:imeOptions="actionNext" />
+                    </com.google.android.material.textfield.TextInputLayout>
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:id="@+id/dyastola"
-                        style="@style/Widget.MyHealth.Input"
-                        android:inputType="number"
-                        android:singleLine="true"
-                        android:imeOptions="actionNext" />
-                </com.google.android.material.textfield.TextInputLayout>
+                        android:layout_weight="1"
+                        style="@style/Widget.MyHealth.Field"
+                        android:layout_marginStart="6dp"
+                        android:hint="@string/ui_diastolic_label">
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:id="@+id/dyastola"
+                            style="@style/Widget.MyHealth.Input"
+                            android:inputType="number"
+                            android:singleLine="true"
+                            android:imeOptions="actionNext" />
+                    </com.google.android.material.textfield.TextInputLayout>
+                </LinearLayout>
                 <com.google.android.material.button.MaterialButton
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"

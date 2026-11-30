@@ -116,8 +116,8 @@
     <string name="ui_dynamics">Динамика</string>
     <string name="ui_period">Период</string>
     <string name="ui_pulse_label">Пульс, уд/мин</string>
-    <string name="ui_systolic_label">Верхнее давление, мм рт. ст.</string>
-    <string name="ui_diastolic_label">Нижнее давление, мм рт. ст.</string>
+    <string name="ui_systolic_label">Верхнее</string>
+    <string name="ui_diastolic_label">Нижнее</string>
     <string name="ui_arm">Рука измерения</string>
     <string name="ui_metric">Показатель</string>
     <string name="ui_diary_hint">Ваши приёмы пищи и баланс питательных веществ</string>
