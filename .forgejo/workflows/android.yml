@@ -31,6 +31,12 @@ jobs:
           CI_SHARED_LABEL_PREFIX: ${{ vars.CI_SHARED_LABEL_PREFIX }}
           CI_SHARED_TICKET_PREFIX: ${{ vars.CI_SHARED_TICKET_PREFIX }}
         run: bash scripts/ci/android-check.sh
+      - name: Sign release APK with the permanent key and verify
+        if: forgejo.event_name == 'push' && forgejo.ref == 'refs/heads/master'
+        env:
+          RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          RELEASE_STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
+        run: bash scripts/ci/sign-release.sh
       - name: Publish APKs and checksums after merge
         if: forgejo.event_name == 'push' && forgejo.ref == 'refs/heads/master'
         env:
