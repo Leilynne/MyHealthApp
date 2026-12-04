@@ -9,6 +9,7 @@ import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.myhealth.R;
+import com.example.myhealth.time.ApiDateTime;
 
 import java.util.List;
 
@@ -31,7 +32,8 @@ public class HeartDiaryAdapter extends RecyclerView.Adapter<HeartDiaryAdapter.Vi
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         HeartParameterDto item = data.get(position);
-        holder.timeText.setText(item.datetime.split(" ")[1].substring(0,5));
+        holder.timeText.setText(ApiDateTime.format(item.datetime, "HH:mm"));
+        holder.dateText.setText(ApiDateTime.format(item.datetime, "dd.MM.yyyy"));
         holder.systolaText.setText(String.valueOf(item.systola));
         holder.dyastolaText.setText(String.valueOf(item.diastola));
         holder.heartbeatText.setText(String.valueOf(item.heartbeat));
@@ -43,10 +45,11 @@ public class HeartDiaryAdapter extends RecyclerView.Adapter<HeartDiaryAdapter.Vi
     }
 
     static class ViewHolder extends RecyclerView.ViewHolder {
-        TextView timeText, systolaText, dyastolaText, heartbeatText;
+        TextView timeText, dateText, systolaText, dyastolaText, heartbeatText;
         ViewHolder(@NonNull View itemView) {
             super(itemView);
             timeText = itemView.findViewById(R.id.timeText);
+            dateText = itemView.findViewById(R.id.dateText);
             systolaText = itemView.findViewById(R.id.systolaText);
             dyastolaText = itemView.findViewById(R.id.dyastolaText);
             heartbeatText = itemView.findViewById(R.id.heartbeatText);

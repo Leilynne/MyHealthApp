@@ -16,6 +16,7 @@ import androidx.navigation.NavController;
 import androidx.navigation.Navigation;
 
 import com.example.myhealth.R;
+import com.example.myhealth.time.ApiDateTime;
 import com.example.myhealth.databinding.FragmentHeartBinding;
 import com.github.mikephil.charting.animation.Easing;
 import com.github.mikephil.charting.components.XAxis;
@@ -190,7 +191,7 @@ public class HeartFragment extends Fragment {
 
         for (int i = 0; i < data.size(); i++) {
             HeartParameterDto item = data.get(i);
-            labels.add(item.datetime.split(" ")[1].substring(0, 5)); // HH:mm
+            labels.add(ApiDateTime.format(item.datetime, "HH:mm"));
 
             float x = i;
             if ("АД".equals(parameter)) {

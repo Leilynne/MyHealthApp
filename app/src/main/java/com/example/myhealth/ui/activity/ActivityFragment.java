@@ -15,6 +15,7 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.myhealth.R;
+import com.example.myhealth.time.ApiDateTime;
 import com.example.myhealth.databinding.FragmentActivityBinding;
 import com.example.myhealth.models.UserRepository;
 import com.example.myhealth.network.ApiClient;
@@ -25,10 +26,7 @@ import com.github.mikephil.charting.data.BarDataSet;
 import com.github.mikephil.charting.data.BarEntry;
 import com.github.mikephil.charting.formatter.ValueFormatter;
 
-import java.text.ParseException;
-import java.text.SimpleDateFormat;
 import java.util.ArrayList;
-import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 
@@ -87,10 +85,6 @@ public class ActivityFragment extends Fragment {
 
             List<BarEntry> entries = new ArrayList<>();
             List<String> labels = new ArrayList<>();
-            for (ExerciseSessionDto s : sessions) {
-                labels.add(formatDate(s.performedAt)); // теперь будет "dd.MM"
-            }
-
             for (int i = 0; i < sessions.size(); i++) {
                 ExerciseSessionDto s = sessions.get(i);
                 entries.add(new BarEntry(i, s.totalKcal));
@@ -201,14 +195,7 @@ public class ActivityFragment extends Fragment {
 
 
     private String formatDate(String datetime) {
-        try {
-            SimpleDateFormat inputFormat = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US);
-            SimpleDateFormat outputFormat = new SimpleDateFormat("dd.MM", Locale.US);
-            Date date = inputFormat.parse(datetime);
-            return outputFormat.format(date);
-        } catch (ParseException e) {
-            return "";
-        }
+        return ApiDateTime.format(datetime, "dd.MM");
     }
 
 

@@ -1,11 +1,7 @@
 package com.example.myhealth.ui.heart;
 
-import android.graphics.Canvas;
-import android.graphics.Color;
-import android.graphics.Paint;
-import android.graphics.pdf.PdfDocument;
 import android.os.Bundle;
-import android.os.Environment;
+import android.net.Uri;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -13,6 +9,8 @@ import android.widget.Button;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -20,13 +18,34 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.myhealth.R;
 
-import java.io.File;
-import java.io.FileOutputStream;
 import java.io.IOException;
+import java.io.OutputStream;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
 public class HeartDiaryFragment extends Fragment {
+
+    private static final String PENDING_EXPORT = "pending_heart_diary_export";
+    private ArrayList<Bundle> pendingExport;
+    private final ActivityResultLauncher<String> createPdf = registerForActivityResult(
+            new ActivityResultContracts.CreateDocument("application/pdf"), this::savePdf);
+
+    @Override
+    public void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        if (savedInstanceState != null) {
+            pendingExport = savedInstanceState.getParcelableArrayList(PENDING_EXPORT);
+        }
+    }
+
+    @Override
+    public void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        if (pendingExport != null) {
+            outState.putParcelableArrayList(PENDING_EXPORT, pendingExport);
+        }
+    }
 
     private HeartViewModel heartViewModel;
     private HeartDiaryAdapter adapter;
@@ -69,83 +88,51 @@ public class HeartDiaryFragment extends Fragment {
 
     private void exportToPdfWithTable() {
         if (dataList.isEmpty()) {
-            Toast.makeText(requireContext(), "Нет данных для экспорта", Toast.LENGTH_SHORT).show();
+            Toast.makeText(requireContext(), R.string.heart_export_empty, Toast.LENGTH_SHORT).show();
             return;
         }
 
-        PdfDocument document = new PdfDocument();
-        Paint textPaint = new Paint();
-        Paint borderPaint = new Paint();
-
-        int pageWidth = 595; // A4 portrait
-        int pageHeight = 842;
-        int margin = 20;
-        int yPosition = 50;
-        int rowHeight = 40;
-        int[] columnWidths = {130, 130, 130, 130};
-
-        textPaint.setColor(Color.BLACK);
-        textPaint.setTextSize(14);
-
-        borderPaint.setColor(Color.BLACK);
-        borderPaint.setStyle(Paint.Style.STROKE);
-        borderPaint.setStrokeWidth(1);
-
-        PdfDocument.PageInfo pageInfo = new PdfDocument.PageInfo.Builder(pageWidth, pageHeight, 1).create();
-        PdfDocument.Page page = document.startPage(pageInfo);
-        Canvas canvas = page.getCanvas();
-
-        int x;
-
-        String[] headers = {"Время", "Систола", "Диастола", "ЧСС"};
-        x = margin;
-        for (int i = 0; i < headers.length; i++) {
-            canvas.drawRect(x, yPosition, x + columnWidths[i], yPosition + rowHeight, borderPaint);
-            canvas.drawText(headers[i], x + 5, yPosition + 25, textPaint);
-            x += columnWidths[i];
-        }
-
-        yPosition += rowHeight;
-
+        // Keep the chosen rows even if the picker recreates the fragment.
+        pendingExport = new ArrayList<>();
         for (HeartParameterDto item : dataList) {
-            x = margin;
-            String time = item.datetime.split(" ")[1].substring(0, 5);
-            String[] values = {time,
-                    String.valueOf(item.systola),
-                    String.valueOf(item.diastola),
-                    String.valueOf(item.heartbeat)};
+            Bundle row = new Bundle();
+            row.putString("datetime", item.datetime);
+            row.putString("arm", item.arm);
+            row.putInt("heartbeat", item.heartbeat);
+            row.putInt("systola", item.systola);
+            row.putInt("diastola", item.diastola);
+            pendingExport.add(row);
+        }
+        createPdf.launch("HeartDiary-" + LocalDate.now() + ".pdf");
+    }
 
-            for (int i = 0; i < values.length; i++) {
-                canvas.drawRect(x, yPosition, x + columnWidths[i], yPosition + rowHeight, borderPaint);
-                canvas.drawText(values[i], x + 5, yPosition + 25, textPaint);
-                x += columnWidths[i];
-            }
-
-            yPosition += rowHeight;
-
-            if (yPosition + rowHeight > pageHeight - margin) {
-                document.finishPage(page);
-                pageInfo = new PdfDocument.PageInfo.Builder(pageWidth, pageHeight, document.getPages().size() + 1).create();
-                page = document.startPage(pageInfo);
-                canvas = page.getCanvas();
-                yPosition = margin;
-            }
+    private void savePdf(Uri uri) {
+        ArrayList<Bundle> snapshot = pendingExport;
+        pendingExport = null;
+        if (uri == null || snapshot == null) {
+            return;
         }
 
-        document.finishPage(page);
-
-        File pdfDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOCUMENTS);
-        if (!pdfDir.exists()) pdfDir.mkdirs();
-        File file = new File(pdfDir, "HeartDiaryTable.pdf");
-
-        try {
-            document.writeTo(new FileOutputStream(file));
-            Toast.makeText(requireContext(), "PDF сохранен: " + file.getAbsolutePath(), Toast.LENGTH_LONG).show();
-        } catch (IOException e) {
-            e.printStackTrace();
-            Toast.makeText(requireContext(), "Ошибка при сохранении PDF", Toast.LENGTH_SHORT).show();
+        List<HeartParameterDto> rows = new ArrayList<>();
+        for (Bundle saved : snapshot) {
+            HeartParameterDto item = new HeartParameterDto();
+            item.datetime = saved.getString("datetime");
+            item.arm = saved.getString("arm");
+            item.heartbeat = saved.getInt("heartbeat");
+            item.systola = saved.getInt("systola");
+            item.diastola = saved.getInt("diastola");
+            rows.add(item);
         }
 
-        document.close();
+        try (OutputStream output = requireContext().getContentResolver().openOutputStream(uri, "w")) {
+            if (output == null) {
+                throw new IOException("Could not open the selected document");
+            }
+            HeartDiaryPdfExporter.write(requireContext(), rows, output);
+        } catch (IOException | SecurityException e) {
+            Toast.makeText(requireContext(), R.string.heart_export_failed, Toast.LENGTH_LONG).show();
+            return;
+        }
+        Toast.makeText(requireContext(), R.string.heart_export_saved, Toast.LENGTH_LONG).show();
     }
 }

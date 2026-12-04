@@ -136,7 +136,7 @@
     <string name="ui_time_morning">Изменить утреннее напоминание</string>
     <string name="ui_time_lunch">Изменить дневное напоминание</string>
     <string name="ui_time_dinner">Изменить вечернее напоминание</string>
-    <string name="ui_export_pdf">Скачать PDF</string>
+    <string name="ui_export_pdf">Экспорт в PDF</string>
     <string name="ui_heart_diary_hint">История измерений пульса и давления</string>
     <string name="ui_welcome">Забота о себе каждый день</string>
     <string name="ui_login_hint">Войдите, чтобы продолжить вести дневники здоровья</string>
@@ -166,4 +166,18 @@
     <string name="ui_add_food">Добавить продукт</string>
     <string name="ui_add_exercise">Добавить упражнение</string>
     <string name="ui_exercise_form_hint">Добавьте название, описание и расход энергии за час</string>
+    <string name="heart_export_empty">Нет данных для экспорта</string>
+    <string name="heart_export_saved">PDF сохранён в выбранное место</string>
+    <string name="heart_export_failed">Не удалось сохранить PDF. Попробуйте выбрать другое место.</string>
+    <string name="heart_pdf_title">Журнал АД и ЧСС</string>
+    <string name="heart_pdf_generated">Сформировано: %1$s</string>
+    <string name="heart_pdf_timezone">Часовой пояс измерений: %1$s</string>
+    <string name="heart_pdf_datetime">Время\nДата</string>
+    <string name="heart_pdf_arm">Рука</string>
+    <string name="heart_pdf_systolic">Верхнее АД\nмм рт. ст.</string>
+    <string name="heart_pdf_diastolic">Нижнее АД\nмм рт. ст.</string>
+    <string name="heart_pdf_pulse">Пульс\nуд/мин</string>
+    <string name="heart_pdf_left_arm">Левая</string>
+    <string name="heart_pdf_right_arm">Правая</string>
+    <string name="heart_pdf_page">Страница %1$d из %2$d</string>
 </resources>

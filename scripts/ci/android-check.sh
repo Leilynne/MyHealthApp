@@ -66,9 +66,7 @@ docker create --name "$worker" --memory=2304m --cpus=2 \
       sleep 1
     done
     exec timeout --kill-after=30s 5400 python3 scripts/ci/android_environment.py -- \
-      ./gradlew --no-daemon --max-workers=1 \
-      "-Dorg.gradle.jvmargs=-Xmx1280m -Dfile.encoding=UTF-8" \
-      :app:lintDebug :app:testDebugUnitTest :app:assembleDebug :app:assembleRelease
+      bash scripts/ci/build-apks.sh
   ' >/dev/null
 docker start "$worker" >/dev/null
 # The actual worker owns the lock. If the runner disappears, other projects
@@ -77,7 +75,8 @@ docker start "$worker" >/dev/null
 # (plus the bounded Docker query); after admission, Gradle keeps the reservation.
 q_acquire
 tar --exclude=.git --exclude=.gradle --exclude='*/build' --exclude=local.properties \
-  --exclude='.env*' --exclude='*.keystore' --exclude='*.jks' -cf - . | \
+  --exclude='.env*' --exclude='*.keystore' --exclude='*.jks' \
+  --exclude='*.p12' --exclude='*.pfx' -cf - . | \
   docker cp - "$worker:/workspace"
 docker exec "$worker" touch /tmp/myhealthapp-start
 docker logs --follow "$worker"
@@ -89,3 +88,5 @@ docker cp "$worker:/workspace/app/build/test-results" dist/test-results || true
 [ "$result" = 0 ] || exit "$result"
 docker cp "$worker:/workspace/app/build/outputs/apk/debug/app-debug.apk" dist/myhealthapp-debug.apk
 docker cp "$worker:/workspace/app/build/outputs/apk/release/app-release-unsigned.apk" dist/myhealthapp-release-unsigned.apk
+
+docker cp "$worker:/workspace/dist/android-signing-tools.json" dist/android-signing-tools.json
