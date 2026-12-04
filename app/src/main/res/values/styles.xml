@@ -5,7 +5,7 @@
         <item name="cornerSize">16dp</item>
     </style>
     <style name="Widget.MyHealth.ActionBar" parent="Widget.MaterialComponents.ActionBar.Solid">
-        <item name="background">@color/app_surface</item>
+        <item name="background">@drawable/bg_action_bar</item>
         <item name="elevation">0dp</item>
         <item name="titleTextStyle">@style/Text.MyHealth.ActionBar</item>
     </style>
