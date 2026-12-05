@@ -49,7 +49,8 @@ class AddMealActivity : AppCompatActivity() {
 
     private fun openPortion(id: Int) {
         startActivityForResult(Intent(this, AddDishDiaryActivity::class.java)
-            .putExtra("food_id", id).putExtra("meal_type", mealType), 102)
+            .putExtra("food_id", id).putExtra("meal_type", mealType)
+            .putExtra(DiaryDates.EXTRA_DATE, intent.getStringExtra(DiaryDates.EXTRA_DATE)), 102)
     }
 
     @Deprecated("Activity result compatibility with existing diary")

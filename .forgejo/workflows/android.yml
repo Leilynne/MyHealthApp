@@ -15,10 +15,10 @@ jobs:
   android-quality:
     name: Android · Lint, tests & APKs
     runs-on: myhealthapp-ci
-    # 40m shared queue + 90m environment/Gradle + 20m copy, publication and cleanup.
-    timeout-minutes: 150
+    # 480m shared queue + 90m environment/Gradle + 20m copy, publication and cleanup.
+    timeout-minutes: 590
     env:
-      CI_LOCK_WAIT_SECONDS: "2400"
+      CI_LOCK_WAIT_SECONDS: "28800"
     steps:
       - uses: https://github.com/actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:

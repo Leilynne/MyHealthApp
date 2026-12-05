@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+    android:paddingVertical="4dp">
+    <TextView
+        android:id="@+id/foodIntakeLabel"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:layout_marginEnd="8dp"
+        style="@style/Text.MyHealth.Body" />
+    <androidx.appcompat.widget.AppCompatImageButton
+        android:id="@+id/deleteFoodIntake"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        style="@style/Widget.MyHealth.IconButton"
+        android:contentDescription="@string/diary_delete_entry_title"
+        android:src="@drawable/ic_ui_delete"
+        app:tint="@color/app_error" />
+</LinearLayout>

@@ -32,6 +32,66 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
+                android:padding="12dp">
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical">
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/diaryPreviousDay"
+                        android:layout_width="48dp"
+                        android:layout_height="56dp"
+                        style="@style/Widget.MaterialComponents.Button.TextButton"
+                        android:minWidth="0dp"
+                        android:padding="0dp"
+                        android:text="@string/diary_previous_symbol"
+                        android:textSize="28sp"
+                        android:contentDescription="@string/diary_previous_day" />
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/diaryDate"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:layout_marginHorizontal="4dp"
+                        style="@style/Widget.MyHealth.Button.Outlined"
+                        android:layout_marginTop="0dp"
+                        android:minWidth="0dp"
+                        android:contentDescription="@string/diary_choose_date" />
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/diaryNextDay"
+                        android:layout_width="48dp"
+                        android:layout_height="56dp"
+                        style="@style/Widget.MaterialComponents.Button.TextButton"
+                        android:minWidth="0dp"
+                        android:padding="0dp"
+                        android:text="@string/diary_next_symbol"
+                        android:textSize="28sp"
+                        android:contentDescription="@string/diary_next_day" />
+                </LinearLayout>
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/diaryToday"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    style="@style/Widget.MaterialComponents.Button.TextButton"
+                    android:text="@string/diary_today" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/diaryRetry"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            style="@style/Widget.MyHealth.Button.Outlined"
+            android:text="@string/retry_action"
+            android:visibility="gone" />
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            style="@style/Widget.MyHealth.Card">
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
                 android:padding="16dp">
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -44,23 +104,24 @@
                         android:orientation="vertical"
                         android:layout_weight="1">
                         <TextView
+                            android:id="@+id/tvTitleMorning"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:id="@+id/tvTitleMorning"
                             style="@style/Text.MyHealth.Section"
+                            android:layout_marginTop="0dp"
+                            android:layout_marginBottom="8dp"
                             android:text="@string/morning" />
                         <TextView
+                            android:id="@+id/tvDescriptionMorning"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:id="@+id/tvDescriptionMorning"
                             style="@style/Text.MyHealth.Body"
-                            android:hint="@string/ui_empty_meal"
-                            android:textColorHint="@color/app_text_secondary" />
+                            android:text="@string/ui_empty_meal" />
                     </LinearLayout>
                     <com.google.android.material.imageview.ShapeableImageView
-                        android:layout_width="64dp"
-                        android:layout_height="64dp"
                         android:id="@+id/imgFoodMorning"
+                        android:layout_width="80dp"
+                        android:layout_height="80dp"
                         android:layout_marginStart="12dp"
                         android:scaleType="centerCrop"
                         android:src="@drawable/morning"
@@ -68,26 +129,36 @@
                         app:shapeAppearanceOverlay="@style/Rounded_image" />
                 </LinearLayout>
                 <LinearLayout
+                    android:id="@+id/mealEntriesMorning"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:orientation="vertical" />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
                     android:orientation="horizontal"
-                    android:gravity="end">
+                    android:gravity="center_vertical|end">
+                    <TextView
+                        android:id="@+id/mealSummaryMorning"
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:layout_marginEnd="8dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="0dp"
+                        android:layout_marginBottom="0dp"
+                        style="@style/Text.MyHealth.Supporting"
+                        android:accessibilityLiveRegion="polite"
+                        android:visibility="gone" />
                     <androidx.appcompat.widget.AppCompatImageButton
+                        android:id="@+id/btnAddMorning"
                         android:layout_width="48dp"
                         android:layout_height="48dp"
-                        android:id="@+id/btnAddMorning"
                         style="@style/Widget.MyHealth.IconButton"
                         android:contentDescription="@string/ui_add_morning"
                         android:src="@drawable/ic_ui_add"
                         app:tint="@color/food_action" />
-                    <androidx.appcompat.widget.AppCompatImageButton
-                        android:layout_width="48dp"
-                        android:layout_height="48dp"
-                        android:id="@+id/DeleteMorningDish"
-                        style="@style/Widget.MyHealth.IconButton"
-                        android:contentDescription="@string/ui_delete_morning"
-                        android:src="@drawable/ic_ui_delete"
-                        app:tint="@color/app_error" />
                 </LinearLayout>
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
@@ -111,23 +182,24 @@
                         android:orientation="vertical"
                         android:layout_weight="1">
                         <TextView
+                            android:id="@+id/tvTitleLunch"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:id="@+id/tvTitleLunch"
                             style="@style/Text.MyHealth.Section"
+                            android:layout_marginTop="0dp"
+                            android:layout_marginBottom="8dp"
                             android:text="@string/lunch" />
                         <TextView
+                            android:id="@+id/tvDescriptionLunch"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:id="@+id/tvDescriptionLunch"
                             style="@style/Text.MyHealth.Body"
-                            android:hint="@string/ui_empty_meal"
-                            android:textColorHint="@color/app_text_secondary" />
+                            android:text="@string/ui_empty_meal" />
                     </LinearLayout>
                     <com.google.android.material.imageview.ShapeableImageView
-                        android:layout_width="64dp"
-                        android:layout_height="64dp"
                         android:id="@+id/imgFoodLunch"
+                        android:layout_width="80dp"
+                        android:layout_height="80dp"
                         android:layout_marginStart="12dp"
                         android:scaleType="centerCrop"
                         android:src="@drawable/lunch"
@@ -135,26 +207,36 @@
                         app:shapeAppearanceOverlay="@style/Rounded_image" />
                 </LinearLayout>
                 <LinearLayout
+                    android:id="@+id/mealEntriesLunch"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:orientation="vertical" />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
                     android:orientation="horizontal"
-                    android:gravity="end">
+                    android:gravity="center_vertical|end">
+                    <TextView
+                        android:id="@+id/mealSummaryLunch"
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:layout_marginEnd="8dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="0dp"
+                        android:layout_marginBottom="0dp"
+                        style="@style/Text.MyHealth.Supporting"
+                        android:accessibilityLiveRegion="polite"
+                        android:visibility="gone" />
                     <androidx.appcompat.widget.AppCompatImageButton
+                        android:id="@+id/btnAddLunch"
                         android:layout_width="48dp"
                         android:layout_height="48dp"
-                        android:id="@+id/btnAddLunch"
                         style="@style/Widget.MyHealth.IconButton"
                         android:contentDescription="@string/ui_add_lunch"
                         android:src="@drawable/ic_ui_add"
                         app:tint="@color/food_action" />
-                    <androidx.appcompat.widget.AppCompatImageButton
-                        android:layout_width="48dp"
-                        android:layout_height="48dp"
-                        android:id="@+id/deleteLunchDish"
-                        style="@style/Widget.MyHealth.IconButton"
-                        android:contentDescription="@string/ui_delete_lunch"
-                        android:src="@drawable/ic_ui_delete"
-                        app:tint="@color/app_error" />
                 </LinearLayout>
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
@@ -178,23 +260,24 @@
                         android:orientation="vertical"
                         android:layout_weight="1">
                         <TextView
+                            android:id="@+id/tvTitleDinner"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:id="@+id/tvTitleDinner"
                             style="@style/Text.MyHealth.Section"
+                            android:layout_marginTop="0dp"
+                            android:layout_marginBottom="8dp"
                             android:text="@string/dinner" />
                         <TextView
+                            android:id="@+id/tvDescriptionDinner"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:id="@+id/tvDescriptionDinner"
                             style="@style/Text.MyHealth.Body"
-                            android:hint="@string/ui_empty_meal"
-                            android:textColorHint="@color/app_text_secondary" />
+                            android:text="@string/ui_empty_meal" />
                     </LinearLayout>
                     <com.google.android.material.imageview.ShapeableImageView
-                        android:layout_width="64dp"
-                        android:layout_height="64dp"
                         android:id="@+id/imgFoodDinner"
+                        android:layout_width="80dp"
+                        android:layout_height="80dp"
                         android:layout_marginStart="12dp"
                         android:scaleType="centerCrop"
                         android:src="@drawable/dinner1"
@@ -202,26 +285,36 @@
                         app:shapeAppearanceOverlay="@style/Rounded_image" />
                 </LinearLayout>
                 <LinearLayout
+                    android:id="@+id/mealEntriesDinner"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:orientation="vertical" />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
                     android:orientation="horizontal"
-                    android:gravity="end">
+                    android:gravity="center_vertical|end">
+                    <TextView
+                        android:id="@+id/mealSummaryDinner"
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:layout_marginEnd="8dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="0dp"
+                        android:layout_marginBottom="0dp"
+                        style="@style/Text.MyHealth.Supporting"
+                        android:accessibilityLiveRegion="polite"
+                        android:visibility="gone" />
                     <androidx.appcompat.widget.AppCompatImageButton
+                        android:id="@+id/btnAddDinner"
                         android:layout_width="48dp"
                         android:layout_height="48dp"
-                        android:id="@+id/btnAddDinner"
                         style="@style/Widget.MyHealth.IconButton"
                         android:contentDescription="@string/ui_add_dinner"
                         android:src="@drawable/ic_ui_add"
                         app:tint="@color/food_action" />
-                    <androidx.appcompat.widget.AppCompatImageButton
-                        android:layout_width="48dp"
-                        android:layout_height="48dp"
-                        android:id="@+id/deleteDinnerDish"
-                        style="@style/Widget.MyHealth.IconButton"
-                        android:contentDescription="@string/ui_delete_dinner"
-                        android:src="@drawable/ic_ui_delete"
-                        app:tint="@color/app_error" />
                 </LinearLayout>
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
@@ -238,22 +331,46 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     style="@style/Text.MyHealth.Section"
-                    android:text="@string/ui_nutrients_title" />
+                    android:layout_marginTop="0dp"
+                    android:text="@string/diary_nutrition_title" />
+                <Spinner
+                    android:id="@+id/timeForDishTv"
+                    android:layout_width="match_parent"
+                    android:layout_height="56dp"
+                    style="@style/Widget.MyHealth.Spinner"
+                    android:contentDescription="@string/ui_period" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/nutrientsDateRange"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    style="@style/Widget.MyHealth.Button.Outlined"
+                    android:layout_marginTop="0dp"
+                    android:textSize="14sp"
+                    android:contentDescription="@string/diary_choose_period" />
                 <TextView
+                    android:id="@+id/nutrientsCalories"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     style="@style/Text.MyHealth.Section"
-                    android:text="@string/ui_period" />
-                <Spinner
+                    android:layout_marginTop="12dp"
+                    android:layout_marginBottom="8dp"
+                    android:accessibilityLiveRegion="polite" />
+                <TextView
+                    android:id="@+id/nutrientsValues"
                     android:layout_width="match_parent"
-                    android:layout_height="56dp"
-                    android:id="@+id/timeForDishTv"
-                    style="@style/Widget.MyHealth.Spinner"
-                    android:contentDescription="@string/ui_period" />
+                    android:layout_height="wrap_content"
+                    style="@style/Text.MyHealth.Body" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/nutrientsRetry"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    style="@style/Widget.MyHealth.Button.Outlined"
+                    android:text="@string/retry_action"
+                    android:visibility="gone" />
                 <com.github.mikephil.charting.charts.PieChart
-                    android:layout_width="match_parent"
-                    android:layout_height="280dp"
                     android:id="@+id/nutrientsPieChart"
+                    android:layout_width="match_parent"
+                    android:layout_height="260dp"
                     android:layout_marginTop="12dp"
                     android:contentDescription="@string/ui_chart_description" />
             </LinearLayout>

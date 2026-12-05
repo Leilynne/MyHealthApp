@@ -50,13 +50,13 @@ docker image inspect "$image" >/dev/null
 docker create --name "$worker" --memory=2304m --cpus=2 \
   --workdir /workspace \
   --env "DOCKER_HOST=$DOCKER_HOST" --env "CI_CONTROLLER=$controller" \
-  --env "CI_LOCK_WAIT_SECONDS=${CI_LOCK_WAIT_SECONDS:-2400}" \
+  --env "CI_LOCK_WAIT_SECONDS=${CI_LOCK_WAIT_SECONDS:-28800}" \
   --env GRADLE_USER_HOME=/gradle-cache --env ANDROID_HOME=/android-sdk \
   --label myhealthapp.ci.worker=true --label "myhealthapp.ci.run=$GITHUB_RUN_ID" \
   --volume myhealthapp-gradle-cache:/gradle-cache \
   --volume myhealthapp-android-sdk-cache:/android-sdk \
   "$image" bash -ec '
-    deadline=$((SECONDS + ${CI_LOCK_WAIT_SECONDS:-2400} + 600))
+    deadline=$((SECONDS + ${CI_LOCK_WAIT_SECONDS:-28800} + 600))
     while [ ! -f /tmp/myhealthapp-start ]; do
       [ "$SECONDS" -lt "$deadline" ] || exit 124
       # Before admission a live worker alone does not mean its waiter still exists.

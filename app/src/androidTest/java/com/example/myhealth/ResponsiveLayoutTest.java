@@ -18,7 +18,7 @@ import androidx.core.graphics.ColorUtils;
 import androidx.test.core.app.ActivityScenario;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 
-import com.example.myhealth.ui.login.LoginActivity;
+import com.example.myhealth.ui.registration.RegisterActivity;
 import com.google.android.material.button.MaterialButton;
 
 import org.junit.Test;
@@ -39,12 +39,12 @@ public class ResponsiveLayoutTest {
             R.layout.add_meal, R.layout.new_custom_dish, R.layout.add_dish_diary,
             R.layout.add_excersise_diary, R.layout.new_custom_exercise, R.layout.card_exercise,
             R.layout.add_ls_diary, R.layout.card_ls, R.layout.item_dish, R.layout.item_exercise,
-            R.layout.item_ls, R.layout.item_heart_parameter
+            R.layout.item_ls, R.layout.item_food_intake, R.layout.item_heart_parameter
     };
 
     @Test
     public void layoutsFitNarrowLandscapeAndTabletWithLargeText() {
-        try (ActivityScenario<LoginActivity> scenario = ActivityScenario.launch(LoginActivity.class)) {
+        try (ActivityScenario<RegisterActivity> scenario = ActivityScenario.launch(RegisterActivity.class)) {
             scenario.onActivity(activity -> {
                 for (boolean dark : new boolean[]{false, true}) {
                     for (int[] size : new int[][]{{320, 568}, {640, 360}, {568, 240}, {800, 1024}}) {
@@ -61,7 +61,7 @@ public class ResponsiveLayoutTest {
 
     @Test
     public void profileValuesAreReadOnlyAndPaletteHasReadableContrast() {
-        try (ActivityScenario<LoginActivity> scenario = ActivityScenario.launch(LoginActivity.class)) {
+        try (ActivityScenario<RegisterActivity> scenario = ActivityScenario.launch(RegisterActivity.class)) {
             scenario.onActivity(activity -> {
                 if (android.os.Build.VERSION.SDK_INT >= 27) {
                     boolean light = (activity.getResources().getConfiguration().uiMode
@@ -86,7 +86,7 @@ public class ResponsiveLayoutTest {
 
     @Test
     public void renderScreensForVisualReview() {
-        try (ActivityScenario<LoginActivity> scenario = ActivityScenario.launch(LoginActivity.class)) {
+        try (ActivityScenario<RegisterActivity> scenario = ActivityScenario.launch(RegisterActivity.class)) {
             scenario.onActivity(activity -> {
                 File directory = new File(activity.getCacheDir(), "ui-review");
                 assertTrue(directory.isDirectory() || directory.mkdirs());
