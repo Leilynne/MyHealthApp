@@ -23,4 +23,8 @@
     <color name="app_action_disabled">#DDE6E0</color>
     <color name="app_on_disabled">#526159</color>
     <color name="chart_secondary">#7A9EBC</color>
+    <color name="heart_left_upper">#246B5B</color>
+    <color name="heart_left_lower">#70A897</color>
+    <color name="heart_right_upper">#355EAB</color>
+    <color name="heart_right_lower">#8BA9DB</color>
 </resources>

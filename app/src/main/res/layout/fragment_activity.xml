@@ -37,6 +37,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     style="@style/Widget.MyHealth.Field"
+                    android:id="@+id/weightInput"
                     android:hint="@string/ui_weight_label">
                     <com.google.android.material.textfield.TextInputEditText
                         android:layout_width="match_parent"
@@ -48,40 +49,78 @@
                         android:imeOptions="actionNext"
                         android:digits="0123456789,." />
                 </com.google.android.material.textfield.TextInputLayout>
-                <com.google.android.material.textfield.TextInputLayout
+                <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    style="@style/Widget.MyHealth.Field"
-                    android:hint="@string/ui_target_weight_label">
-                    <com.google.android.material.textfield.TextInputEditText
-                        android:layout_width="match_parent"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:paddingVertical="8dp">
+                    <TextView
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:layout_marginEnd="12dp"
+                        style="@style/Text.MyHealth.Body"
+                        android:text="@string/targetWeight" />
+                    <TextView
                         android:id="@+id/viewTargetWeight"
-                        style="@style/Widget.MyHealth.Input"
-                        android:inputType="text"
-                        android:singleLine="true"
-                        android:imeOptions="actionNext"
-                        android:focusable="false"
-                        android:cursorVisible="false"
-                        android:longClickable="false" />
-                </com.google.android.material.textfield.TextInputLayout>
-                <com.google.android.material.textfield.TextInputLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        style="@style/Text.MyHealth.Body"
+                        android:textStyle="bold"
+                        android:text="—" />
+                </LinearLayout>
+                <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    style="@style/Widget.MyHealth.Field"
-                    android:hint="@string/ui_bmi_label">
-                    <com.google.android.material.textfield.TextInputEditText
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:layout_marginBottom="4dp"
+                    style="@style/Text.MyHealth.Body"
+                    android:text="@string/ui_bmi_label" />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:paddingVertical="8dp">
+                    <TextView
                         android:id="@+id/myIMT"
-                        style="@style/Widget.MyHealth.Input"
-                        android:inputType="text"
-                        android:singleLine="true"
-                        android:imeOptions="actionNext"
-                        android:focusable="false"
-                        android:cursorVisible="false"
-                        android:longClickable="false" />
-                </com.google.android.material.textfield.TextInputLayout>
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="16dp"
+                        style="@style/Text.MyHealth.Title"
+                        android:layout_marginBottom="0dp"
+                        android:text="—" />
+                    <TextView
+                        android:id="@+id/bmiCategory"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:accessibilityLiveRegion="polite"
+                        style="@style/Text.MyHealth.Body"
+                        android:visibility="gone" />
+                </LinearLayout>
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/buttonAddWeight"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    style="@style/Widget.MyHealth.Button"
+                    android:text="@string/weight_record" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/toWeightDiary"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    style="@style/Widget.MyHealth.Button.Outlined"
+                    android:text="@string/diary" />
+                <TextView
+                    android:id="@+id/weightSaveStatus"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:layout_marginBottom="0dp"
+                    style="@style/Text.MyHealth.Supporting"
+                    android:accessibilityLiveRegion="polite"
+                    android:visibility="gone" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
         <com.google.android.material.card.MaterialCardView
@@ -136,6 +175,17 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     style="@style/Text.MyHealth.Section"
+                    android:text="@string/ui_metric" />
+                <Spinner
+                    android:id="@+id/activityParameterEnum"
+                    android:layout_width="match_parent"
+                    android:layout_height="56dp"
+                    style="@style/Widget.MyHealth.Spinner"
+                    android:contentDescription="@string/ui_metric" />
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    style="@style/Text.MyHealth.Section"
                     android:text="@string/ui_period" />
                 <Spinner
                     android:layout_width="match_parent"
@@ -143,12 +193,42 @@
                     android:id="@+id/timeForGraphic"
                     style="@style/Widget.MyHealth.Spinner"
                     android:contentDescription="@string/ui_period" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/activityDateRange"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    style="@style/Widget.MyHealth.Button.Outlined"
+                    android:layout_marginTop="0dp"
+                    android:textSize="14sp"
+                    android:contentDescription="@string/chart_choose_period" />
                 <com.github.mikephil.charting.charts.BarChart
                     android:layout_width="match_parent"
                     android:layout_height="280dp"
                     android:id="@+id/barChart"
                     android:layout_marginTop="12dp"
                     android:contentDescription="@string/ui_chart_description" />
+                <com.github.mikephil.charting.charts.LineChart
+                    android:id="@+id/weightLineChart"
+                    android:layout_width="match_parent"
+                    android:layout_height="280dp"
+                    android:layout_marginTop="12dp"
+                    android:visibility="gone"
+                    android:contentDescription="@string/weight_line_description" />
+                <TextView
+                    android:id="@+id/activityChartDetails"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:accessibilityLiveRegion="polite"
+                    style="@style/Text.MyHealth.Supporting"
+                    android:text="@string/activity_chart_tap_hint" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/retryActivityChart"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    style="@style/Widget.MyHealth.Button.Outlined"
+                    android:text="@string/weight_diary_retry"
+                    android:visibility="gone" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
         <TextView

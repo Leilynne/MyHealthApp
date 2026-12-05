@@ -4,8 +4,9 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
 import com.example.myhealth.models.UserRepository;
+import com.example.myhealth.models.WeightParameterResponse;
+import com.example.myhealth.R;
 
-import java.util.List;
 
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -19,10 +20,32 @@ public class ActivityViewModel extends ViewModel {
     private final MutableLiveData<Double> targetWeight = new MutableLiveData<>();
     private final MutableLiveData<Double> imt = new MutableLiveData<>();
 
-    private final MutableLiveData<List<ExerciseSessionDto>> caloriesGraph =
-            new MutableLiveData<>();
-
     private int height = 0;
+    private String currentWeightText = "";
+    private final MutableLiveData<Boolean> savingWeight = new MutableLiveData<>(false);
+    private final MutableLiveData<Integer> weightSaveMessage = new MutableLiveData<>();
+
+    public LiveData<Boolean> getSavingWeight() { return savingWeight; }
+    public LiveData<Integer> getWeightSaveMessage() { return weightSaveMessage; }
+
+    public void saveWeight(double weight) {
+        if (Boolean.TRUE.equals(savingWeight.getValue())) return;
+        Call<WeightParameterResponse> call = repository.saveWeight(weight);
+        if (call == null) { weightSaveMessage.setValue(R.string.weight_save_failed); return; }
+        savingWeight.setValue(true);
+        weightSaveMessage.setValue(null);
+        call.enqueue(new Callback<WeightParameterResponse>() {
+            @Override public void onResponse(Call<WeightParameterResponse> call, Response<WeightParameterResponse> response) {
+                savingWeight.setValue(false);
+                weightSaveMessage.setValue(response.isSuccessful() && response.body() != null
+                        ? R.string.weight_saved : R.string.weight_save_failed);
+            }
+            @Override public void onFailure(Call<WeightParameterResponse> call, Throwable error) {
+                savingWeight.setValue(false);
+                weightSaveMessage.setValue(R.string.weight_save_failed);
+            }
+        });
+    }
 
     public ActivityViewModel(
             UserRepository repository,
@@ -65,50 +88,20 @@ public class ActivityViewModel extends ViewModel {
         return imt;
     }
 
-    public LiveData<List<ExerciseSessionDto>> getCaloriesGraph() {
-        return caloriesGraph;
-    }
-
-    public void loadCaloriesForPeriod(TimePeriod period) {
-        Call<ExerciseSessionResponse> call =
-                exerciseRepository.getExerciseSessions(period.getApiValue());
-
-        if (call == null) return;
-
-        call.enqueue(new Callback<ExerciseSessionResponse>() {
-
-            @Override
-            public void onResponse(
-                    Call<ExerciseSessionResponse> call,
-                    Response<ExerciseSessionResponse> response
-            ) {
-                if (!response.isSuccessful() || response.body() == null) {
-                    return;
-                }
-
-                caloriesGraph.postValue(response.body().member);
-            }
-
-            @Override
-            public void onFailure(
-                    Call<ExerciseSessionResponse> call,
-                    Throwable t
-            ) {
-            }
-        });
-    }
-
     public void calculateImt(String weightText) {
-        if (weightText == null || weightText.isEmpty() || height == 0) {
+        if (!java.util.Objects.equals(currentWeightText, weightText)) weightSaveMessage.setValue(null);
+        currentWeightText = weightText;
+        if (weightText == null || weightText.isEmpty() || height <= 0) {
             imt.setValue(null);
             return;
         }
 
         double weight;
-        try { weight = com.example.myhealth.validation.DecimalInput.parse(weightText); }
+        try {
+            weight = com.example.myhealth.validation.DecimalInput.parse(weightText);
+            imt.setValue(Bmi.calculate(weight, height));
+        }
         catch (IllegalArgumentException error) { imt.setValue(null); return; }
-        double h = height / 100.0;
-        imt.setValue(weight / (h * h));
     }
 
     private void loadUser() {
@@ -128,6 +121,7 @@ public class ActivityViewModel extends ViewModel {
 
                 height = response.body().getHeight();
                 targetWeight.postValue(response.body().getTargetWeight());
+                calculateImt(currentWeightText);
             }
 
             @Override

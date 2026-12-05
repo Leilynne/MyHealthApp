@@ -19,6 +19,13 @@ public class FoodIntakeItem {
     @SerializedName("amount")
     private int amount;
 
+    @SerializedName("date")
+    private String date;
+
+    public String getDate() {
+        return date;
+    }
+
     public int getId() {
         return id;
     }
