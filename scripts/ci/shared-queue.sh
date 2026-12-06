@@ -11,10 +11,15 @@ CI_SHARED_LOCK_NAME=forgejo-ci-lock
 CI_SHARED_LABEL_PREFIX=forgejo.ci
 CI_SHARED_TICKET_PREFIX=forgejo-ci-ticket
 q_docker() { docker "$@"; }
-# Reap only terminal Android workers. Foreign owners and failed inspections stay locked.
+# Reap terminal Android workers or the cancelled CI task ahead of this FIFO head.
+q_task_reaper=${BASH_SOURCE[0]%/*}/reap-shared-task-lock.sh
 q_reap_stale() {
   local guard_id holder state worker_run lock_run neutral_id neutral_owner workers
   read -r guard_id holder lock_run < <(docker inspect --format '{{.Id}} {{index .Config.Labels "epicly.ci.orchestrator"}} {{index .Config.Labels "epicly.ci.run"}}' epicly-forgejo-ci-lock 2>/dev/null) || return 0
+  if [[ "$holder" =~ ^[0-9a-f]{12,64}$ ]]; then
+    bash "$q_task_reaper"
+    return
+  fi
   [[ "$holder" =~ ^myhealthapp-ci-build-([0-9]+)-android-quality-attempt-[0-9]+$ ]] || return 0
   [ "${BASH_REMATCH[1]}" = "$lock_run" ] || return 0
   if read -r state worker_run < <(docker inspect --format '{{.State.Status}} {{index .Config.Labels "myhealthapp.ci.run"}}' "$holder" 2>/dev/null); then
