@@ -81,6 +81,39 @@ class SharedQueueTests(unittest.TestCase):
         self.assertEqual(0, result.returncode, result.stderr)
         self.assertEqual(["rm guard-id"], [call for call in calls if call.startswith("rm ")])
 
+    def test_reaper_removes_only_verified_terminal_android_owners(self):
+        fake = r'''
+docker() {
+  printf '%s\n' "$*" >> "$CALLS"
+  case "$1" in
+    inspect)
+      case "${@: -1}" in
+        epicly-forgejo-ci-lock) echo "guard-id ${HOLDER} 507" ;;
+        forgejo-ci-lock) echo "neutral-id ${ALIAS_OWNER:-$HOLDER}" ;;
+        *) [[ "$STATE" != unavailable && "$STATE" != missing ]] || return 1
+           echo "$STATE ${WORKER_RUN:-507}" ;;
+      esac ;;
+    ps) [ "$STATE" != unavailable ] || return 1
+        [ "$STATE" = missing ] || echo worker-id ;;
+  esac
+}
+'''
+        holder = "myhealthapp-ci-build-507-android-quality-attempt-1"
+        scenarios = [("exited", holder, "507", ["rm neutral-id", "rm guard-id"]),
+                     ("running", holder, "507", []),
+                     ("unavailable", holder, "507", []),
+                     ("missing", holder, "507", ["rm neutral-id", "rm guard-id"]),
+                     ("exited", holder, "508", []),
+                     ("exited", "foreign-worker", "507", [])]
+        for state, owner, run, expected in scenarios:
+            with self.subTest(state=state, owner=owner, run=run), tempfile.TemporaryDirectory() as directory:
+                log = Path(directory) / "calls"
+                env = dict(os.environ, CALLS=str(log), HOLDER=owner, STATE=state, WORKER_RUN=run)
+                script = 'set -euo pipefail\nsource "' + str(QUEUE) + '"\n' + fake + '\nq_reap_stale'
+                result = subprocess.run(["bash", "-c", script], env=env, capture_output=True, text=True, timeout=5)
+                self.assertEqual(0, result.returncode, result.stderr)
+                self.assertEqual(expected, [line for line in log.read_text().splitlines() if line.startswith("rm ")])
+
     def test_legacy_configuration_is_normalized_without_an_independent_queue(self):
         result, calls = self.invoke(extra={"CI_SHARED_LOCK_NAME": "epicly-forgejo-ci-lock",
                                            "CI_SHARED_LABEL_PREFIX": "epicly.ci",

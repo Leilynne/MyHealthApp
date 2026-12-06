@@ -11,8 +11,28 @@ CI_SHARED_LOCK_NAME=forgejo-ci-lock
 CI_SHARED_LABEL_PREFIX=forgejo.ci
 CI_SHARED_TICKET_PREFIX=forgejo-ci-ticket
 q_docker() { docker "$@"; }
-# Foreign stale locks belong to infrastructure maintenance, never this worker.
-q_reap_stale() { :; }
+# Reap only terminal Android workers. Foreign owners and failed inspections stay locked.
+q_reap_stale() {
+  local guard_id holder state worker_run lock_run neutral_id neutral_owner workers
+  read -r guard_id holder lock_run < <(docker inspect --format '{{.Id}} {{index .Config.Labels "epicly.ci.orchestrator"}} {{index .Config.Labels "epicly.ci.run"}}' epicly-forgejo-ci-lock 2>/dev/null) || return 0
+  [[ "$holder" =~ ^myhealthapp-ci-build-([0-9]+)-android-quality-attempt-[0-9]+$ ]] || return 0
+  [ "${BASH_REMATCH[1]}" = "$lock_run" ] || return 0
+  if read -r state worker_run < <(docker inspect --format '{{.State.Status}} {{index .Config.Labels "myhealthapp.ci.run"}}' "$holder" 2>/dev/null); then
+    [[ "$state" = exited || "$state" = dead ]] || return 0
+    [ "$worker_run" = "$lock_run" ] || return 0
+  else
+    # A failed inspect alone is not evidence of absence. Require a successful list.
+    workers=$(docker ps -aq --filter "name=^/$holder$") || return 0
+    [ -z "$workers" ] || return 0
+  fi
+  if read -r neutral_id neutral_owner < <(docker inspect --format '{{.Id}} {{index .Config.Labels "forgejo.ci.orchestrator"}}' forgejo-ci-lock 2>/dev/null); then
+    if [ "$neutral_owner" = "$holder" ]; then
+      docker rm "$neutral_id" >/dev/null || return 1
+    fi
+  fi
+  # IDs prevent removal of a new owner's reservation after a competing reaper.
+  docker rm "$guard_id" >/dev/null
+}
 q_label() { docker inspect --format "{{index .Config.Labels \"epicly.ci.$1\"}}" epicly-forgejo-ci-lock 2>/dev/null || true; }
 # --- Fair queue for forgejo-ci-lock, shared by all serv projects.
 # Keep these copies identical. The legacy lock and labels are compatibility guards
