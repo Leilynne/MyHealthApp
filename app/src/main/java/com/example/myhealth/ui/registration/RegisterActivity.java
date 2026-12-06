@@ -1,7 +1,7 @@
 package com.example.myhealth.ui.registration;
 
 
-import android.app.DatePickerDialog;
+
 import android.content.Intent;
 import android.os.Bundle;
 import android.widget.Button;
@@ -12,13 +12,15 @@ import androidx.lifecycle.ViewModelProvider;
 import com.example.myhealth.MainActivity;
 import com.example.myhealth.R;
 
-import java.util.Calendar;
+
 
 
 public class RegisterActivity extends AppCompatActivity  {
     private EditText name, email, dob, weight, password, height;
     private Button registerButton;
     private RegistrationViewModel viewModel;
+    private java.time.LocalDate selectedBirthDate;
+    private static final String DATE_PICKER = "registration-birth-date";
 
 
     @Override
@@ -36,30 +38,17 @@ public class RegisterActivity extends AppCompatActivity  {
 
         viewModel = new ViewModelProvider(this).get(RegistrationViewModel.class);
 
-        dob.setOnClickListener(v -> {
-            Calendar calendar = Calendar.getInstance();
-            int year = calendar.get(Calendar.YEAR);
-            int month = calendar.get(Calendar.MONTH);
-            int day = calendar.get(Calendar.DAY_OF_MONTH);
-
-            DatePickerDialog datePickerDialog = new DatePickerDialog(
-                    RegisterActivity.this,
-                    R.style.DatePickerGreyTheme,
-                    (view, selectedYear, selectedMonth, selectedDay) -> {
-                        String date = String.format("%04d-%02d-%02d", selectedYear, selectedMonth + 1, selectedDay);
-                        dob.setText(date);
-                    },
-                    year, month, day
-            );
-
-            datePickerDialog.show();
-        });
-
+        selectedBirthDate = stateDate(savedInstanceState);
+        selectBirthDate(selectedBirthDate);
+        dob.setOnClickListener(v -> com.example.myhealth.ui.profile.BirthDates.show(
+                this, DATE_PICKER, selectedBirthDate, this::selectBirthDate));
+        com.example.myhealth.ui.profile.BirthDates.attachRestored(this, DATE_PICKER, this::selectBirthDate);
 
         registerButton.setOnClickListener(v -> {
             String sName = name.getText().toString();
             String sEmail = email.getText().toString();
-            String sDob = dob.getText().toString();
+            if (selectedBirthDate == null) { dob.setError(getString(R.string.profile_birthdate_required)); return; }
+            String sDob = selectedBirthDate.toString();
             String sPassword = password.getText().toString();
 
             int sHeight;
@@ -92,4 +81,17 @@ public class RegisterActivity extends AppCompatActivity  {
             }
         });
     }
+    private java.time.LocalDate stateDate(Bundle state) {
+        return state == null ? null : com.example.myhealth.ui.profile.BirthDates.parse(state.getString("birth_date_iso"));
+    }
+    private void selectBirthDate(java.time.LocalDate date) {
+        selectedBirthDate = date;
+        dob.setText(com.example.myhealth.ui.profile.BirthDates.display(this, date));
+        dob.setError(null);
+    }
+    @Override protected void onSaveInstanceState(@androidx.annotation.NonNull Bundle state) {
+        super.onSaveInstanceState(state);
+        state.putString("birth_date_iso", selectedBirthDate == null ? null : selectedBirthDate.toString());
+    }
+
 }

@@ -91,5 +91,12 @@
         <item name="android:scaleType">centerInside</item>
     </style>
     <style name="CustomButtonStyle" parent="Widget.MyHealth.Button"/>
-    <style name="DatePickerGreyTheme" parent="Theme.MaterialComponents.DayNight.Dialog.Alert"/>
+    <style name="ThemeOverlay.MyHealth.DatePicker" parent="ThemeOverlay.MaterialComponents.MaterialCalendar">
+        <item name="colorPrimary">@color/food_action</item>
+        <item name="colorOnPrimary">@color/app_on_action</item>
+        <item name="colorSurface">@color/app_surface</item>
+        <item name="colorOnSurface">@color/app_text</item>
+        <item name="android:textColorPrimary">@color/app_text</item>
+        <item name="android:textColorSecondary">@color/app_text_secondary</item>
+    </style>
 </resources>

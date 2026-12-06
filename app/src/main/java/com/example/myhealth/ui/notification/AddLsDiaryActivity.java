@@ -20,6 +20,7 @@ public class AddLsDiaryActivity extends AppCompatActivity {
     private TextView nameLs;
     private EditText viewDescriptionLs;
     private Button saveLs;
+    private retrofit2.Call<MedicationScheduleResponse> saveCall;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -43,21 +44,47 @@ public class AddLsDiaryActivity extends AppCompatActivity {
             viewDescriptionLs.setText(medicineDescription);
         }
 
-        saveLs.setOnClickListener(v -> saveMedicineLocally());
+        saveLs.setOnClickListener(v -> saveMedicine());
     }
 
-    private void saveMedicineLocally() {
-        if (medicineId == 0 || timeOfDay == null || medicineName == null) {
-            Toast.makeText(this, "Ошибка данных лекарства", Toast.LENGTH_SHORT).show();
+    private void saveMedicine() {
+        MedicationTimeSlot slot = MedicationTimeSlot.fromExtra(timeOfDay);
+        if (medicineId <= 0 || slot == null || medicineName == null) {
+            Toast.makeText(this, R.string.medication_invalid_data, Toast.LENGTH_SHORT).show();
             return;
         }
+        if (saveCall != null) return;
+        saveLs.setEnabled(false);
+        saveCall = com.example.myhealth.network.ApiClient.getApiService()
+                .addMedicationSchedule(new MedicationScheduleRequest(slot.apiValue, medicineId));
+        saveCall.enqueue(new retrofit2.Callback<MedicationScheduleResponse>() {
+            @Override public void onResponse(retrofit2.Call<MedicationScheduleResponse> call,
+                                              retrofit2.Response<MedicationScheduleResponse> response) {
+                if (isFinishing() || isDestroyed()) return;
+                saveCall = null;
+                saveLs.setEnabled(true);
+                if (response.isSuccessful() && response.body() != null) {
+                    Toast.makeText(AddLsDiaryActivity.this, R.string.medication_added, Toast.LENGTH_SHORT).show();
+                    setResult(RESULT_OK);
+                    finish();
+                } else showSaveError();
+            }
+            @Override public void onFailure(retrofit2.Call<MedicationScheduleResponse> call, Throwable error) {
+                if (isFinishing() || isDestroyed() || call.isCanceled()) return;
+                saveCall = null;
+                saveLs.setEnabled(true);
+                showSaveError();
+            }
+        });
+    }
 
-        getSharedPreferences("MyHealthPrefs", MODE_PRIVATE)
-                .edit()
-                .putString(timeOfDay + "_medicine_name", medicineName)
-                .putString(timeOfDay + "_medicine_description", medicineDescription)
-                .apply();
-        Toast.makeText(this, "Лекарство сохранено", Toast.LENGTH_SHORT).show();
-        finish();
+    private void showSaveError() {
+        Toast.makeText(this, R.string.medication_save_failed, Toast.LENGTH_LONG).show();
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (saveCall != null) saveCall.cancel();
+        super.onDestroy();
     }
 }

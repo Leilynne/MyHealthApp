@@ -10,6 +10,7 @@ import com.example.myhealth.network.ApiClient
 class MyHealthApplication : Application() {
     override fun onCreate() {
         super.onCreate()
+        com.example.myhealth.ui.profile.AppTheme.apply(this)
         ApiClient.initialize(getSharedPreferences("MyHealthPrefs", MODE_PRIVATE))
         registerActivityLifecycleCallbacks(object : ActivityLifecycleCallbacks {
             override fun onActivityResumed(activity: Activity) {

@@ -1,114 +1,70 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.core.widget.NestedScrollView
-    xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:id="@+id/main"
-    android:fillViewport="true"
-    android:background="@color/app_background"
-    android:fitsSystemWindows="true"
-    android:clipToPadding="false">
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="@dimen/screen_padding"
-        android:paddingBottom="32dp">
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            style="@style/Text.MyHealth.Title"
-            android:text="@string/ui_profile_title" />
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            style="@style/Text.MyHealth.Supporting"
-            android:text="@string/ui_profile_hint" />
-        <com.google.android.material.card.MaterialCardView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            style="@style/Widget.MyHealth.Card">
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="16dp">
-                <com.google.android.material.textfield.TextInputLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    style="@style/Widget.MyHealth.Field"
-                    android:hint="@string/name">
-                    <com.google.android.material.textfield.TextInputEditText
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:id="@+id/profileName"
-                        style="@style/Widget.MyHealth.Input"
-                        android:inputType="text"
-                        android:singleLine="true"
-                        android:imeOptions="actionNext"
-                        android:focusable="false"
-                        android:cursorVisible="false"
-                        android:longClickable="false" />
-                </com.google.android.material.textfield.TextInputLayout>
-                <com.google.android.material.textfield.TextInputLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    style="@style/Widget.MyHealth.Field"
-                    android:hint="@string/dateOfBirth">
-                    <com.google.android.material.textfield.TextInputEditText
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:id="@+id/dateOfBirthProfile"
-                        style="@style/Widget.MyHealth.Input"
-                        android:inputType="text"
-                        android:singleLine="true"
-                        android:imeOptions="actionNext"
-                        android:focusable="false"
-                        android:cursorVisible="false"
-                        android:longClickable="false" />
-                </com.google.android.material.textfield.TextInputLayout>
-                <com.google.android.material.textfield.TextInputLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    style="@style/Widget.MyHealth.Field"
-                    android:hint="@string/ui_target_weight_label">
-                    <com.google.android.material.textfield.TextInputEditText
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:id="@+id/weightProfile"
-                        style="@style/Widget.MyHealth.Input"
-                        android:inputType="text"
-                        android:singleLine="true"
-                        android:imeOptions="actionNext"
-                        android:focusable="false"
-                        android:cursorVisible="false"
-                        android:longClickable="false" />
-                </com.google.android.material.textfield.TextInputLayout>
-                <com.google.android.material.textfield.TextInputLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    style="@style/Widget.MyHealth.Field"
-                    android:hint="@string/email">
-                    <com.google.android.material.textfield.TextInputEditText
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:id="@+id/ProfileEmailAddress"
-                        style="@style/Widget.MyHealth.Input"
-                        android:inputType="text"
-                        android:singleLine="true"
-                        android:imeOptions="actionNext"
-                        android:focusable="false"
-                        android:cursorVisible="false"
-                        android:longClickable="false" />
-                </com.google.android.material.textfield.TextInputLayout>
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto" android:id="@+id/main"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:fillViewport="true" android:fitsSystemWindows="true" android:clipToPadding="false"
+    android:background="@color/app_background" android:focusableInTouchMode="true">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" android:padding="@dimen/screen_padding" android:paddingBottom="32dp">
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            style="@style/Text.MyHealth.Title" android:text="@string/ui_profile_title" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            style="@style/Text.MyHealth.Supporting" android:text="@string/profile_readonly_hint" />
+        <ProgressBar android:id="@+id/profileProgress" android:layout_width="match_parent" android:layout_height="4dp"
+            style="?android:attr/progressBarStyleHorizontal" android:indeterminate="true" />
+        <TextView android:id="@+id/profileStatus" android:layout_width="match_parent" android:layout_height="wrap_content"
+            style="@style/Text.MyHealth.Supporting" android:visibility="gone" android:accessibilityLiveRegion="polite" />
+        <com.google.android.material.button.MaterialButton android:id="@+id/retryProfile"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            style="@style/Widget.MyHealth.Button.Outlined" android:text="@string/retry_action" android:visibility="gone" />
+        <com.google.android.material.card.MaterialCardView android:layout_width="match_parent" android:layout_height="wrap_content"
+            style="@style/Widget.MyHealth.Card" android:layout_marginTop="12dp">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:orientation="vertical" android:padding="20dp">
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                    style="@style/Text.MyHealth.Supporting" android:layout_marginBottom="4dp"
+                    android:text="@string/name" />
+                <TextView android:id="@+id/profileName" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" style="@style/Text.MyHealth.Body"
+                    android:textSize="18sp" android:layout_marginBottom="20dp" android:text="—" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                    style="@style/Text.MyHealth.Supporting" android:layout_marginBottom="4dp"
+                    android:text="@string/email" />
+                <TextView android:id="@+id/ProfileEmailAddress" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" style="@style/Text.MyHealth.Body"
+                    android:textSize="18sp" android:layout_marginBottom="20dp" android:text="—" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                    style="@style/Text.MyHealth.Supporting" android:layout_marginBottom="4dp"
+                    android:text="@string/dateOfBirth" />
+                <TextView android:id="@+id/dateOfBirthProfile" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" style="@style/Text.MyHealth.Body"
+                    android:textSize="18sp" android:layout_marginBottom="20dp" android:text="—" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                    style="@style/Text.MyHealth.Supporting" android:layout_marginBottom="4dp"
+                    android:text="@string/ui_height_label" />
+                <TextView android:id="@+id/heightProfile" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" style="@style/Text.MyHealth.Body"
+                    android:textSize="18sp" android:layout_marginBottom="20dp" android:text="—" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                    style="@style/Text.MyHealth.Supporting" android:layout_marginBottom="4dp"
+                    android:text="@string/ui_target_weight_label" />
+                <TextView android:id="@+id/weightProfile" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" style="@style/Text.MyHealth.Body"
+                    android:textSize="18sp" android:layout_marginBottom="20dp" android:text="—" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
-        <com.google.android.material.button.MaterialButton
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:id="@+id/ToEditProfile"
-            style="@style/Widget.MyHealth.Button"
-            android:text="@string/edit" />
+        <com.google.android.material.button.MaterialButton android:id="@+id/ToEditProfile"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            style="@style/Widget.MyHealth.Button" android:text="@string/editProfile" android:enabled="false" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            style="@style/Text.MyHealth.Section" android:text="@string/profile_appearance" />
+        <com.google.android.material.button.MaterialButton android:id="@+id/profileTheme"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            style="@style/Widget.MyHealth.Button.Outlined" android:text="@string/profile_theme" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            style="@style/Text.MyHealth.Section" android:text="@string/ui_account" />
+        <com.google.android.material.button.MaterialButton android:id="@+id/profileLogout"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            style="@style/Widget.MyHealth.Button.Outlined" android:text="@string/exit" android:textColor="@color/app_error" />
     </LinearLayout>
 </androidx.core.widget.NestedScrollView>

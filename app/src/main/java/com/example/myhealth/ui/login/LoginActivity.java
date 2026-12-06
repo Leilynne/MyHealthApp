@@ -25,6 +25,7 @@ public class LoginActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        setTheme(R.style.Theme_MyHealth);
         super.onCreate(savedInstanceState);
         String token = getSharedPreferences("MyHealthPrefs", MODE_PRIVATE)
                 .getString("auth_token", null);
@@ -67,7 +68,8 @@ public class LoginActivity extends AppCompatActivity {
 
     private void openMain() {
         Intent intent = new Intent(this, MainActivity.class);
-        intent.putExtra("open_screen", "heart");
+        String screen = getIntent().getStringExtra("open_screen");
+        intent.putExtra("open_screen", "notification".equals(screen) ? "notification" : "heart");
         startActivity(intent);
         finish();
     }
