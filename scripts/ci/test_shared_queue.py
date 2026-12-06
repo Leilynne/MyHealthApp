@@ -90,9 +90,11 @@ docker() {
       case "${@: -1}" in
         epicly-forgejo-ci-lock) echo "guard-id ${HOLDER} 507" ;;
         forgejo-ci-lock) echo "neutral-id ${ALIAS_OWNER:-$HOLDER}" ;;
-        *) [ "$STATE" != unavailable ] || return 1
+        *) [[ "$STATE" != unavailable && "$STATE" != missing ]] || return 1
            echo "$STATE ${WORKER_RUN:-507}" ;;
       esac ;;
+    ps) [ "$STATE" != unavailable ] || return 1
+        [ "$STATE" = missing ] || echo worker-id ;;
   esac
 }
 '''
@@ -100,6 +102,7 @@ docker() {
         scenarios = [("exited", holder, "507", ["rm neutral-id", "rm guard-id"]),
                      ("running", holder, "507", []),
                      ("unavailable", holder, "507", []),
+                     ("missing", holder, "507", ["rm neutral-id", "rm guard-id"]),
                      ("exited", holder, "508", []),
                      ("exited", "foreign-worker", "507", [])]
         for state, owner, run, expected in scenarios:
