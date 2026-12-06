@@ -59,8 +59,8 @@ class ServLockReaperTest(unittest.TestCase):
                 self.assertEqual(0, result.returncode, result.stderr)
                 mutations = [call for call in calls if call[0] in ("stop", "rm")]
                 self.assertEqual([
-                    ["stop", "--timeout", "5", "tools-id"],
-                    ["stop", "--timeout", "5", "service-id"],
+                    ["stop", "--time", "5", "tools-id"],
+                    ["stop", "--time", "5", "service-id"],
                     ["rm", "alias-id"], ["rm", "guard-id"],
                 ], mutations)
                 self.assertFalse(any(call[0] in ("volume", "network") for call in calls))

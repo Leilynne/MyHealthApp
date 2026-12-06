@@ -24,11 +24,11 @@ reap_stale_task_lock() {
         # Stop exec processes before Compose services: an orphan exec can recreate them.
         tools=$(ci_docker ps -aq --filter "name=^/$project$") || return 1
         for id in $tools; do
-            ci_docker stop --timeout 5 "$id" >/dev/null || return 1
+            ci_docker stop --time 5 "$id" >/dev/null || return 1
         done
         services=$(ci_docker ps -aq --filter "label=com.docker.compose.project=$project") || return 1
         for id in $services; do
-            ci_docker stop --timeout 5 "$id" >/dev/null || return 1
+            ci_docker stop --time 5 "$id" >/dev/null || return 1
         done
     done
     alias=$(ci_docker ps -aq --filter 'name=^/forgejo-ci-lock$') || return 1
