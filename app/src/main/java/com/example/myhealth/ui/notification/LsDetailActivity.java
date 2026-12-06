@@ -13,6 +13,8 @@ public class LsDetailActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.card_ls);
 
+        findViewById(R.id.saveLs).setVisibility(android.view.View.GONE);
+
         TextView nameLs = findViewById(R.id.nameLs);
         EditText description = findViewById(R.id.viewDiscriptionLs);
 

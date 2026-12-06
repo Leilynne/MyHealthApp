@@ -160,6 +160,16 @@ public interface ApiService {
     @POST("/api/medication-schedule")
     Call<MedicationScheduleResponse> addMedicationSchedule(@Body Map<String, Object> body);
 
+    @GET("/api/medication-schedule")
+    Call<com.example.myhealth.ui.notification.MedicationScheduleCollection> getMedicationSchedules();
+
+    @DELETE("/api/medication-schedule/{id}")
+    Call<Void> deleteMedicationSchedule(@Path("id") int id);
+
+    @Headers("Content-Type: application/ld+json")
+    @POST("/api/medication-schedule")
+    Call<MedicationScheduleResponse> addMedicationSchedule(@Body MedicationScheduleRequest request);
+
     @Headers("Content-Type: application/merge-patch+json")
     @PATCH("/api/user/edit")
     Call<CurrentUserResponse> editUser(

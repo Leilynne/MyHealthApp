@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:orientation="horizontal" android:gravity="center_vertical"
+    android:paddingTop="4dp" android:paddingBottom="4dp">
+    <LinearLayout android:id="@+id/medicineDetails" android:layout_width="0dp"
+        android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical"
+        android:paddingTop="12dp" android:paddingBottom="12dp" android:paddingEnd="8dp"
+        android:minHeight="48dp" android:background="?attr/selectableItemBackground"
+        android:clickable="true" android:focusable="true">
+        <TextView android:id="@+id/medicineName" android:layout_width="match_parent"
+            android:layout_height="wrap_content" style="@style/Text.MyHealth.Body" />
+        <TextView android:id="@+id/legacyMedicineNote" android:layout_width="match_parent"
+            android:layout_height="wrap_content" style="@style/Text.MyHealth.Supporting"
+            android:layout_marginBottom="0dp" android:text="@string/medication_legacy_note"
+            android:visibility="gone" />
+    </LinearLayout>
+    <androidx.appcompat.widget.AppCompatImageButton android:id="@+id/deleteMedicine"
+        android:layout_width="48dp" android:layout_height="48dp"
+        style="@style/Widget.MyHealth.IconButton" android:src="@drawable/ic_ui_delete"
+        app:tint="@color/food_action" android:contentDescription="@string/medication_remove" />
+</LinearLayout>

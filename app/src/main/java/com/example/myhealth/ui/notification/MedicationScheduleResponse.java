@@ -6,9 +6,11 @@ public class MedicationScheduleResponse {
     private String timeOfDay;
     private int medicineId;
     private String medicineName;
+    private String medicineDescription;
 
     public int getMedicationScheduleId() { return medicationScheduleId; }
     public String getTimeOfDay() { return timeOfDay; }
     public int getMedicineId() { return medicineId; }
-    public String getMedicineName() { return medicineName; }
+    public String getMedicineName() { return medicineName == null ? "" : medicineName; }
+    public String getMedicineDescription() { return medicineDescription == null ? "" : medicineDescription; }
 }

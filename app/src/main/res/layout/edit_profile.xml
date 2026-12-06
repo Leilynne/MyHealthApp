@@ -55,6 +55,13 @@
                 android:focusable="false"
                 android:clickable="true" />
         </com.google.android.material.textfield.TextInputLayout>
+        <com.google.android.material.textfield.TextInputLayout android:layout_width="match_parent"
+            android:layout_height="wrap_content" style="@style/Widget.MyHealth.Field" android:hint="@string/ui_height_label">
+            <com.google.android.material.textfield.TextInputEditText android:id="@+id/heightProfileEdit"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                style="@style/Widget.MyHealth.Input" android:inputType="number" android:singleLine="true"
+                android:imeOptions="actionNext" />
+        </com.google.android.material.textfield.TextInputLayout>
         <com.google.android.material.textfield.TextInputLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

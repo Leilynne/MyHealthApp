@@ -31,9 +31,25 @@ public class MainActivity extends AppCompatActivity {
         NavigationUI.setupWithNavController(binding.navView, navController);
 
         String openScreen = getIntent().getStringExtra("open_screen");
-        if ("heart".equals(openScreen)) {
-            navController.navigate(R.id.navigation_heart);
+        if (savedInstanceState == null) {
+            if ("notification".equals(openScreen)) binding.navView.setSelectedItemId(R.id.navigation_notification);
+            else if ("heart".equals(openScreen)) binding.navView.setSelectedItemId(R.id.navigation_heart);
         }
+    }
+
+    @Override
+    public boolean onCreateOptionsMenu(android.view.Menu menu) {
+        getMenuInflater().inflate(R.menu.main_actions, menu);
+        return true;
+    }
+
+    @Override
+    public boolean onOptionsItemSelected(android.view.MenuItem item) {
+        if (item.getItemId() == R.id.openProfile) {
+            startActivity(new android.content.Intent(this, com.example.myhealth.ui.notification.ProfileActivity.class));
+            return true;
+        }
+        return super.onOptionsItemSelected(item);
     }
 
     @Override
