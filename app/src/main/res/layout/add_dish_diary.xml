@@ -22,6 +22,11 @@
             style="@style/Text.MyHealth.Title"
             android:hint="@string/naming" />
         <TextView
+            android:id="@+id/foodDiaryDate"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            style="@style/Text.MyHealth.Supporting" />
+        <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             style="@style/Text.MyHealth.Supporting"
@@ -59,7 +64,7 @@
                             android:layout_height="wrap_content"
                             android:id="@+id/caloriesValue"
                             style="@style/Text.MyHealth.Body"
-                            android:text="@string/_0" />
+                            android:text="—" />
                     </LinearLayout>
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -80,7 +85,7 @@
                             android:layout_height="wrap_content"
                             android:id="@+id/proteinsValue"
                             style="@style/Text.MyHealth.Body"
-                            android:text="@string/_0" />
+                            android:text="—" />
                     </LinearLayout>
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -101,7 +106,7 @@
                             android:layout_height="wrap_content"
                             android:id="@+id/fatsValue"
                             style="@style/Text.MyHealth.Body"
-                            android:text="@string/_0" />
+                            android:text="—" />
                     </LinearLayout>
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -122,7 +127,7 @@
                             android:layout_height="wrap_content"
                             android:id="@+id/carbsValue"
                             style="@style/Text.MyHealth.Body"
-                            android:text="@string/_0" />
+                            android:text="—" />
                     </LinearLayout>
                 </LinearLayout>
             </LinearLayout>
@@ -131,6 +136,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             style="@style/Widget.MyHealth.Field"
+            android:layout_marginBottom="0dp"
             android:hint="@string/ui_portion">
             <com.google.android.material.textfield.TextInputEditText
                 android:layout_width="match_parent"
@@ -147,5 +153,34 @@
             android:id="@+id/saveNewDish"
             style="@style/Widget.MyHealth.Button"
             android:text="@string/ui_save_portion" />
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            style="@style/Widget.MyHealth.Card"
+            android:layout_marginTop="12dp">
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp">
+                <TextView
+                    android:id="@+id/portionTitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    style="@style/Text.MyHealth.Section"
+                    android:layout_marginTop="0dp"
+                    android:layout_marginBottom="8dp"
+                    android:text="@string/nutrition_your_portion" />
+                <TextView
+                    android:id="@+id/portionNutrition"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:accessibilityLiveRegion="polite"
+                    style="@style/Text.MyHealth.Body"
+                    android:text="@string/nutrition_enter_weight" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+
     </LinearLayout>
 </androidx.core.widget.NestedScrollView>

@@ -14,6 +14,7 @@ import com.example.myhealth.models.LoginResponse;
 import com.example.myhealth.models.NutrientsResponse;
 import com.example.myhealth.models.RegisterRequest;
 import com.example.myhealth.models.RegisterResponse;
+import com.example.myhealth.models.WeightParameterResponse;
 import com.example.myhealth.ui.activity.CurrentUserResponse;
 import com.example.myhealth.ui.activity.ExerciseSessionResponse;
 import com.example.myhealth.ui.activity.TodayTotalResponse;
@@ -39,6 +40,39 @@ import retrofit2.http.Path;
 import retrofit2.http.Query;
 
 public interface ApiService {
+    @GET("api/heart-parameters")
+    Call<HeartParameterListResponse> getHeartParametersPage(
+            @Header("Authorization") String bearerToken, @Query("period") String period,
+            @Query("page") int page, @Query("itemsPerPage") int itemsPerPage);
+
+    @GET("api/food-intake")
+    Call<FoodIntakeResponse> getFoodIntakeForDates(
+            @Header("Authorization") String bearerToken,
+            @Query("dateFrom") String dateFrom, @Query("dateTo") String dateTo);
+
+    @GET("api/exercise-session")
+    Call<ExerciseSessionResponse> getExerciseSessionsPage(
+            @Header("Authorization") String bearerToken, @Query("period") String period,
+            @Query("page") int page, @Query("itemsPerPage") int itemsPerPage);
+
+    @GET("api/weight-parameters")
+    Call<com.example.myhealth.models.WeightParameterListResponse> getWeightParametersPage(
+            @Header("Authorization") String bearerToken, @Query("period") String period,
+            @Query("page") int page, @Query("itemsPerPage") int itemsPerPage);
+
+    @GET("api/weight-parameters")
+    Call<com.example.myhealth.models.WeightParameterListResponse> getWeightParameters(
+            @Header("Authorization") String bearerToken,
+            @Query("period") String period
+    );
+
+    @Headers("Content-Type: application/ld+json")
+    @POST("api/weight-parameters")
+    Call<WeightParameterResponse> addWeightParameter(
+            @Header("Authorization") String bearerToken,
+            @Body Map<String, Double> body
+    );
+
     @Headers("Content-Type: application/ld+json")
     @POST("/api/register")
     Call<RegisterResponse> register(@Body RegisterRequest request);
@@ -146,6 +180,18 @@ public interface ApiService {
             @Header("Authorization") String bearerToken
     );
 
+    @GET("api/food-intake")
+    Call<FoodIntakeResponse> getFoodIntake(
+            @Header("Authorization") String bearerToken,
+            @Query("date") String date
+    );
+
+    @DELETE("api/food-intake/{id}")
+    Call<Void> deleteFoodIntakeById(
+            @Header("Authorization") String bearerToken,
+            @Path("id") int id
+    );
+
 
     @GET("api/food/{id}")
     @Headers("Content-Type: application/ld+json")
@@ -178,6 +224,13 @@ public interface ApiService {
     Call<NutrientsResponse> getNutrients(
             @Header("Authorization") String bearerToken,
             @Query("period") String period
+    );
+
+    @GET("api/food-intake/nutrients")
+    Call<NutrientsResponse> getNutrientsForDates(
+            @Header("Authorization") String bearerToken,
+            @Query("dateFrom") String dateFrom,
+            @Query("dateTo") String dateTo
     );
 
     @GET("/api/brand")

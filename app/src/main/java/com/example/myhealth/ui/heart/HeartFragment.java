@@ -1,6 +1,9 @@
 package com.example.myhealth.ui.heart;
 
 import android.os.Bundle;
+import androidx.annotation.Nullable;
+import com.example.myhealth.ui.charts.ChartPeriodControl;
+import com.example.myhealth.network.ApiClient;
 import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -23,6 +26,10 @@ import com.github.mikephil.charting.components.XAxis;
 import com.github.mikephil.charting.data.BarData;
 import com.github.mikephil.charting.data.BarDataSet;
 import com.github.mikephil.charting.data.BarEntry;
+import com.github.mikephil.charting.data.Entry;
+import com.github.mikephil.charting.highlight.Highlight;
+import com.github.mikephil.charting.interfaces.datasets.IBarDataSet;
+import com.github.mikephil.charting.listener.OnChartValueSelectedListener;
 import com.github.mikephil.charting.formatter.IndexAxisValueFormatter;
 
 import java.util.ArrayList;
@@ -34,6 +41,10 @@ public class HeartFragment extends Fragment {
 
     private FragmentHeartBinding binding;
     private HeartViewModel heartViewModel;
+    private HeartFormWarnings formWarnings;
+    private int chartRequest = 0;
+    private ChartPeriodControl periodControl;
+    private HeartChartLoader chartLoader;
 
     private final Map<String, String> armMapping = new HashMap<String, String>() {{
         put("Левая", "left");
@@ -61,10 +72,15 @@ public class HeartFragment extends Fragment {
 
 
         setupArmSpinner();
+        formWarnings = new HeartFormWarnings(binding.pulseInput, binding.systolicInput,
+                binding.diastolicInput, binding.pressureWarning, binding.armEnum);
         setupHeartParameterSpinner();
-        setupDayWeekMonthSpinner();
+        chartLoader = new HeartChartLoader(requireContext(), ApiClient.getApiService());
+        periodControl = new ChartPeriodControl(this, binding.dayWeekMonthEnum, binding.heartDateRange,
+                savedInstanceState == null ? null : savedInstanceState.getBundle("heart_chart_range"), this::reloadChart);
         setupButton();
         setupSpinnerListeners();
+        binding.retryHeartChart.setOnClickListener(v -> reloadChart());
 
         reloadChart();
 
@@ -91,18 +107,9 @@ public class HeartFragment extends Fragment {
         binding.heartParameterEnum.setAdapter(adapter);
     }
 
-    private void setupDayWeekMonthSpinner() {
-        ArrayAdapter<String> adapter = new ArrayAdapter<>(
-                requireContext(),
-                android.R.layout.simple_spinner_item,
-                new String[]{"День", "Неделя", "Месяц"}
-        );
-        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-        binding.dayWeekMonthEnum.setAdapter(adapter);
-    }
-
     private void setupButton() {
         binding.buttonAddHeart.setOnClickListener(v -> {
+            formWarnings.show();
             String armRus = binding.armEnum.getSelectedItem() != null
                     ? binding.armEnum.getSelectedItem().toString()
                     : "Левая";
@@ -134,16 +141,6 @@ public class HeartFragment extends Fragment {
         });
     }
 
-    private String getSelectedPeriod() {
-        String value = binding.dayWeekMonthEnum.getSelectedItem().toString();
-        switch (value) {
-            case "День": return "day";
-            case "Неделя": return "week";
-            case "Месяц": return "month";
-        }
-        return "day";
-    }
-
     private String getSelectedParameter() {
         return binding.heartParameterEnum.getSelectedItem().toString();
     }
@@ -152,6 +149,7 @@ public class HeartFragment extends Fragment {
         AdapterView.OnItemSelectedListener listener = new AdapterView.OnItemSelectedListener() {
             @Override
             public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+                formWarnings.clear();
                 reloadChart();
             }
 
@@ -160,105 +158,128 @@ public class HeartFragment extends Fragment {
         };
 
         binding.heartParameterEnum.setOnItemSelectedListener(listener);
-        binding.dayWeekMonthEnum.setOnItemSelectedListener(listener);
+    }
+
+    @Override public void onViewCreated(@NonNull View view, @Nullable Bundle state) {
+        super.onViewCreated(view, state); periodControl.reconnectPicker();
+    }
+
+    @Override public void onSaveInstanceState(@NonNull Bundle state) {
+        super.onSaveInstanceState(state);
+        if (periodControl != null) state.putBundle("heart_chart_range", periodControl.save());
     }
 
     private void reloadChart() {
-        String period = getSelectedPeriod();
+        if (binding == null || periodControl == null || chartLoader == null) return;
+        String period = periodControl.range().singleDay() ? "day" : "month";
         String parameter = getSelectedParameter();
-
-        heartViewModel.loadHeartParameters(period, data -> {
-            if (!isAdded() || binding == null) return;
-            requireActivity().runOnUiThread(() -> drawChart(data, parameter));
+        binding.heartChart.clear();
+        binding.heartChart.setNoDataText(getString(R.string.activity_chart_loading));
+        binding.heartChartDetails.setText(R.string.activity_chart_loading);
+        binding.retryHeartChart.setVisibility(View.GONE);
+        binding.heartChart.invalidate();
+        int request = ++chartRequest;
+        chartLoader.load(periodControl.range(), data -> {
+            if (binding != null && request == chartRequest) drawChart(data, parameter, period);
+        }, () -> {
+            if (binding == null || request != chartRequest) return;
+            binding.heartChart.setNoDataText(getString(R.string.activity_chart_failed));
+            binding.heartChartDetails.setText(R.string.activity_chart_failed);
+            binding.retryHeartChart.setVisibility(View.VISIBLE);
+            binding.heartChart.invalidate();
         });
     }
 
-    private void drawChart(List<HeartParameterDto> data, String parameter) {
+    private void drawChart(List<HeartParameterDto> data, String parameter, String period) {
         if (binding == null) return;
-
+        com.example.myhealth.ui.ChartAppearance.apply(binding.heartChart);
+        binding.heartChart.highlightValues(null);
+        binding.heartChartDetails.setText(R.string.heart_chart_tap_hint);
         if (data == null || data.isEmpty()) {
             binding.heartChart.clear();
+            binding.heartChartDetails.setText(R.string.ui_chart_empty);
             binding.heartChart.invalidate();
             return;
         }
 
-        List<BarEntry> entries1 = new ArrayList<>();
-        List<BarEntry> entries2 = new ArrayList<>();
-        List<String> labels = new ArrayList<>();
-
-        float minY = Float.MAX_VALUE;
-        float maxY = Float.MIN_VALUE;
-
-        for (int i = 0; i < data.size(); i++) {
-            HeartParameterDto item = data.get(i);
-            labels.add(ApiDateTime.format(item.datetime, "HH:mm"));
-
-            float x = i;
-            if ("АД".equals(parameter)) {
-                entries1.add(new BarEntry(x, item.systola));
-                entries2.add(new BarEntry(x, item.diastola));
-
-                minY = Math.min(minY, Math.min(item.systola, item.diastola));
-                maxY = Math.max(maxY, Math.max(item.systola, item.diastola));
-            } else {
-                entries1.add(new BarEntry(x, item.heartbeat));
-                minY = Math.min(minY, item.heartbeat);
-                maxY = Math.max(maxY, item.heartbeat);
+        boolean pressure = "АД".equals(parameter);
+        HeartChartData model = HeartChartData.build(data, pressure, period);
+        List<IBarDataSet> sets = new ArrayList<>();
+        float maxY = 0;
+        for (HeartChartData.Series series : model.series) {
+            List<BarEntry> entries = new ArrayList<>();
+            for (HeartChartData.Point point : series.points) {
+                entries.add(new BarEntry(point.x, point.value, point.measurement));
+                maxY = Math.max(maxY, point.value);
             }
+            BarDataSet set = new BarDataSet(entries, series.label);
+            int color = R.color.food_action;
+            if (pressure) {
+                if ("left".equals(series.arm)) {
+                    color = series.upper ? R.color.heart_left_upper : R.color.heart_left_lower;
+                } else if ("right".equals(series.arm)) {
+                    color = series.upper ? R.color.heart_right_upper : R.color.heart_right_lower;
+                } else {
+                    color = series.upper ? R.color.app_text : R.color.app_text_secondary;
+                }
+            }
+            set.setColor(androidx.core.content.ContextCompat.getColor(requireContext(), color));
+            sets.add(set);
         }
-
-        BarData barData = getBarData(parameter, entries1, entries2);
+        BarData barData = new BarData(sets);
+        barData.setBarWidth(pressure ? 0.3f : 0.4f);
+        barData.setDrawValues(false);
         binding.heartChart.setData(barData);
         com.example.myhealth.ui.ChartAppearance.apply(binding.heartChart);
-
-        binding.heartChart.getDescription().setEnabled(false);
-        binding.heartChart.getAxisRight().setEnabled(false);
+        binding.heartChart.getLegend().setTextSize(12f);
+        binding.heartChart.getLegend().setWordWrapEnabled(true);
+        binding.heartChart.getLegend().setXEntrySpace(12f);
+        binding.heartChart.getLegend().setYEntrySpace(6f);
 
         XAxis xAxis = binding.heartChart.getXAxis();
         xAxis.setPosition(XAxis.XAxisPosition.BOTTOM);
         xAxis.setGranularity(1f);
-        xAxis.setValueFormatter(new IndexAxisValueFormatter(labels));
+        xAxis.setAxisMinimum(-0.5f);
+        xAxis.setAxisMaximum(model.labels.size() - 0.5f);
+        xAxis.setValueFormatter(new IndexAxisValueFormatter(model.labels));
         xAxis.setLabelRotationAngle(-45f);
         xAxis.setDrawLabels(true);
+        xAxis.setLabelCount(Math.min(5, Math.max(2, model.labels.size())), false);
 
-        float offset = (maxY - minY) * 0.2f;
-        if (offset == 0) offset = maxY * 0.2f;
-        binding.heartChart.getAxisLeft().setAxisMinimum(Math.max(0, minY - offset));
-        binding.heartChart.getAxisLeft().setAxisMaximum(maxY + offset);
+        // Bars represent absolute values, so their baseline stays at zero.
+        binding.heartChart.getAxisLeft().setAxisMinimum(0);
+        binding.heartChart.getAxisLeft().setAxisMaximum(Math.max(1, maxY * 1.15f));
+        binding.heartChart.notifyDataSetChanged();
+        binding.heartChart.fitScreen();
+        binding.heartChart.setVisibleXRangeMaximum("day".equals(period) ? 6f : 4f);
+        binding.heartChart.moveViewToX(0);
+        binding.heartChart.setOnChartValueSelectedListener(new OnChartValueSelectedListener() {
+            @Override
+            public void onValueSelected(Entry entry, Highlight highlight) {
+                HeartParameterDto item = (HeartParameterDto) entry.getData();
+                String time = ApiDateTime.format(item.datetime, "dd.MM.yyyy HH:mm");
+                binding.heartChartDetails.setText(pressure
+                        ? getString(R.string.heart_chart_pressure_details, time,
+                                HeartChartData.armLabel(item.arm), item.systola, item.diastola)
+                        : getString(R.string.heart_chart_pulse_details, time, item.heartbeat));
+            }
 
+            @Override
+            public void onNothingSelected() {
+                binding.heartChartDetails.setText(R.string.heart_chart_tap_hint);
+            }
+        });
         binding.heartChart.invalidate();
-        binding.heartChart.animateXY(500, 500);
-        binding.heartChart.animateY(800, Easing.EaseInOutCubic);
-
-    }
-
-    @NonNull
-    private BarData getBarData(String parameter, List<BarEntry> entries1, List<BarEntry> entries2) {
-        BarData barData;
-
-        if ("АД".equals(parameter)) {
-            BarDataSet systolaSet = new BarDataSet(entries1, "Систола");
-            systolaSet.setColor(androidx.core.content.ContextCompat.getColor(requireContext(), R.color.food_action));
-
-            BarDataSet diastolaSet = new BarDataSet(entries2, "Диастола");
-            diastolaSet.setColor(androidx.core.content.ContextCompat.getColor(requireContext(), R.color.chart_secondary));
-
-            barData = new BarData(systolaSet, diastolaSet);
-            barData.setBarWidth(0.3f);
-            barData.groupBars(0.1f, 0.2f, 0f);
-        } else {
-            BarDataSet heartbeatSet = new BarDataSet(entries1, "ЧСС");
-            heartbeatSet.setColor(androidx.core.content.ContextCompat.getColor(requireContext(), R.color.food_action));
-            barData = new BarData(heartbeatSet);
-            barData.setBarWidth(0.2f);
-        }
-
-        return barData;
+        binding.heartChart.animateY(500, Easing.EaseInOutCubic);
     }
 
     @Override
     public void onDestroyView() {
         super.onDestroyView();
+        chartRequest++;
+        if (chartLoader != null) chartLoader.cancel();
+        chartLoader = null;
+        formWarnings = null;
         binding = null;
     }
 }

@@ -134,6 +134,22 @@
                 </com.google.android.material.textfield.TextInputLayout>
             </LinearLayout>
         </ScrollView>
+        <ProgressBar
+            android:id="@+id/optionsProgress"
+            style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="match_parent"
+            android:layout_height="4dp"
+            android:indeterminate="true"
+            android:visibility="gone" />
+        <TextView
+            android:id="@+id/optionsStatus"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:layout_marginBottom="8dp"
+            android:accessibilityLiveRegion="polite"
+            style="@style/Text.MyHealth.Supporting"
+            android:visibility="gone" />
         <com.google.android.material.button.MaterialButton
             style="@style/Widget.MyHealth.Button.Outlined"
             android:textColor="@color/food_action"

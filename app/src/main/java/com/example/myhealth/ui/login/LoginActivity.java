@@ -26,6 +26,12 @@ public class LoginActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        String token = getSharedPreferences("MyHealthPrefs", MODE_PRIVATE)
+                .getString("auth_token", null);
+        if (token != null && !token.trim().isEmpty()) {
+            openMain();
+            return;
+        }
         setContentView(R.layout.activity_login);
 
         email = findViewById(R.id.registrationEmail);
@@ -52,15 +58,17 @@ public class LoginActivity extends AppCompatActivity {
 
                 com.example.myhealth.network.ApiClient.saveSession(response.getToken(), response.getRefreshToken());
 
-                Intent intent = new Intent(this, MainActivity.class);
-                intent.putExtra("open_screen", "heart");
-                startActivity(intent);
-                finish();
-
-
+                openMain();
             } else {
                 Toast.makeText(this, "Неправильный логин и/или пароль", Toast.LENGTH_SHORT).show();
             }
         });
+    }
+
+    private void openMain() {
+        Intent intent = new Intent(this, MainActivity.class);
+        intent.putExtra("open_screen", "heart");
+        startActivity(intent);
+        finish();
     }
 }

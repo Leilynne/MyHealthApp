@@ -2,6 +2,7 @@ package com.example.myhealth.ui.diary
 
 import android.content.Intent
 import android.os.Bundle
+import android.view.View
 import android.widget.ArrayAdapter
 import android.widget.EditText
 import android.widget.Toast
@@ -21,6 +22,8 @@ class NewCustomDishActivity : AppCompatActivity() {
     private var categories = emptyList<CategoryResponse.Member>()
     private val calls = mutableListOf<Call<*>>()
     private lateinit var token: String
+    private var pendingOptions = 0
+    private var saving = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -40,16 +43,23 @@ class NewCustomDishActivity : AppCompatActivity() {
     }
 
     private fun loadOptions() {
-        binding.retryOptions.visibility = android.view.View.GONE
-        enqueue(ApiClient.getApiService().getBrands(token)) { response ->
-            brands = response.member.orEmpty()
-            binding.brandSpinner.adapter = options(brands.map { it.name })
-            optionsReady()
+        if (pendingOptions > 0 || saving) return
+        // Keep successful lists and their selection when retrying the failed request.
+        pendingOptions = (if (brands.isEmpty()) 1 else 0) + (if (categories.isEmpty()) 1 else 0)
+        updateFormState()
+        if (brands.isEmpty()) {
+            enqueue(ApiClient.getApiService().getBrands(token), ::optionFinished) { response ->
+                brands = response.member.orEmpty()
+                binding.brandSpinner.adapter = options(brands.map { it.name })
+                optionFinished()
+            }
         }
-        enqueue(ApiClient.getApiService().getCategories(token)) { response ->
-            categories = response.member.orEmpty()
-            binding.categorySpinner.adapter = options(categories.map { it.name })
-            optionsReady()
+        if (categories.isEmpty()) {
+            enqueue(ApiClient.getApiService().getCategories(token), ::optionFinished) { response ->
+                categories = response.member.orEmpty()
+                binding.categorySpinner.adapter = options(categories.map { it.name })
+                optionFinished()
+            }
         }
     }
 
@@ -58,9 +68,21 @@ class NewCustomDishActivity : AppCompatActivity() {
         setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
     }
 
-    private fun optionsReady() {
-        binding.saveNewCustomDish.isEnabled = brands.isNotEmpty() && categories.isNotEmpty()
-        if (!binding.saveNewCustomDish.isEnabled) binding.retryOptions.visibility = android.view.View.VISIBLE
+    private fun optionFinished() {
+        pendingOptions--
+        updateFormState()
+    }
+
+    private fun updateFormState() {
+        val loading = pendingOptions > 0
+        val ready = brands.isNotEmpty() && categories.isNotEmpty()
+        binding.optionsProgress.visibility = if (loading) View.VISIBLE else View.GONE
+        binding.optionsStatus.visibility = if (loading || !ready) View.VISIBLE else View.GONE
+        binding.optionsStatus.setText(if (loading) R.string.food_options_loading else R.string.food_options_failed)
+        binding.retryOptions.visibility = if (!loading && !ready) View.VISIBLE else View.GONE
+        binding.brandSpinner.isEnabled = !loading && !saving && brands.isNotEmpty()
+        binding.categorySpinner.isEnabled = !loading && !saving && categories.isNotEmpty()
+        binding.saveNewCustomDish.isEnabled = !loading && !saving && ready
     }
 
     private fun number(field: EditText, integer: Boolean = false): Double? = try {
@@ -73,6 +95,7 @@ class NewCustomDishActivity : AppCompatActivity() {
     }
 
     private fun saveDish() {
+        if (saving || pendingOptions > 0 || brands.isEmpty() || categories.isEmpty()) return
         val name = binding.nameDish.text.toString().trim()
         binding.nameDish.error = if (name.isBlank()) getString(R.string.required_field) else null
         val calories = number(binding.caloriesInput, true)
@@ -82,34 +105,34 @@ class NewCustomDishActivity : AppCompatActivity() {
         if (name.isBlank() || calories == null || proteins == null || fats == null || carbs == null) return
         val brand = brands.getOrNull(binding.brandSpinner.selectedItemPosition) ?: return
         val category = categories.getOrNull(binding.categorySpinner.selectedItemPosition) ?: return
-        binding.saveNewCustomDish.isEnabled = false
+        saving = true
+        updateFormState()
         enqueue(ApiClient.getApiService().createFood(token,
-            FoodRequest(name, "", proteins, fats, carbs, calories.toInt(), brand.id, category.id))) { food ->
+            FoodRequest(name, "", proteins, fats, carbs, calories.toInt(), brand.id, category.id)), {
+                saving = false
+                updateFormState()
+                Toast.makeText(this, R.string.request_failed, Toast.LENGTH_LONG).show()
+            }) { food ->
             // Return to the existing picker so its meal type and activity result chain survive.
             setResult(RESULT_OK, Intent().putExtra("food_id", food.id))
             finish()
         }
     }
 
-    private fun <T> enqueue(call: Call<T>, success: (T) -> Unit) {
+    private fun <T> enqueue(call: Call<T>, failure: () -> Unit, success: (T) -> Unit) {
         calls.add(call)
         call.enqueue(object : Callback<T> {
             override fun onResponse(call: Call<T>, response: Response<T>) {
                 calls.remove(call)
                 if (isFinishing || isDestroyed) return
                 val body = response.body()
-                if (response.isSuccessful && body != null) success(body) else failed()
+                if (response.isSuccessful && body != null) success(body) else failure()
             }
             override fun onFailure(call: Call<T>, error: Throwable) {
                 calls.remove(call)
-                if (!call.isCanceled && !isFinishing && !isDestroyed) failed()
+                if (!call.isCanceled && !isFinishing && !isDestroyed) failure()
             }
         })
-    }
-
-    private fun failed() {
-        optionsReady()
-        Toast.makeText(this, R.string.request_failed, Toast.LENGTH_LONG).show()
     }
 
     override fun onDestroy() {

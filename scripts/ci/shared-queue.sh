@@ -122,7 +122,7 @@ q_acquire_shared() {
 q_acquire() {
   ticket="forgejo-ci-ticket-$owner"
   q_acquire_shared "$owner" "$GITHUB_RUN_ID" "$GITHUB_JOB" "$GITHUB_RUN_ATTEMPT" \
-    "${CI_LOCK_WAIT_SECONDS:-2400}" "${CI_LOCK_POLL_SECONDS:-15}" || return 1
+    "${CI_LOCK_WAIT_SECONDS:-28800}" "${CI_LOCK_POLL_SECONDS:-15}" || return 1
   ticket=''
 }
 q_release() {

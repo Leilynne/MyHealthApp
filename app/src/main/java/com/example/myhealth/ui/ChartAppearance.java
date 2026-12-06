@@ -3,7 +3,7 @@ package com.example.myhealth.ui;
 import androidx.core.content.ContextCompat;
 
 import com.example.myhealth.R;
-import com.github.mikephil.charting.charts.BarChart;
+import com.github.mikephil.charting.charts.BarLineChartBase;
 import com.github.mikephil.charting.charts.Chart;
 import com.github.mikephil.charting.charts.PieChart;
 
@@ -21,7 +21,7 @@ public final class ChartAppearance {
         chart.setExtraOffsets(8, 12, 8, 12);
     }
 
-    public static void apply(BarChart chart) {
+    public static void apply(BarLineChartBase<?> chart) {
         common(chart);
         int text = ContextCompat.getColor(chart.getContext(), R.color.app_text_secondary);
         int grid = ContextCompat.getColor(chart.getContext(), R.color.app_outline);

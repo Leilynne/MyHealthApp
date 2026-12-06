@@ -37,6 +37,8 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     style="@style/Widget.MyHealth.Field"
+                    android:id="@+id/pulseInput"
+                    app:boxStrokeColor="@color/heart_input_stroke"
                     android:hint="@string/ui_pulse_label">
                     <com.google.android.material.textfield.TextInputEditText
                         android:layout_width="match_parent"
@@ -68,6 +70,8 @@
                         android:layout_weight="1"
                         style="@style/Widget.MyHealth.Field"
                         android:layout_marginEnd="6dp"
+                        android:id="@+id/systolicInput"
+                        app:boxStrokeColor="@color/heart_input_stroke"
                         android:hint="@string/ui_systolic_label">
                         <com.google.android.material.textfield.TextInputEditText
                             android:layout_width="match_parent"
@@ -84,6 +88,8 @@
                         android:layout_weight="1"
                         style="@style/Widget.MyHealth.Field"
                         android:layout_marginStart="6dp"
+                        android:id="@+id/diastolicInput"
+                        app:boxStrokeColor="@color/heart_input_stroke"
                         android:hint="@string/ui_diastolic_label">
                         <com.google.android.material.textfield.TextInputEditText
                             android:layout_width="match_parent"
@@ -95,6 +101,15 @@
                             android:imeOptions="actionNext" />
                     </com.google.android.material.textfield.TextInputLayout>
                 </LinearLayout>
+                <TextView
+                    android:id="@+id/pressureWarning"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="12dp"
+                    android:textAppearance="@style/TextAppearance.MaterialComponents.Caption"
+                    android:textColor="@color/app_error"
+                    android:accessibilityLiveRegion="polite"
+                    android:visibility="gone" />
                 <com.google.android.material.button.MaterialButton
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -145,12 +160,35 @@
                     android:id="@+id/dayWeekMonthEnum"
                     style="@style/Widget.MyHealth.Spinner"
                     android:contentDescription="@string/ui_period" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/heartDateRange"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    style="@style/Widget.MyHealth.Button.Outlined"
+                    android:layout_marginTop="0dp"
+                    android:textSize="14sp"
+                    android:contentDescription="@string/chart_choose_period" />
                 <com.github.mikephil.charting.charts.BarChart
                     android:layout_width="match_parent"
                     android:layout_height="280dp"
                     android:id="@+id/heartChart"
                     android:layout_marginTop="12dp"
                     android:contentDescription="@string/ui_chart_description" />
+                <TextView
+                    android:id="@+id/heartChartDetails"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:accessibilityLiveRegion="polite"
+                    style="@style/Text.MyHealth.Supporting"
+                    android:text="@string/heart_chart_tap_hint" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/retryHeartChart"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    style="@style/Widget.MyHealth.Button.Outlined"
+                    android:text="@string/weight_diary_retry"
+                    android:visibility="gone" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
     </LinearLayout>

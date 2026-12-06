@@ -1,0 +1,67 @@
+package com.example.myhealth.ui.activity;
+
+import com.example.myhealth.models.FoodItem;
+import com.example.myhealth.models.WeightParameterResponse;
+import com.example.myhealth.ui.diary.FoodIntakeItem;
+import com.google.gson.Gson;
+import org.junit.Test;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.util.*;
+import static org.junit.Assert.*;
+
+public class ActivityChartDataTest {
+    private final Gson gson = new Gson();
+    private ExerciseSessionDto session(String date, int kcal) {
+        ExerciseSessionDto row = new ExerciseSessionDto(); row.performedAt = date; row.totalKcal = kcal; return row;
+    }
+    private FoodIntakeItem meal(String date, int grams) {
+        return gson.fromJson("{\"foodId\":1,\"amount\":" + grams + ",\"date\":\"" + date + "\"}", FoodIntakeItem.class);
+    }
+    @Test public void pairsDailyTotalsUsingLocalExerciseDatesAndFractionalFoodPortions() {
+        FoodItem food = new FoodItem(); food.setCalories(47);
+        LocalDate start = LocalDate.of(2026,12,5), end = start.plusDays(2);
+        ActivityChartData data = ActivityChartData.calories(start, end,
+                Arrays.asList(session("2026-12-04T22:00:00Z",100), session("2026-12-05T09:00:00Z",200),
+                        session("2026-12-06T22:00:00Z",50), session("2026-12-03T22:00:00Z",999)),
+                Arrays.asList(meal("2026-12-05",50),meal("2026-12-05",25)),
+                Collections.singletonMap(1,food), ZoneId.of("Asia/Yekaterinburg"));
+        assertEquals(3,data.points.size());
+        assertEquals(300,data.points.get(0).spent,0);
+        assertEquals(35.25,data.points.get(0).consumed,0);
+        assertEquals(0,data.points.get(1).spent,0);
+        assertEquals(0,data.points.get(1).consumed,0);
+        assertEquals(50,data.points.get(2).spent,0);
+    }
+    @Test public void foodOnlyDaysAreIncludedAndTrulyEmptyRangeIsEmpty() {
+        LocalDate day = LocalDate.of(2026,12,5);
+        FoodItem food = new FoodItem(); food.setCalories(160);
+        ActivityChartData data = ActivityChartData.calories(day,day,Collections.emptyList(),
+                Collections.singletonList(meal(day.toString(),150)),Collections.singletonMap(1,food),ZoneId.of("UTC"));
+        assertEquals(0,data.points.get(0).spent,0);
+        assertEquals(240,data.points.get(0).consumed,0);
+        assertTrue(ActivityChartData.calories(day,day,Collections.emptyList(),Collections.emptyList(),
+                Collections.emptyMap(),ZoneId.of("UTC")).points.isEmpty());
+    }
+    @Test(expected=IllegalArgumentException.class) public void missingFoodMustNotProduceMisleadingZeroCalories() {
+        LocalDate day = LocalDate.of(2026,12,5);
+        ActivityChartData.calories(day,day,Collections.emptyList(),Collections.singletonList(meal(day.toString(),100)),
+                Collections.emptyMap(),ZoneId.of("UTC"));
+    }
+    @Test public void weightRetainsFractionalMeasurementsIncludingSameTimestampInChronologicalOrder() {
+        WeightParameterResponse a = new WeightParameterResponse(); a.datetime="2026-12-05T12:00:00Z"; a.weight=72.5;
+        WeightParameterResponse b = new WeightParameterResponse(); b.datetime="2026-12-05T09:00:00Z"; b.weight=73.25;
+        ActivityChartData data=ActivityChartData.weights(Arrays.asList(a,b,a),TimePeriod.WEEK);
+        assertTrue(data.weightMode);
+        assertEquals(3,data.points.size());
+        assertEquals(73.25,data.points.get(0).weight,0);
+        assertEquals(72.5,data.points.get(1).weight,0);
+        assertEquals(72.5,data.points.get(2).weight,0);
+    }
+    @Test public void periodsUseCalendarDaysAndIncludeBothRangeEnds() {
+        LocalDate day=LocalDate.of(2026,12,6);
+        assertEquals(day,ActivityChartData.start(day,TimePeriod.DAY));
+        assertEquals(LocalDate.of(2026,11,30),ActivityChartData.start(day,TimePeriod.WEEK));
+        assertEquals(LocalDate.of(2026,11,7),ActivityChartData.start(day,TimePeriod.MONTH));
+    }
+}

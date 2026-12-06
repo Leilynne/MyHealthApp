@@ -44,9 +44,15 @@
         tools:layout="@layout/fragment_notification" />
 
     <fragment
+        android:id="@+id/fragment_weight_diary"
+        android:name="com.example.myhealth.ui.activity.WeightDiaryFragment"
+        android:label="@string/ui_measurements_export_title"
+        tools:layout="@layout/fragment_weight_diary" />
+
+    <fragment
         android:id="@+id/fragment_heart_diary"
         android:name="com.example.myhealth.ui.heart.HeartDiaryFragment"
-        android:label="Выгрузка измерений"
+        android:label="@string/ui_measurements_export_title"
         tools:layout="@layout/fragment_heart_diary" />
 
     <fragment
