@@ -36,7 +36,9 @@ class AndroidCheckTests(unittest.TestCase):
     def invoke(self, scenario):
         with tempfile.TemporaryDirectory() as temporary:
             directory = Path(temporary)
-            scripts = directory / "scripts/ci"
+            # Keep mutable mock state outside the checkout archived by android-check.sh.
+            workspace = directory / "workspace"
+            scripts = workspace / "scripts/ci"
             scripts.mkdir(parents=True)
             shutil.copy(ROOT / "scripts/ci/android-check.sh", scripts)
             (scripts / "shared-queue.sh").write_text(QUEUE)
@@ -51,7 +53,7 @@ class AndroidCheckTests(unittest.TestCase):
                                DOCKER_HOST="tcp://isolated:2375", GITHUB_RUN_ID="123",
                                GITHUB_JOB="android-quality", GITHUB_RUN_ATTEMPT="1",
                                SCENARIO=scenario, CALLS=str(calls), ADMITTED=str(directory / "admitted"))
-            result = subprocess.run(["bash", "scripts/ci/android-check.sh"], cwd=directory,
+            result = subprocess.run(["bash", "scripts/ci/android-check.sh"], cwd=workspace,
                                     env=environment, capture_output=True, text=True, timeout=10)
             return result, calls.read_text().splitlines()
 
