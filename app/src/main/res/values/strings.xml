@@ -316,10 +316,13 @@
     <string name="page_next">Далее</string>
     <string name="measurement_delete">Удалить измерение от %1$s</string>
     <string name="measurement_delete_confirm">Удалить измерение: %1$s?</string>
-    <string name="export_page_hint">В PDF попадут записи текущей страницы.</string>
     <string name="nutrition_page_summary">На этой странице: %1$s</string>
     <string name="choose_option">Выбрать</string>
     <string name="reminder_delete_confirm">Удалить напоминание «%1$s»?</string>
-    <string name="export_page_pdf">Экспорт страницы в PDF</string>
     <string name="page_empty_meal">На этой странице записей нет</string>
+    <string name="export_loading">Подготовка PDF: %1$d / %2$d</string>
+    <string name="export_saved">PDF сохранён</string>
+    <string name="export_failed">Не удалось выгрузить PDF целиком. Повторите экспорт.</string>
+    <string name="export_empty">За выбранный период записей нет</string>
+    <string name="export_pdf_period">Период: %1$s — %2$s</string>
 </resources>

@@ -90,7 +90,7 @@ public class WeightDiaryTest {
                 return empty[0];
             });
             scenario.onActivity(activity -> {
-                assertFalse(activity.findViewById(R.id.exportWeightPdf).isEnabled());
+                assertTrue(activity.findViewById(R.id.exportWeightPdf).isEnabled());
                 assertEquals(activity.getString(R.string.weight_diary_empty),
                         ((TextView) activity.findViewById(R.id.weightDiaryStatus)).getText().toString());
                 assertEquals(0, ((RecyclerView) activity.findViewById(R.id.weightDiaryRecyclerView)).getAdapter().getItemCount());

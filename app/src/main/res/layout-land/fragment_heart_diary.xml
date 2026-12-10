@@ -1,6 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:padding="@dimen/screen_padding" android:background="@color/app_background">
-  <com.google.android.material.button.MaterialButton android:layout_width="match_parent" android:layout_height="wrap_content" android:id="@+id/exportPdfButton" style="@style/Widget.MyHealth.Button.Outlined" android:text="@string/export_page_pdf" />
+  <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:baselineAligned="false">
+    <com.google.android.material.button.MaterialButton android:id="@+id/diaryDateRange"
+        android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1.5"
+        style="@style/Widget.MyHealth.Button.Outlined" android:text="@string/diary_choose_period"
+        android:contentDescription="@string/diary_choose_period" />
+    <com.google.android.material.button.MaterialButton android:id="@+id/exportPdfButton"
+        android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+        style="@style/Widget.MyHealth.Button.Outlined" android:text="@string/ui_export_pdf" />
+  </LinearLayout>
   <include layout="@layout/heart_diary_header" />
   <androidx.recyclerview.widget.RecyclerView android:layout_width="match_parent" android:layout_height="0dp" android:id="@+id/heartDiaryRecyclerView" android:layout_weight="1" android:clipToPadding="false" />
 </LinearLayout>

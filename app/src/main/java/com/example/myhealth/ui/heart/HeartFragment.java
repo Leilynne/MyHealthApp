@@ -66,7 +66,9 @@ public class HeartFragment extends Fragment {
 
         binding.toHeartDiary.setOnClickListener(v -> {
             NavController navController = Navigation.findNavController(requireActivity(), R.id.nav_host_fragment_activity_main);
-            navController.navigate(R.id.fragment_heart_diary);
+            Bundle args = new Bundle();
+            args.putBundle(com.example.myhealth.ui.export.DiaryPeriodControl.RANGE, periodControl.save());
+            navController.navigate(R.id.fragment_heart_diary, args);
         });
 
 
