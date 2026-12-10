@@ -34,6 +34,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:id="@+id/registrationName"
+                android:maxLength="255"
                 style="@style/Widget.MyHealth.Input"
                 android:inputType="textCapWords"
                 android:singleLine="true"
@@ -60,7 +61,7 @@
             android:layout_height="wrap_content"
             style="@style/Widget.MyHealth.Field"
             android:hint="@string/ui_target_weight_label">
-            <com.google.android.material.textfield.TextInputEditText
+            <com.example.myhealth.validation.BoundedNumberEditText
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:id="@+id/weight"
@@ -75,7 +76,7 @@
             android:layout_height="wrap_content"
             style="@style/Widget.MyHealth.Field"
             android:hint="@string/ui_height_label">
-            <com.google.android.material.textfield.TextInputEditText
+            <com.example.myhealth.validation.BoundedNumberEditText
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:id="@+id/myHeight"
@@ -93,6 +94,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:id="@+id/registrationEmailAddress"
+                android:maxLength="180"
                 style="@style/Widget.MyHealth.Input"
                 android:inputType="textEmailAddress"
                 android:singleLine="true"

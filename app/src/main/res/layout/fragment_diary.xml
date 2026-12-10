@@ -84,6 +84,7 @@
             style="@style/Widget.MyHealth.Button.Outlined"
             android:text="@string/retry_action"
             android:visibility="gone" />
+        <com.example.myhealth.ui.paging.PagingBar android:id="@+id/diaryPaging" android:layout_width="match_parent" android:layout_height="wrap_content" />
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

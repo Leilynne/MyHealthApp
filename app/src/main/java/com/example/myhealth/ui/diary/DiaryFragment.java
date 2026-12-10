@@ -66,6 +66,7 @@ public class DiaryFragment extends Fragment {
     private final Set<Integer> deletingIds = new HashSet<>();
     private Call<NutrientsResponse> nutrientsCall;
     private int foodRequest, nutrientsRequest;
+    private com.example.myhealth.ui.paging.PagedCollection<FoodIntakeItem> pages;
 
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container, Bundle state) {
@@ -109,6 +110,26 @@ public class DiaryFragment extends Fragment {
         view.findViewById(R.id.btnAddDinner).setOnClickListener(v -> openAddMeal("dinner"));
         setupPeriodSpinner();
         updateDateControls();
+        com.example.myhealth.ui.paging.PagingBar bar=view.findViewById(R.id.diaryPaging);
+        pages=new com.example.myhealth.ui.paging.PagedCollection<>("food-intake",FoodIntakeItem.class,result->{
+            int request=++foodRequest;
+            for(Call<?> call:foodCalls)call.cancel();foodCalls.clear();
+            bar.render(result);
+            diaryRetry.setVisibility(View.GONE);
+            for(LinearLayout entries:new LinearLayout[]{mealEntriesMorning,mealEntriesLunch,mealEntriesDinner})entries.removeAllViews();
+            if(result.loading){
+                for(TextView description:new TextView[]{tvDescriptionMorning,tvDescriptionLunch,tvDescriptionDinner}){
+                    description.setVisibility(View.VISIBLE);description.setText(R.string.diary_loading);
+                }
+                setMealSummaryStatus(R.string.nutrition_meal_loading);
+            }else if(result.failed){foodLoadFailed();}
+            else{
+                showEntries(mealEntriesMorning,tvDescriptionMorning,"breakfast",result.rows);
+                showEntries(mealEntriesLunch,tvDescriptionLunch,"lunch",result.rows);
+                showEntries(mealEntriesDinner,tvDescriptionDinner,"dinner",result.rows);
+                loadMealNutrition(result.rows,token(),request);
+            }
+        });bar.bind(pages);
         loadFoodIntake();
         loadNutrients();
         return view;
@@ -268,37 +289,7 @@ public class DiaryFragment extends Fragment {
     }
 
     private void loadFoodIntake() {
-        int request = ++foodRequest;
-        for (Call<?> call : foodCalls) call.cancel();
-        foodCalls.clear();
-        diaryRetry.setVisibility(View.GONE);
-        for (LinearLayout entries : new LinearLayout[]{mealEntriesMorning, mealEntriesLunch, mealEntriesDinner}) {
-            entries.removeAllViews();
-        }
-        for (TextView description : new TextView[]{tvDescriptionMorning, tvDescriptionLunch, tvDescriptionDinner}) {
-            description.setVisibility(View.VISIBLE);
-            description.setText(R.string.diary_loading);
-        }
-        setMealSummaryStatus(R.string.nutrition_meal_loading);
-        String token = token();
-        if (token == null) { foodLoadFailed(); return; }
-        Call<FoodIntakeResponse> call = ApiClient.getApiService().getFoodIntake("Bearer " + token, selectedDate.toString());
-        foodCalls.add(call);
-        call.enqueue(new Callback<FoodIntakeResponse>() {
-            @Override public void onResponse(Call<FoodIntakeResponse> call, Response<FoodIntakeResponse> response) {
-                if (!isCurrentFoodRequest(request)) return;
-                if (!response.isSuccessful() || response.body() == null) { foodLoadFailed(); return; }
-                List<FoodIntakeItem> items = response.body().getMember() == null
-                        ? Collections.emptyList() : response.body().getMember();
-                showEntries(mealEntriesMorning, tvDescriptionMorning, "breakfast", items);
-                showEntries(mealEntriesLunch, tvDescriptionLunch, "lunch", items);
-                showEntries(mealEntriesDinner, tvDescriptionDinner, "dinner", items);
-                loadMealNutrition(items, token, request);
-            }
-            @Override public void onFailure(Call<FoodIntakeResponse> call, Throwable error) {
-                if (isCurrentFoodRequest(request) && !call.isCanceled()) foodLoadFailed();
-            }
-        });
+        pages.reset(java.util.Collections.singletonMap("date",selectedDate.toString()));
     }
 
     private void showEntries(LinearLayout container, TextView empty, String type, List<FoodIntakeItem> items) {
@@ -309,10 +300,11 @@ public class DiaryFragment extends Fragment {
                     getString(R.string.diary_food_entry, item.getFoodName(), item.getAmount()));
             ImageButton delete = row.findViewById(R.id.deleteFoodIntake);
             delete.setContentDescription(getString(R.string.diary_delete_entry, item.getFoodName()));
+            delete.setEnabled(!deletingIds.contains(item.getId()));
             delete.setOnClickListener(v -> confirmDelete(item));
             container.addView(row);
         }
-        empty.setText(R.string.ui_empty_meal);
+        empty.setText(R.string.page_empty_meal);
         empty.setVisibility(container.getChildCount() == 0 ? View.VISIBLE : View.GONE);
     }
 
@@ -383,9 +375,9 @@ public class DiaryFragment extends Fragment {
         if (totals == null) {
             summary.setText(hasFailure ? R.string.nutrition_meal_unavailable : R.string.nutrition_meal_loading);
         } else {
-            summary.setText(getString(R.string.nutrition_meal_summary,
+            summary.setText(getString(R.string.nutrition_page_summary,getString(R.string.nutrition_meal_summary,
                     NutritionTotals.number(totals.calories), NutritionTotals.number(totals.proteins),
-                    NutritionTotals.number(totals.fats), NutritionTotals.number(totals.carbohydrates)));
+                    NutritionTotals.number(totals.fats), NutritionTotals.number(totals.carbohydrates))));
         }
     }
 
@@ -459,6 +451,7 @@ public class DiaryFragment extends Fragment {
 
     @Override
     public void onDestroyView() {
+        if(pages!=null)pages.cancel();
         foodRequest++;
         nutrientsRequest++;
         for (Call<?> call : foodCalls) call.cancel();

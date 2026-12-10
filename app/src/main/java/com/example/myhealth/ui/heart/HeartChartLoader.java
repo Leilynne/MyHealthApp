@@ -24,7 +24,7 @@ final class HeartChartLoader {
     }
     private void page(int id,String auth,ChartDateRange range,int page,List<HeartParameterDto> rows,
                       Consumer<List<HeartParameterDto>> success,Runnable failed) {
-        request=api.getHeartParametersPage(auth,range.apiPeriod(),page,100);
+        request=api.getHeartParametersPage(auth,range.datetimeFrom(),range.datetimeTo(),page,100);
         request.enqueue(new Callback<HeartParameterListResponse>() {
             @Override public void onResponse(Call<HeartParameterListResponse> call,Response<HeartParameterListResponse> response) {
                 if(id!=generation)return;
@@ -32,7 +32,7 @@ final class HeartChartLoader {
                 if(!response.isSuccessful()||body==null||body.member==null){failed.run();return;}
                 rows.addAll(body.member);
                 if(rows.size()<body.totalItems){
-                    if(body.member.isEmpty()){failed.run();return;}
+                    if(body.member.isEmpty()||page>=100){failed.run();return;}
                     page(id,auth,range,page+1,rows,success,failed);return;
                 }
                 try {

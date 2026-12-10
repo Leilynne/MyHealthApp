@@ -51,8 +51,8 @@
                     android:layout_height="wrap_content"
                     android:text="@string/food_brand_label"
                     android:labelFor="@id/brandSpinner" />
-                <Spinner
-                    style="@style/Widget.MyHealth.Spinner"
+                <com.google.android.material.button.MaterialButton
+                    style="@style/Widget.MyHealth.Button.Outlined"
                     android:id="@+id/brandSpinner"
                     android:layout_width="match_parent"
                     android:layout_height="56dp"
@@ -62,8 +62,8 @@
                     android:layout_height="wrap_content"
                     android:text="@string/food_category_label"
                     android:labelFor="@id/categorySpinner" />
-                <Spinner
-                    style="@style/Widget.MyHealth.Spinner"
+                <com.google.android.material.button.MaterialButton
+                    style="@style/Widget.MyHealth.Button.Outlined"
                     android:id="@+id/categorySpinner"
                     android:layout_width="match_parent"
                     android:layout_height="56dp"
@@ -74,7 +74,7 @@
                     android:layout_marginBottom="12dp"
                     style="@style/Widget.MyHealth.Field"
                     android:hint="@string/food_calories_label">
-                    <com.google.android.material.textfield.TextInputEditText
+                    <com.example.myhealth.validation.BoundedNumberEditText
                         android:id="@+id/caloriesInput"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -90,7 +90,7 @@
                     android:layout_marginBottom="12dp"
                     style="@style/Widget.MyHealth.Field"
                     android:hint="@string/food_protein_label">
-                    <com.google.android.material.textfield.TextInputEditText
+                    <com.example.myhealth.validation.BoundedNumberEditText
                         android:id="@+id/proteinsInput"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -106,7 +106,7 @@
                     android:layout_marginBottom="12dp"
                     style="@style/Widget.MyHealth.Field"
                     android:hint="@string/food_fat_label">
-                    <com.google.android.material.textfield.TextInputEditText
+                    <com.example.myhealth.validation.BoundedNumberEditText
                         android:id="@+id/fatsInput"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -122,7 +122,7 @@
                     android:layout_marginBottom="12dp"
                     style="@style/Widget.MyHealth.Field"
                     android:hint="@string/food_carbs_label">
-                    <com.google.android.material.textfield.TextInputEditText
+                    <com.example.myhealth.validation.BoundedNumberEditText
                         android:id="@+id/carbsInput"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"

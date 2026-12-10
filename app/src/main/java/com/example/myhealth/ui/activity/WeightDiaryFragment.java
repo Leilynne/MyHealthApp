@@ -17,8 +17,6 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.example.myhealth.R;
 import com.example.myhealth.databinding.FragmentWeightDiaryBinding;
 import com.example.myhealth.databinding.ItemWeightDiaryBinding;
-import com.example.myhealth.models.UserRepository;
-import com.example.myhealth.models.WeightParameterListResponse;
 import com.example.myhealth.models.WeightParameterResponse;
 import com.example.myhealth.network.ApiClient;
 import com.example.myhealth.time.ApiDateTime;
@@ -30,15 +28,12 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
-import retrofit2.Call;
-import retrofit2.Callback;
-import retrofit2.Response;
 
 public class WeightDiaryFragment extends Fragment {
     private static final String PENDING_EXPORT = "pending_weight_export";
     private FragmentWeightDiaryBinding binding;
-    private UserRepository repository;
-    private Call<WeightParameterListResponse> request;
+    private com.example.myhealth.ui.paging.PagedCollection<WeightParameterResponse> pages;
+    private final com.example.myhealth.ui.common.RecordDeletion deletion=new com.example.myhealth.ui.common.RecordDeletion(this);
     private final List<WeightParameterResponse> rows = new ArrayList<>();
     private ArrayList<Bundle> pendingExport;
     private final ActivityResultLauncher<String> createPdf = registerForActivityResult(
@@ -58,47 +53,28 @@ public class WeightDiaryFragment extends Fragment {
 
     @Override public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container, Bundle state) {
         binding = FragmentWeightDiaryBinding.inflate(inflater, container, false);
-        repository = new UserRepository(requireContext(), ApiClient.getApiService());
         binding.weightDiaryRecyclerView.setLayoutManager(new LinearLayoutManager(requireContext()));
         binding.weightDiaryRecyclerView.setAdapter(new DiaryAdapter());
         binding.retryWeightDiary.setOnClickListener(v -> loadDiary());
         binding.exportWeightPdf.setOnClickListener(v -> exportPdf());
-        loadDiary();
+        com.example.myhealth.ui.paging.PagingBar bar=com.example.myhealth.ui.paging.PagingBar.below(binding.weightDiaryRecyclerView);
+        pages=new com.example.myhealth.ui.paging.PagedCollection<>("weight-parameters",WeightParameterResponse.class,result->{
+            rows.clear();rows.addAll(result.rows);binding.weightDiaryRecyclerView.getAdapter().notifyDataSetChanged();
+            binding.weightDiaryRecyclerView.scrollToPosition(0);bar.render(result);
+            binding.exportWeightPdf.setEnabled(!result.loading&&!result.failed&&!rows.isEmpty());
+            binding.weightDiaryStatus.setText(result.loading?R.string.weight_diary_loading:result.failed?R.string.weight_diary_failed:R.string.weight_diary_empty);
+            binding.weightDiaryStatus.setVisibility(rows.isEmpty()?View.VISIBLE:View.GONE);
+            binding.retryWeightDiary.setVisibility(result.failed?View.VISIBLE:View.GONE);
+        });bar.bind(pages);pages.reset(java.util.Collections.emptyMap());
         return binding.getRoot();
     }
 
-    private void loadDiary() {
-        if (request != null) request.cancel();
-        rows.clear();
-        binding.weightDiaryRecyclerView.getAdapter().notifyDataSetChanged();
-        binding.exportWeightPdf.setEnabled(false);
-        binding.retryWeightDiary.setVisibility(View.GONE);
-        binding.weightDiaryStatus.setVisibility(View.VISIBLE);
-        binding.weightDiaryStatus.setText(R.string.weight_diary_loading);
-        request = repository.getWeightParameters("day");
-        if (request == null) { showError(); return; }
-        request.enqueue(new Callback<WeightParameterListResponse>() {
-            @Override public void onResponse(Call<WeightParameterListResponse> call,
-                                             Response<WeightParameterListResponse> response) {
-                if (binding == null || call != request) return;
-                if (!response.isSuccessful() || response.body() == null || response.body().member == null) {
-                    showError(); return;
-                }
-                rows.addAll(response.body().member);
-                binding.weightDiaryRecyclerView.getAdapter().notifyDataSetChanged();
-                binding.weightDiaryStatus.setText(R.string.weight_diary_empty);
-                binding.weightDiaryStatus.setVisibility(rows.isEmpty() ? View.VISIBLE : View.GONE);
-                binding.exportWeightPdf.setEnabled(!rows.isEmpty());
-            }
-            @Override public void onFailure(Call<WeightParameterListResponse> call, Throwable error) {
-                if (binding != null && call == request && !call.isCanceled()) showError();
-            }
-        });
-    }
+    private void loadDiary(){pages.refresh();}
 
-    private void showError() {
-        binding.weightDiaryStatus.setText(R.string.weight_diary_failed);
-        binding.retryWeightDiary.setVisibility(View.VISIBLE);
+    private void deleteMeasurement(WeightParameterResponse item) {
+        String label=ApiDateTime.format(item.datetime,"dd.MM.yyyy HH:mm")+" · "+DecimalInput.format(item.weight)+" кг";
+        deletion.confirm(item.id,label,()->ApiClient.getApiService().deleteWeightParameter(item.id),
+                ()->pages.refresh(),()->binding.weightDiaryRecyclerView.getAdapter().notifyDataSetChanged());
     }
 
     private void exportPdf() {
@@ -134,8 +110,8 @@ public class WeightDiaryFragment extends Fragment {
     }
 
     @Override public void onDestroyView() {
-        if (request != null) request.cancel();
-        request = null;
+        if(pages!=null)pages.cancel();
+        deletion.cancel();
         binding = null;
         super.onDestroyView();
     }
@@ -151,6 +127,9 @@ public class WeightDiaryFragment extends Fragment {
         }
         @Override public void onBindViewHolder(@NonNull RowHolder holder, int position) {
             WeightParameterResponse item = rows.get(position);
+            holder.row.deleteMeasurement.setEnabled(item.id>0&&!deletion.pending(item.id));
+            holder.row.deleteMeasurement.setContentDescription(getString(R.string.measurement_delete,ApiDateTime.format(item.datetime,"dd.MM.yyyy HH:mm")));
+            holder.row.deleteMeasurement.setOnClickListener(v->deleteMeasurement(item));
             holder.row.weightDiaryTime.setText(ApiDateTime.format(item.datetime, "HH:mm"));
             holder.row.weightDiaryDate.setText(ApiDateTime.format(item.datetime, "dd.MM.yyyy"));
             holder.row.weightDiaryValue.setText(DecimalInput.format(item.weight));

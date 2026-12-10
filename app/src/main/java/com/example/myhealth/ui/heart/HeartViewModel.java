@@ -9,25 +9,16 @@ import androidx.lifecycle.AndroidViewModel;
 import com.example.myhealth.models.HeartParameterRequest;
 import com.example.myhealth.models.HeartParameterResponse;
 import com.example.myhealth.network.ApiClient;
-import com.example.myhealth.BuildConfig;
 import com.example.myhealth.network.ApiService;
 
-import java.io.IOException;
-import java.util.ArrayList;
-import java.util.List;
 
 import okhttp3.Call;
-import okhttp3.OkHttpClient;
-import okhttp3.Request;
 import okhttp3.Response;
 
-import org.json.JSONArray;
-import org.json.JSONObject;
 
 
 public class HeartViewModel extends AndroidViewModel {
 
-    private final OkHttpClient client = new OkHttpClient();
 
     public HeartViewModel(@NonNull Application application) {
         super(application);
@@ -61,75 +52,6 @@ public class HeartViewModel extends AndroidViewModel {
                         Toast.makeText(getApplication(), "Ошибка сети: " + t.getMessage(), Toast.LENGTH_SHORT).show();
                     }
                 });
-    }
-
-    public interface HeartDataCallback {
-        void onDataLoaded(List<HeartParameterDto> data);
-    }
-
-    public void loadHeartParameters(String period, HeartDataCallback callback) {
-        String token = getApplication().getSharedPreferences("MyHealthPrefs", 0)
-                .getString("auth_token", null);
-
-        if (token == null) {
-            Toast.makeText(getApplication(), "Нет токена авторизации", Toast.LENGTH_SHORT).show();
-            callback.onDataLoaded(new ArrayList<>());
-            return;
-        }
-
-        String url = BuildConfig.API_BASE_URL + "api/heart-parameters?period=" + period;
-        Request request = new Request.Builder()
-                .url(url)
-                .addHeader("accept", "application/ld+json")
-                .addHeader("Authorization", "Bearer " + token)
-                .build();
-
-        client.newCall(request).enqueue(new okhttp3.Callback() {
-            @Override
-            public void onFailure(Call call, IOException e) {
-                e.printStackTrace();
-                callback.onDataLoaded(new ArrayList<>());
-            }
-
-            @Override
-            public void onResponse(Call call, Response response) throws IOException {
-                List<HeartParameterDto> list = new ArrayList<>();
-                if (response.isSuccessful() && response.body() != null) {
-                    try {
-                        String bodyStr = response.body().string();
-                        JSONObject json = new JSONObject(bodyStr);
-
-                        if (json.has("member")) {
-                            Object memberObj = json.get("member");
-
-                            if (memberObj instanceof JSONArray) {
-                                JSONArray members = (JSONArray) memberObj;
-                                for (int i = 0; i < members.length(); i++) {
-                                    JSONObject item = members.getJSONObject(i);
-                                    list.add(parseHeartParameter(item));
-                                }
-                            } else if (memberObj instanceof JSONObject) {
-                                JSONObject item = (JSONObject) memberObj;
-                                list.add(parseHeartParameter(item));
-                            }
-                        }
-                    } catch (Exception e) {
-                        e.printStackTrace();
-                    }
-                }
-                callback.onDataLoaded(list);
-            }
-
-            private HeartParameterDto parseHeartParameter(JSONObject item) throws Exception {
-                HeartParameterDto dto = new HeartParameterDto();
-                dto.arm = item.getString("arm");
-                dto.heartbeat = item.getInt("heartbeat");
-                dto.systola = item.getInt("systola");
-                dto.diastola = item.getInt("diastola");
-                dto.datetime = item.getString("datetime");
-                return dto;
-            }
-        });
     }
 
 }

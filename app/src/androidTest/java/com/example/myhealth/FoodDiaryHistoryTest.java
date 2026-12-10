@@ -142,7 +142,7 @@ public class FoodDiaryHistoryTest {
         try (ActivityScenario<RegisterActivity> scenario = launch()) {
             scenario.onActivity(activity -> ((LinearLayout) activity.findViewById(R.id.mealEntriesMorning))
                     .getChildAt(0).findViewById(R.id.deleteFoodIntake).performClick());
-            onView(withText(R.string.diary_delete)).perform(click());
+            onView(withText(R.string.diary_delete)).inRoot(androidx.test.espresso.matcher.RootMatchers.isDialog()).perform(click());
             await(() -> rowCount(scenario) == 1);
             assertTrue(requests.stream().anyMatch(r -> "DELETE".equals(r.method())
                     && "/api/food-intake/501".equals(r.url().encodedPath()) && r.url().query() == null));
@@ -274,7 +274,7 @@ public class FoodDiaryHistoryTest {
         int status = 200;
         if (path.equals("/api/food-intake") && request.method().equals("GET")) {
             LocalDate day = LocalDate.parse(request.url().queryParameter("date"));
-            json = new Gson().toJson(Map.of("member", diary.getOrDefault(day, List.of())));
+            json = new Gson().toJson(Map.of("totalItems",diary.getOrDefault(day,List.of()).size(),"member", diary.getOrDefault(day, List.of())));
         } else if (path.equals("/api/food-intake") && request.method().equals("POST")) {
             Buffer buffer = new Buffer();
             request.body().writeTo(buffer);
@@ -307,7 +307,7 @@ public class FoodDiaryHistoryTest {
             json = new Gson().toJson(Map.of("totalCalories", (int) calories, "totalProteins", proteins,
                     "totalFats", fats, "totalCarbohydrates", carbs));
         } else if (path.equals("/api/food")) {
-            json = new Gson().toJson(Map.of("member", List.of(food(42))));
+            json = new Gson().toJson(Map.of("totalItems",1,"member", List.of(food(42))));
         } else if (path.startsWith("/api/food/")) {
             json = food(Integer.parseInt(path.substring(path.lastIndexOf('/') + 1))).toString();
         } else throw new IOException("Unexpected fixture request: " + request.url());

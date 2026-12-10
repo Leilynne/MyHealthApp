@@ -34,6 +34,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:id="@+id/profileNameEdit"
+                android:maxLength="255"
                 style="@style/Widget.MyHealth.Input"
                 android:inputType="textCapWords"
                 android:singleLine="true"
@@ -57,7 +58,7 @@
         </com.google.android.material.textfield.TextInputLayout>
         <com.google.android.material.textfield.TextInputLayout android:layout_width="match_parent"
             android:layout_height="wrap_content" style="@style/Widget.MyHealth.Field" android:hint="@string/ui_height_label">
-            <com.google.android.material.textfield.TextInputEditText android:id="@+id/heightProfileEdit"
+            <com.example.myhealth.validation.BoundedNumberEditText android:id="@+id/heightProfileEdit"
                 android:layout_width="match_parent" android:layout_height="wrap_content"
                 style="@style/Widget.MyHealth.Input" android:inputType="number" android:singleLine="true"
                 android:imeOptions="actionNext" />
@@ -67,7 +68,7 @@
             android:layout_height="wrap_content"
             style="@style/Widget.MyHealth.Field"
             android:hint="@string/ui_target_weight_label">
-            <com.google.android.material.textfield.TextInputEditText
+            <com.example.myhealth.validation.BoundedNumberEditText
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:id="@+id/weightProfileEdit"

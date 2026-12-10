@@ -12,7 +12,6 @@ import androidx.annotation.NonNull;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.fragment.app.Fragment;
-import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -47,7 +46,8 @@ public class HeartDiaryFragment extends Fragment {
         }
     }
 
-    private HeartViewModel heartViewModel;
+    private com.example.myhealth.ui.paging.PagedCollection<HeartParameterDto> pages;
+    private final com.example.myhealth.ui.common.RecordDeletion deletion=new com.example.myhealth.ui.common.RecordDeletion(this);
     private HeartDiaryAdapter adapter;
     private List<HeartParameterDto> dataList = new ArrayList<>();
 
@@ -58,33 +58,32 @@ public class HeartDiaryFragment extends Fragment {
 
         View root = inflater.inflate(R.layout.fragment_heart_diary, container, false);
 
-        heartViewModel = new ViewModelProvider(
-                this,
-                ViewModelProvider.AndroidViewModelFactory.getInstance(requireActivity().getApplication())
-        ).get(HeartViewModel.class);
-
         RecyclerView recyclerView = root.findViewById(R.id.heartDiaryRecyclerView);
         recyclerView.setLayoutManager(new LinearLayoutManager(requireContext()));
-        adapter = new HeartDiaryAdapter(dataList);
+        adapter = new HeartDiaryAdapter(dataList, this::deleteMeasurement, deletion::pending);
         recyclerView.setAdapter(adapter);
 
         Button exportButton = root.findViewById(R.id.exportPdfButton);
         exportButton.setOnClickListener(v -> exportToPdfWithTable());
 
-        loadDiaryData();
+        com.example.myhealth.ui.paging.PagingBar bar=com.example.myhealth.ui.paging.PagingBar.below(recyclerView);
+        pages=new com.example.myhealth.ui.paging.PagedCollection<>("heart-parameters",HeartParameterDto.class,result->{
+            dataList.clear();dataList.addAll(result.rows);adapter.notifyDataSetChanged();bar.render(result);
+            exportButton.setEnabled(!result.loading&&!result.failed&&!result.rows.isEmpty());
+            recyclerView.scrollToPosition(0);
+        });bar.bind(pages);
+        pages.reset(java.util.Collections.emptyMap());
 
         return root;
     }
 
-    private void loadDiaryData() {
-        heartViewModel.loadHeartParameters("day", data -> {
-            requireActivity().runOnUiThread(() -> {
-                dataList.clear();
-                dataList.addAll(data);
-                adapter.notifyDataSetChanged();
-            });
-        });
+    private void deleteMeasurement(HeartParameterDto item) {
+        String label=com.example.myhealth.time.ApiDateTime.format(item.datetime,"dd.MM.yyyy HH:mm")+" · "+item.systola+"/"+item.diastola+" · "+item.heartbeat;
+        deletion.confirm(item.id,label,()->com.example.myhealth.network.ApiClient.getApiService().deleteHeartParameter(item.id),
+                ()->pages.refresh(),()->adapter.notifyDataSetChanged());
     }
+
+    @Override public void onDestroyView(){if(pages!=null)pages.cancel();deletion.cancel();super.onDestroyView();}
 
     private void exportToPdfWithTable() {
         if (dataList.isEmpty()) {

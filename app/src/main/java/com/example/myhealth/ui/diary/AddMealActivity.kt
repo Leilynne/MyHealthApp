@@ -10,17 +10,13 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.myhealth.R
 import com.example.myhealth.databinding.AddMealBinding
 import com.example.myhealth.models.FoodItem
-import com.example.myhealth.models.FoodListResponse
-import com.example.myhealth.network.ApiClient
-import retrofit2.Call
-import retrofit2.Callback
-import retrofit2.Response
 
 class AddMealActivity : AppCompatActivity() {
     private lateinit var binding: AddMealBinding
     private lateinit var adapter: DishAdapter
-    private var foods = emptyList<FoodItem>()
-    private var loading: Call<FoodListResponse>? = null
+    private lateinit var pages: com.example.myhealth.ui.paging.PagedCollection<FoodItem>
+    private val searchHandler = android.os.Handler(android.os.Looper.getMainLooper())
+    private val search = Runnable { pages.search(binding.etSearch.text.toString()) }
     private var mealType: String? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -38,10 +34,19 @@ class AddMealActivity : AppCompatActivity() {
         binding.toAddDish.setOnClickListener {
             startActivityForResult(Intent(this, NewCustomDishActivity::class.java), 103)
         }
-        binding.retryFood.setOnClickListener { loadFoodList() }
+        val bar = com.example.myhealth.ui.paging.PagingBar.below(binding.rvDishes)
+        pages = com.example.myhealth.ui.paging.PagedCollection("food", FoodItem::class.java) { state ->
+            bar.render(state)
+            adapter.setData(state.rows)
+            binding.rvDishes.scrollToPosition(0)
+        }
+        bar.bind(pages)
+        binding.foodProgress.visibility = View.GONE
+        binding.foodStatus.visibility = View.GONE
+        binding.retryFood.visibility = View.GONE
         binding.etSearch.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
-            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) { filter() }
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) { searchHandler.removeCallbacks(search); searchHandler.postDelayed(search, 300) }
             override fun afterTextChanged(s: Editable?) {}
         })
         loadFoodList()
@@ -65,45 +70,11 @@ class AddMealActivity : AppCompatActivity() {
         }
     }
 
-    private fun filter() {
-        val query = binding.etSearch.text.toString().trim()
-        val matches = foods.filter { it.name.contains(query, ignoreCase = true) }
-        adapter.setData(matches)
-        binding.foodStatus.text = if (matches.isEmpty()) getString(R.string.food_empty)
-            else getString(R.string.food_count, matches.size)
-    }
-
-    private fun loadFoodList() {
-        loading?.cancel()
-        binding.foodProgress.visibility = View.VISIBLE
-        binding.retryFood.visibility = View.GONE
-        binding.foodStatus.setText(R.string.loading_food)
-        val token = getSharedPreferences("MyHealthPrefs", MODE_PRIVATE).getString("auth_token", "")
-        val call = ApiClient.getApiService().getAllFood("Bearer $token")
-        loading = call
-        call.enqueue(object : Callback<FoodListResponse> {
-            override fun onResponse(call: Call<FoodListResponse>, response: Response<FoodListResponse>) {
-                if (call !== loading || isDestroyed || isFinishing) return
-                binding.foodProgress.visibility = View.GONE
-                if (response.isSuccessful && response.body() != null) {
-                    foods = response.body()!!.member.orEmpty()
-                    filter()
-                } else failed()
-            }
-            override fun onFailure(call: Call<FoodListResponse>, error: Throwable) {
-                if (!call.isCanceled && call === loading && !isDestroyed && !isFinishing) failed()
-            }
-        })
-    }
-
-    private fun failed() {
-        binding.foodProgress.visibility = View.GONE
-        binding.foodStatus.setText(R.string.request_failed)
-        binding.retryFood.visibility = View.VISIBLE
-    }
+    private fun loadFoodList() { pages.search(binding.etSearch.text.toString()) }
 
     override fun onDestroy() {
-        loading?.cancel()
+        searchHandler.removeCallbacksAndMessages(null)
+        pages.cancel()
         super.onDestroy()
     }
 }

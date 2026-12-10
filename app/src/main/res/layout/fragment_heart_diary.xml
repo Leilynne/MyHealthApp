@@ -22,7 +22,7 @@
         android:layout_height="wrap_content"
         android:id="@+id/exportPdfButton"
         style="@style/Widget.MyHealth.Button.Outlined"
-        android:text="@string/ui_export_pdf" />
+        android:text="@string/export_page_pdf" />
     <include layout="@layout/heart_diary_header" />
     <androidx.recyclerview.widget.RecyclerView
         android:layout_width="match_parent"

@@ -20,9 +20,6 @@ public final class ChartDateRange {
         LocalDate date = ApiDateTime.parse(datetime).atZone(zone).toLocalDate();
         return !date.isBefore(from) && !date.isAfter(to);
     }
-    // These endpoints support a lower-bound period only. Historical ranges require all pages;
-    // recent ranges can use a broader month query, then the exact local-date bounds above.
-    public String apiPeriod() {
-        return from.isAfter(LocalDate.now().minusMonths(1)) ? "month" : null;
-    }
+    public String datetimeFrom() { return from.atStartOfDay(ZoneId.systemDefault()).toInstant().toString(); }
+    public String datetimeTo() { return to.plusDays(1).atStartOfDay(ZoneId.systemDefault()).toInstant().toString(); }
 }

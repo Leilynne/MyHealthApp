@@ -138,7 +138,7 @@
             style="@style/Widget.MyHealth.Field"
             android:layout_marginBottom="0dp"
             android:hint="@string/ui_portion">
-            <com.google.android.material.textfield.TextInputEditText
+            <com.example.myhealth.validation.BoundedNumberEditText
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:id="@+id/editTextNumber"

@@ -39,7 +39,7 @@
                     style="@style/Widget.MyHealth.Field"
                     android:id="@+id/weightInput"
                     android:hint="@string/ui_weight_label">
-                    <com.google.android.material.textfield.TextInputEditText
+                    <com.example.myhealth.validation.BoundedNumberEditText
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:id="@+id/myWeightEdit"

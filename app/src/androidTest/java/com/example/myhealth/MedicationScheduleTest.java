@@ -17,7 +17,7 @@ import androidx.test.platform.app.InstrumentationRegistry;
 
 import com.example.myhealth.network.ApiClient;
 import com.example.myhealth.network.ApiService;
-import com.example.myhealth.network.CollectionPaginationInterceptor;
+import com.example.myhealth.network.ExplicitPaginationInterceptor;
 import com.example.myhealth.ui.notification.AddLsDiaryActivity;
 import com.example.myhealth.ui.notification.MedicationTimeSlot;
 import com.example.myhealth.ui.notification.NotificationFragment;
@@ -81,7 +81,7 @@ public class MedicationScheduleTest {
         entries.add(entry(502, "morning", 12, "Второе лекарство с длинным названием и уточнением дозировки"));
         entries.add(entry(503, "noon", 13, "Обеденное лекарство"));
         entries.add(entry(504, "evening", 14, "Вечернее лекарство"));
-        OkHttpClient client = new OkHttpClient.Builder().addInterceptor(new CollectionPaginationInterceptor())
+        OkHttpClient client = new OkHttpClient.Builder().addInterceptor(new ExplicitPaginationInterceptor())
                 .addInterceptor(chain -> respond(chain.request())).build();
         ApiService fixture = new Retrofit.Builder().baseUrl("https://fixture.invalid/").client(client)
                 .addConverterFactory(GsonConverterFactory.create()).build().create(ApiService.class);
@@ -124,10 +124,10 @@ public class MedicationScheduleTest {
         return scenario;
     }
 
-    @Test public void pagesAreGroupedAndDeletingOneKeepsOtherMedicinesAndReminders() {
+    @Test public void pageIsGroupedAndDeletingOneKeepsOtherMedicinesAndReminders() {
         try (ActivityScenario<RegisterActivity> scenario = launch()) {
             await(() -> rowCount(scenario, R.id.morningCard) == 2);
-            assertTrue(requests.stream().anyMatch(r -> "2".equals(r.url().queryParameter("page"))));
+            assertFalse(requests.stream().anyMatch(r -> "2".equals(r.url().queryParameter("page"))));
             assertEquals(1, rowCount(scenario, R.id.lunchCard));
             assertEquals(1, rowCount(scenario, R.id.dinnerCard));
             scenario.onActivity(activity -> {
@@ -149,6 +149,7 @@ public class MedicationScheduleTest {
             scenario.recreate();
             await(() -> rowCount(scenario, R.id.morningCard) == 1);
             scenario.onActivity(activity -> activity.findViewById(R.id.morningCard).findViewById(R.id.clearReminder).performClick());
+            onView(withText(R.string.diary_delete)).inRoot(androidx.test.espresso.matcher.RootMatchers.isDialog()).perform(click());
             assertFalse(reminders.contains("morning_time_hour"));
             assertEquals(12, reminders.getInt("lunch_time_hour", -1));
             assertEquals(1, rowCount(scenario, R.id.morningCard));
@@ -158,9 +159,9 @@ public class MedicationScheduleTest {
     @Test public void failedDeleteKeepsRowAndLoadFailureCanBeRetried() {
         failLoad = true;
         try (ActivityScenario<RegisterActivity> scenario = launch()) {
-            await(() -> visible(scenario, R.id.retryMedicines));
+            await(() -> visible(scenario, R.id.pageRetry));
             failLoad = false;
-            scenario.onActivity(activity -> activity.findViewById(R.id.retryMedicines).performClick());
+            scenario.onActivity(activity -> activity.findViewById(R.id.pageRetry).performClick());
             await(() -> rowCount(scenario, R.id.morningCard) == 2);
             failDelete = true;
             scenario.onActivity(activity -> rows(activity.findViewById(R.id.morningCard)).getChildAt(0).findViewById(R.id.deleteMedicine).performClick());
@@ -374,7 +375,7 @@ public class MedicationScheduleTest {
             else {
                 List<JsonObject> snapshot = new ArrayList<>(entries);
                 int page = "2".equals(request.url().queryParameter("page")) ? 2 : 1;
-                int split = Math.min(2, snapshot.size());
+                int split = Math.min(30, snapshot.size());
                 JsonObject data = new JsonObject();
                 data.add("member", new Gson().toJsonTree(page == 1 ? snapshot.subList(0, split) : snapshot.subList(split, snapshot.size())));
                 data.addProperty("totalItems", snapshot.size());

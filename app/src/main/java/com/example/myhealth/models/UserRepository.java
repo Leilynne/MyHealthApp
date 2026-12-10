@@ -31,10 +31,6 @@ public class UserRepository {
         return apiService.getCurrentUser("Bearer " + token);
     }
 
-    public Call<WeightParameterListResponse> getWeightParameters(String period) {
-        String token = context.getSharedPreferences("MyHealthPrefs", 0).getString("auth_token", null);
-        return token == null ? null : apiService.getWeightParameters("Bearer " + token, period);
-    }
 
     public Call<WeightParameterResponse> saveWeight(double weight) {
         String token = context.getSharedPreferences("MyHealthPrefs", 0).getString("auth_token", null);

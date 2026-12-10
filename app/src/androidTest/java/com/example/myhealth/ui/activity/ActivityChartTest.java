@@ -57,7 +57,7 @@ public class ActivityChartTest {
                     } else if(path.equals("/api/food-intake")) {
                         assertNotNull(request.url().queryParameter("dateFrom"));
                         assertNotNull(request.url().queryParameter("dateTo"));
-                        json="{\"member\":[{\"foodId\":1,\"amount\":150,\"date\":\""+today+"\"},{\"foodId\":1,\"amount\":50,\"date\":\""+today+"\"}]}";
+                        json="{\"totalItems\":2,\"member\":[{\"foodId\":1,\"amount\":150,\"date\":\""+today+"\"},{\"foodId\":1,\"amount\":50,\"date\":\""+today+"\"}]}";
                     } else if(path.equals("/api/food/1")) {
                         if(holdFood) try { foodGate.await(8,TimeUnit.SECONDS); }
                         catch(InterruptedException e){ Thread.currentThread().interrupt(); throw new java.io.IOException(e); }
@@ -103,7 +103,7 @@ public class ActivityChartTest {
             assertTrue(pages.get()>=4);
             scenario.onActivity(activity -> ((Spinner)activity.findViewById(R.id.activityParameterEnum)).setSelection(1));
             await(() -> dataReady(scenario,1));
-            assertEquals("month",weightPeriod);
+            assertNull(weightPeriod);
             scenario.onActivity(activity -> assertEquals(72.5,
                     activeChart(activity).getData().getDataSetByIndex(0).getEntryForIndex(0).getY(),0));
             scenario.onActivity(activity -> {

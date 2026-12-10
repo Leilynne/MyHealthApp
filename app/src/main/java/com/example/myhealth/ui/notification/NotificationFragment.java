@@ -52,7 +52,7 @@ public class NotificationFragment extends Fragment {
     private final List<MedicationScheduleResponse> entries = new ArrayList<>();
     private final Set<Integer> deleting = new HashSet<>();
     private final List<Call<?>> deleteCalls = new ArrayList<>();
-    private Call<MedicationScheduleCollection> loadCall;
+    private com.example.myhealth.ui.paging.PagedCollection<MedicationScheduleResponse> pages;
     private SharedPreferences legacyPreferences;
     private boolean loaded;
     private int loadGeneration;
@@ -85,14 +85,27 @@ public class NotificationFragment extends Fragment {
             card.reminderTime.setOnClickListener(v -> showTimePicker(slot));
             card.clearReminder.setContentDescription(getString(R.string.medication_clear_reminder) + ": " + getString(slot.title));
             card.clearReminder.setOnClickListener(v -> {
-                MedicationReminders.clear(requireContext(), slot);
-                updateReminder(slot);
+                new MaterialAlertDialogBuilder(requireContext())
+                    .setTitle(R.string.diary_delete_entry_title)
+                    .setMessage(getString(R.string.reminder_delete_confirm,getString(slot.title)))
+                    .setNegativeButton(R.string.diary_cancel,null)
+                    .setPositiveButton(R.string.diary_delete,(dialog,which)->{
+                        MedicationReminders.clear(requireContext(),slot);updateReminder(slot);
+                    }).show();
             });
             updateReminder(slot);
             MedicationReminders.schedule(requireContext(), slot);
         }
         binding.reminderSettings.setOnClickListener(v -> openReminderSettings());
         binding.retryMedicines.setOnClickListener(v -> loadMedicines());
+        pages=new com.example.myhealth.ui.paging.PagedCollection<>("medication-schedule",MedicationScheduleResponse.class,result->{
+            binding.medicationPaging.render(result);
+            binding.medicineProgress.setVisibility(result.loading?View.VISIBLE:View.GONE);
+            binding.medicineStatus.setVisibility(result.failed?View.VISIBLE:View.GONE);
+            binding.medicineStatus.setText(R.string.medication_load_failed);
+            binding.retryMedicines.setVisibility(View.GONE);
+            entries.clear();entries.addAll(result.rows);loaded=!result.loading&&!result.failed;renderMedicines();
+        });binding.medicationPaging.bind(pages);
         renderMedicines();
         return binding.getRoot();
     }
@@ -111,40 +124,7 @@ public class NotificationFragment extends Fragment {
         }
     }
 
-    private void loadMedicines() {
-        int generation = ++loadGeneration;
-        if (loadCall != null) loadCall.cancel();
-        binding.medicineProgress.setVisibility(View.VISIBLE);
-        binding.medicineStatus.setVisibility(View.GONE);
-        binding.retryMedicines.setVisibility(View.GONE);
-        loadCall = ApiClient.getApiService().getMedicationSchedules();
-        loadCall.enqueue(new Callback<MedicationScheduleCollection>() {
-            @Override public void onResponse(Call<MedicationScheduleCollection> call, Response<MedicationScheduleCollection> response) {
-                if (binding == null || generation != loadGeneration) return;
-                binding.medicineProgress.setVisibility(View.GONE);
-                if (!response.isSuccessful() || response.body() == null) {
-                    loadFailed();
-                    return;
-                }
-                entries.clear();
-                entries.addAll(response.body().getMember());
-                loaded = true;
-                renderMedicines();
-            }
-            @Override public void onFailure(Call<MedicationScheduleCollection> call, Throwable error) {
-                if (binding == null || generation != loadGeneration || call.isCanceled()) return;
-                loadFailed();
-            }
-        });
-    }
-
-    private void loadFailed() {
-        binding.medicineProgress.setVisibility(View.GONE);
-        binding.medicineStatus.setText(R.string.medication_load_failed);
-        binding.medicineStatus.setVisibility(View.VISIBLE);
-        binding.retryMedicines.setVisibility(View.VISIBLE);
-        renderMedicines();
-    }
+    private void loadMedicines() { pages.refresh(); }
 
     private void renderMedicines() {
         if (binding == null) return;
@@ -195,7 +175,7 @@ public class NotificationFragment extends Fragment {
         renderMedicines();
         // A GET begun before this deletion must not restore the deleted row afterwards.
         ++loadGeneration;
-        if (loadCall != null) loadCall.cancel();
+        if(pages!=null)pages.cancel();
         binding.medicineProgress.setVisibility(View.GONE);
         Call<Void> call = ApiClient.getApiService().deleteMedicationSchedule(id);
         deleteCalls.add(call);
@@ -205,8 +185,7 @@ public class NotificationFragment extends Fragment {
                 deleting.remove(id);
                 if (binding == null) return;
                 if (response.isSuccessful() || response.code() == 404) {
-                    entries.removeIf(item -> item.getMedicationScheduleId() == id);
-                    renderMedicines();
+                    pages.refresh();
                 } else deleteFailed();
             }
             @Override public void onFailure(Call<Void> call, Throwable error) {
@@ -311,7 +290,7 @@ public class NotificationFragment extends Fragment {
     @Override
     public void onDestroyView() {
         ++loadGeneration;
-        if (loadCall != null) loadCall.cancel();
+        if(pages!=null)pages.cancel();
         for (Call<?> call : new ArrayList<>(deleteCalls)) call.cancel();
         deleteCalls.clear();
         deleting.clear();

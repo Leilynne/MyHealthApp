@@ -29,7 +29,7 @@ public class ApiClient {
     public static synchronized Retrofit getClient() {
         if (retrofit == null) {
             okhttp3.OkHttpClient.Builder http = new okhttp3.OkHttpClient.Builder()
-                    .addInterceptor(new CollectionPaginationInterceptor());
+                    .addInterceptor(new ExplicitPaginationInterceptor());
             if (sessionStore != null) {
                 TokenRefreshClient refresh = new TokenRefreshClient(BuildConfig.API_BASE_URL);
                 http.addInterceptor(new SessionHeaderInterceptor(sessionStore, BuildConfig.API_BASE_URL));
