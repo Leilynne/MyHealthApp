@@ -1,11 +1,7 @@
 package com.example.myhealth.network;
 
-import com.example.myhealth.models.BrandResponse;
-import com.example.myhealth.models.CategoryResponse;
 import com.example.myhealth.models.ExerciseDetailResponse;
-import com.example.myhealth.models.ExerciseListResponse;
 import com.example.myhealth.models.FoodItem;
-import com.example.myhealth.models.FoodListResponse;
 import com.example.myhealth.models.FoodRequest;
 import com.example.myhealth.models.HeartParameterRequest;
 import com.example.myhealth.models.HeartParameterResponse;
@@ -24,7 +20,6 @@ import com.example.myhealth.ui.diary.FoodIntakeResponse;
 import com.example.myhealth.ui.heart.HeartParameterListResponse;
 import com.example.myhealth.ui.notification.MedicationScheduleRequest;
 import com.example.myhealth.ui.notification.MedicationScheduleResponse;
-import com.example.myhealth.ui.notification.MedicineResponse;
 
 import java.util.Map;
 
@@ -40,31 +35,38 @@ import retrofit2.http.Path;
 import retrofit2.http.Query;
 
 public interface ApiService {
+    @GET("api/{collection}")
+    Call<com.google.gson.JsonObject> getCollectionPage(@Path("collection") String collection,
+            @Query("page") int page, @Query("itemsPerPage") int size,
+            @retrofit2.http.QueryMap Map<String,String> filters);
+
+    @DELETE("api/heart-parameters/{id}")
+    Call<Void> deleteHeartParameter(@Path("id") int id);
+
+    @DELETE("api/weight-parameters/{id}")
+    Call<Void> deleteWeightParameter(@Path("id") int id);
+
     @GET("api/heart-parameters")
     Call<HeartParameterListResponse> getHeartParametersPage(
-            @Header("Authorization") String bearerToken, @Query("period") String period,
-            @Query("page") int page, @Query("itemsPerPage") int itemsPerPage);
+            @Header("Authorization") String bearerToken, @Query("datetimeFrom") String datetimeFrom,
+            @Query("datetimeTo") String datetimeTo, @Query("page") int page, @Query("itemsPerPage") int itemsPerPage);
 
     @GET("api/food-intake")
-    Call<FoodIntakeResponse> getFoodIntakeForDates(
-            @Header("Authorization") String bearerToken,
-            @Query("dateFrom") String dateFrom, @Query("dateTo") String dateTo);
+    Call<FoodIntakeResponse> getFoodIntakeForDatesPage(@Header("Authorization") String bearerToken,
+            @Query("dateFrom") String from,@Query("dateTo") String to,
+            @Query("page") int page,@Query("itemsPerPage") int size);
+
 
     @GET("api/exercise-session")
     Call<ExerciseSessionResponse> getExerciseSessionsPage(
-            @Header("Authorization") String bearerToken, @Query("period") String period,
-            @Query("page") int page, @Query("itemsPerPage") int itemsPerPage);
+            @Header("Authorization") String bearerToken, @Query("datetimeFrom") String datetimeFrom,
+            @Query("datetimeTo") String datetimeTo, @Query("page") int page, @Query("itemsPerPage") int itemsPerPage);
 
     @GET("api/weight-parameters")
     Call<com.example.myhealth.models.WeightParameterListResponse> getWeightParametersPage(
-            @Header("Authorization") String bearerToken, @Query("period") String period,
-            @Query("page") int page, @Query("itemsPerPage") int itemsPerPage);
+            @Header("Authorization") String bearerToken, @Query("datetimeFrom") String datetimeFrom,
+            @Query("datetimeTo") String datetimeTo, @Query("page") int page, @Query("itemsPerPage") int itemsPerPage);
 
-    @GET("api/weight-parameters")
-    Call<com.example.myhealth.models.WeightParameterListResponse> getWeightParameters(
-            @Header("Authorization") String bearerToken,
-            @Query("period") String period
-    );
 
     @Headers("Content-Type: application/ld+json")
     @POST("api/weight-parameters")
@@ -88,12 +90,6 @@ public interface ApiService {
             @Body HeartParameterRequest request
     );
 
-    @Headers("Content-Type: application/ld+json")
-    @GET("/api/heart-parameters")
-    Call<HeartParameterListResponse> getHeartParameters(
-            @Header("Authorization") String bearerToken,
-            @Query("period") String period
-    );
 
     @Headers("Content-Type: application/ld+json")
     @GET("/api/user/current")
@@ -101,11 +97,6 @@ public interface ApiService {
             @Header("Authorization") String bearerToken
     );
 
-    @Headers("Content-Type: application/ld+json")
-    @GET("/api/exercise")
-    Call<ExerciseListResponse> getExercises(
-            @Header("Authorization") String bearerToken
-    );
 
     @Headers("Content-Type: application/ld+json")
     @GET("/api/exercise/{id}")
@@ -128,12 +119,6 @@ public interface ApiService {
             @Body Map<String, Object> body
     );
 
-    @GET("/api/exercise-session")
-    @Headers("Content-Type: application/ld+json")
-    Call<ExerciseSessionResponse> getExerciseSessions(
-            @Header("Authorization") String bearerToken,
-            @Query("period") String period
-    );
 
 
     @GET("/api/exercise-session/today-total")
@@ -143,9 +128,6 @@ public interface ApiService {
     );
 
 
-    @Headers("Content-Type: application/ld+json")
-    @GET("/api/medicine")
-    Call<MedicineResponse> getMedicines();
 
 
     @Headers("Content-Type: application/ld+json")
@@ -160,8 +142,6 @@ public interface ApiService {
     @POST("/api/medication-schedule")
     Call<MedicationScheduleResponse> addMedicationSchedule(@Body Map<String, Object> body);
 
-    @GET("/api/medication-schedule")
-    Call<com.example.myhealth.ui.notification.MedicationScheduleCollection> getMedicationSchedules();
 
     @DELETE("/api/medication-schedule/{id}")
     Call<Void> deleteMedicationSchedule(@Path("id") int id);
@@ -184,17 +164,7 @@ public interface ApiService {
             @Body Map<String, Object> body
     );
 
-    @GET("api/food-intake")
-    @Headers("Content-Type: application/ld+json")
-    Call<FoodIntakeResponse> getFoodIntake(
-            @Header("Authorization") String bearerToken
-    );
 
-    @GET("api/food-intake")
-    Call<FoodIntakeResponse> getFoodIntake(
-            @Header("Authorization") String bearerToken,
-            @Query("date") String date
-    );
 
     @DELETE("api/food-intake/{id}")
     Call<Void> deleteFoodIntakeById(
@@ -210,10 +180,6 @@ public interface ApiService {
             @Header("Authorization") String bearerToken
     );
 
-    @GET("api/food")
-    @Headers("Content-Type: application/ld+json")
-    Call<FoodListResponse> getAllFood(@Header("Authorization")
-                                  String bearerToken);
 
     @POST("api/food-intake")
     @Headers("Content-Type: application/ld+json")
@@ -243,13 +209,7 @@ public interface ApiService {
             @Query("dateTo") String dateTo
     );
 
-    @GET("/api/brand")
-    @Headers("Content-Type: application/ld+json")
-    Call<BrandResponse> getBrands(@Header("Authorization") String bearerToken);
 
-    @GET("/api/category")
-    @Headers("Content-Type: application/ld+json")
-    Call<CategoryResponse> getCategories(@Header("Authorization") String bearerToken);
 
     @POST("/api/food")
     @Headers("Content-Type: application/ld+json")

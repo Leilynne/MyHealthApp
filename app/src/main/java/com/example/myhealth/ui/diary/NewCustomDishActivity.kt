@@ -3,7 +3,6 @@ package com.example.myhealth.ui.diary
 import android.content.Intent
 import android.os.Bundle
 import android.view.View
-import android.widget.ArrayAdapter
 import android.widget.EditText
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
@@ -24,6 +23,7 @@ class NewCustomDishActivity : AppCompatActivity() {
     private lateinit var token: String
     private var pendingOptions = 0
     private var saving = false
+    private val optionPages = mutableListOf<com.example.myhealth.ui.paging.PagedCollection<*>>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -37,6 +37,14 @@ class NewCustomDishActivity : AppCompatActivity() {
         if (auth.isNullOrBlank()) { finish(); return }
         token = "Bearer $auth"
         binding.saveNewCustomDish.isEnabled = false
+        if (savedInstanceState?.containsKey("brandId") == true) {
+            brands = listOf(BrandResponse.Member().apply { id = savedInstanceState.getInt("brandId"); name = savedInstanceState.getString("brandName") })
+        }
+        if (savedInstanceState?.containsKey("categoryId") == true) {
+            categories = listOf(CategoryResponse.Member().apply { id = savedInstanceState.getInt("categoryId"); name = savedInstanceState.getString("categoryName") })
+        }
+        binding.brandSpinner.setOnClickListener { startActivityForResult(Intent(this, com.example.myhealth.ui.paging.OptionPickerActivity::class.java).putExtra("collection", "brand"), 201) }
+        binding.categorySpinner.setOnClickListener { startActivityForResult(Intent(this, com.example.myhealth.ui.paging.OptionPickerActivity::class.java).putExtra("collection", "category"), 202) }
         loadOptions()
         binding.saveNewCustomDish.setOnClickListener { saveDish() }
         binding.retryOptions.setOnClickListener { loadOptions() }
@@ -48,24 +56,19 @@ class NewCustomDishActivity : AppCompatActivity() {
         pendingOptions = (if (brands.isEmpty()) 1 else 0) + (if (categories.isEmpty()) 1 else 0)
         updateFormState()
         if (brands.isEmpty()) {
-            enqueue(ApiClient.getApiService().getBrands(token), ::optionFinished) { response ->
-                brands = response.member.orEmpty()
-                binding.brandSpinner.adapter = options(brands.map { it.name })
-                optionFinished()
+            val pages = com.example.myhealth.ui.paging.PagedCollection("brand", BrandResponse.Member::class.java) { result ->
+                if (!result.loading) { brands = result.rows.take(1); optionFinished() }
             }
+            optionPages.add(pages)
+            pages.reset(emptyMap())
         }
         if (categories.isEmpty()) {
-            enqueue(ApiClient.getApiService().getCategories(token), ::optionFinished) { response ->
-                categories = response.member.orEmpty()
-                binding.categorySpinner.adapter = options(categories.map { it.name })
-                optionFinished()
+            val pages = com.example.myhealth.ui.paging.PagedCollection("category", CategoryResponse.Member::class.java) { result ->
+                if (!result.loading) { categories = result.rows.take(1); optionFinished() }
             }
+            optionPages.add(pages)
+            pages.reset(emptyMap())
         }
-    }
-
-    private fun options(names: List<String>) = ArrayAdapter(this,
-        android.R.layout.simple_spinner_item, names).apply {
-        setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
     }
 
     private fun optionFinished() {
@@ -74,6 +77,8 @@ class NewCustomDishActivity : AppCompatActivity() {
     }
 
     private fun updateFormState() {
+        binding.brandSpinner.text = brands.firstOrNull()?.name ?: getString(R.string.choose_option)
+        binding.categorySpinner.text = categories.firstOrNull()?.name ?: getString(R.string.choose_option)
         val loading = pendingOptions > 0
         val ready = brands.isNotEmpty() && categories.isNotEmpty()
         binding.optionsProgress.visibility = if (loading) View.VISIBLE else View.GONE
@@ -103,8 +108,8 @@ class NewCustomDishActivity : AppCompatActivity() {
         val fats = number(binding.fatsInput)
         val carbs = number(binding.carbsInput)
         if (name.isBlank() || calories == null || proteins == null || fats == null || carbs == null) return
-        val brand = brands.getOrNull(binding.brandSpinner.selectedItemPosition) ?: return
-        val category = categories.getOrNull(binding.categorySpinner.selectedItemPosition) ?: return
+        val brand = brands.firstOrNull() ?: return
+        val category = categories.firstOrNull() ?: return
         saving = true
         updateFormState()
         enqueue(ApiClient.getApiService().createFood(token,
@@ -135,8 +140,27 @@ class NewCustomDishActivity : AppCompatActivity() {
         })
     }
 
+    @Deprecated("Compatibility with the existing result chain")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (resultCode != RESULT_OK || data == null) return
+        val id = data.getIntExtra("id", 0)
+        val name = data.getStringExtra("name") ?: return
+        if (id <= 0) return
+        if (requestCode == 201) brands = listOf(BrandResponse.Member().apply { this.id = id; this.name = name })
+        if (requestCode == 202) categories = listOf(CategoryResponse.Member().apply { this.id = id; this.name = name })
+        updateFormState()
+    }
+
+    override fun onSaveInstanceState(state: Bundle) {
+        super.onSaveInstanceState(state)
+        brands.firstOrNull()?.let { state.putInt("brandId", it.id); state.putString("brandName", it.name) }
+        categories.firstOrNull()?.let { state.putInt("categoryId", it.id); state.putString("categoryName", it.name) }
+    }
+
     override fun onDestroy() {
         calls.toList().forEach { it.cancel() }
+        optionPages.forEach { it.cancel() }
         super.onDestroy()
     }
 }

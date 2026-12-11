@@ -66,8 +66,11 @@ public class ActivityFragment extends Fragment {
                         .navigate(R.id.addExerciseDiaryFragment)
         );
 
-        binding.toWeightDiary.setOnClickListener(v ->
-                NavHostFragment.findNavController(this).navigate(R.id.fragment_weight_diary));
+        binding.toWeightDiary.setOnClickListener(v -> {
+            Bundle args = new Bundle();
+            args.putBundle(com.example.myhealth.ui.export.DiaryPeriodControl.RANGE, periodControl.save());
+            NavHostFragment.findNavController(this).navigate(R.id.fragment_weight_diary, args);
+        });
 
         UserRepository repository = new UserRepository(
                 requireContext(),

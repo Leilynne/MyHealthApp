@@ -18,6 +18,10 @@
         style="@style/Text.MyHealth.Supporting"
         android:text="@string/ui_heart_diary_hint" />
     <com.google.android.material.button.MaterialButton
+        android:id="@+id/diaryDateRange" android:layout_width="match_parent" android:layout_height="wrap_content"
+        style="@style/Widget.MyHealth.Button.Outlined" android:text="@string/diary_choose_period"
+        android:contentDescription="@string/diary_choose_period" />
+    <com.google.android.material.button.MaterialButton
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:id="@+id/exportPdfButton"

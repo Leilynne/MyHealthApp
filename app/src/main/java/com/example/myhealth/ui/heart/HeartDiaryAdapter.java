@@ -16,9 +16,12 @@ import java.util.List;
 public class HeartDiaryAdapter extends RecyclerView.Adapter<HeartDiaryAdapter.ViewHolder> {
 
     private final List<HeartParameterDto> data;
+    private final java.util.function.Consumer<HeartParameterDto> delete;
+    private final java.util.function.IntPredicate pending;
 
-    public HeartDiaryAdapter(List<HeartParameterDto> data) {
-        this.data = data;
+    public HeartDiaryAdapter(List<HeartParameterDto> data) { this(data,item->{},id->false); }
+    public HeartDiaryAdapter(List<HeartParameterDto> data, java.util.function.Consumer<HeartParameterDto> delete, java.util.function.IntPredicate pending) {
+        this.data=data;this.delete=delete;this.pending=pending;
     }
 
     @NonNull
@@ -32,6 +35,10 @@ public class HeartDiaryAdapter extends RecyclerView.Adapter<HeartDiaryAdapter.Vi
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         HeartParameterDto item = data.get(position);
+        View button=holder.itemView.findViewById(R.id.deleteMeasurement);
+        button.setEnabled(item.id>0&&!pending.test(item.id));
+        button.setContentDescription(button.getContext().getString(R.string.measurement_delete,ApiDateTime.format(item.datetime,"dd.MM.yyyy HH:mm")));
+        button.setOnClickListener(v->delete.accept(item));
         holder.timeText.setText(ApiDateTime.format(item.datetime, "HH:mm"));
         holder.dateText.setText(ApiDateTime.format(item.datetime, "dd.MM.yyyy"));
         holder.systolaText.setText(String.valueOf(item.systola));

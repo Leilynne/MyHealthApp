@@ -40,7 +40,7 @@
                     android:id="@+id/pulseInput"
                     app:boxStrokeColor="@color/heart_input_stroke"
                     android:hint="@string/ui_pulse_label">
-                    <com.google.android.material.textfield.TextInputEditText
+                    <com.example.myhealth.validation.BoundedNumberEditText
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:id="@+id/hearbeat"
@@ -73,7 +73,7 @@
                         android:id="@+id/systolicInput"
                         app:boxStrokeColor="@color/heart_input_stroke"
                         android:hint="@string/ui_systolic_label">
-                        <com.google.android.material.textfield.TextInputEditText
+                        <com.example.myhealth.validation.BoundedNumberEditText
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:id="@+id/systola"
@@ -91,7 +91,7 @@
                         android:id="@+id/diastolicInput"
                         app:boxStrokeColor="@color/heart_input_stroke"
                         android:hint="@string/ui_diastolic_label">
-                        <com.google.android.material.textfield.TextInputEditText
+                        <com.example.myhealth.validation.BoundedNumberEditText
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:id="@+id/dyastola"

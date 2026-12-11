@@ -23,11 +23,6 @@ public class ExerciseRepository {
                 .getString("auth_token", null);
     }
 
-    public Call<ExerciseListResponse> getExercises() {
-        String token = getToken();
-        if (token == null) return null;
-        return apiService.getExercises("Bearer " + token);
-    }
 
     public Call<ExerciseDetailResponse> getExerciseById(int id) {
         String token = getToken();
@@ -35,11 +30,6 @@ public class ExerciseRepository {
         return apiService.getExerciseById("Bearer " + token, id);
     }
 
-    public Call<ExerciseSessionResponse> getExerciseSessions(String period) {
-        String token = getToken();
-        if (token == null) return null;
-        return apiService.getExerciseSessions("Bearer " + token, period);
-    }
 
 
     public Call<TodayTotalResponse> getTodayTotal() {

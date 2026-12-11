@@ -36,6 +36,9 @@ import retrofit2.Retrofit;
 import retrofit2.converter.gson.GsonConverterFactory;
 
 import static org.junit.Assert.*;
+import static androidx.test.espresso.Espresso.onView;
+import static androidx.test.espresso.matcher.ViewMatchers.withText;
+import static androidx.test.espresso.action.ViewActions.click;
 
 /** Control each HTTP completion independently to reproduce the false retry button. */
 @RunWith(AndroidJUnit4.class)
@@ -46,6 +49,8 @@ public class NewDishOptionsTest {
     private final AtomicInteger categoryRequests = new AtomicInteger();
     private final AtomicInteger saveRequests = new AtomicInteger();
     private volatile boolean failFirstCategory;
+    private volatile boolean pagedBrands;
+    private volatile int savedBrand;
     private SharedPreferences preferences;
     private String originalToken;
     private Field serviceField;
@@ -120,14 +125,14 @@ public class NewDishOptionsTest {
                 assertFalse(activity.findViewById(R.id.saveNewCustomDish).isEnabled());
                 assertEquals(View.GONE, activity.findViewById(R.id.optionsProgress).getVisibility());
                 ((TextView) activity.findViewById(R.id.nameDish)).setText("Сохранённое название");
-                ((Spinner) activity.findViewById(R.id.brandSpinner)).setSelection(1);
+                assertEquals("Первый бренд", ((TextView) activity.findViewById(R.id.brandSpinner)).getText().toString());
                 activity.findViewById(R.id.retryOptions).performClick();
             });
             await(() -> enabled(scenario, R.id.saveNewCustomDish));
             scenario.onActivity(activity -> {
                 assertEquals(View.GONE, activity.findViewById(R.id.retryOptions).getVisibility());
                 assertEquals("Сохранённое название", ((TextView) activity.findViewById(R.id.nameDish)).getText().toString());
-                assertEquals(1, ((Spinner) activity.findViewById(R.id.brandSpinner)).getSelectedItemPosition());
+                assertEquals("Первый бренд", ((TextView) activity.findViewById(R.id.brandSpinner)).getText().toString());
             });
             assertEquals(1, brandRequests.get());
             assertEquals(2, categoryRequests.get());
@@ -158,6 +163,44 @@ public class NewDishOptionsTest {
         }
     }
 
+    @Test public void brandOnLaterPageIsSelectedAndSentById() {
+        pagedBrands = true;
+        brandsGate.countDown(); categoriesGate.countDown();
+        try (ActivityScenario<NewCustomDishActivity> scenario = ActivityScenario.launch(NewCustomDishActivity.class)) {
+            await(() -> enabled(scenario, R.id.saveNewCustomDish));
+            scenario.onActivity(activity -> activity.findViewById(R.id.brandSpinner).performClick());
+            await(() -> pickerReady(false));
+            onView(androidx.test.espresso.matcher.ViewMatchers.withContentDescription(R.string.page_next)).perform(click());
+            await(() -> pickerReady(true));
+            onView(withText("Бренд 31")).perform(click());
+            await(() -> {
+                boolean[] chosen={false};
+                scenario.onActivity(activity -> chosen[0]="Бренд 31".contentEquals(((TextView)activity.findViewById(R.id.brandSpinner)).getText()));
+                return chosen[0];
+            });
+            scenario.onActivity(activity -> {
+                ((TextView)activity.findViewById(R.id.nameDish)).setText("Постраничный выбор");
+                ((TextView)activity.findViewById(R.id.caloriesInput)).setText("100");
+                for(int id:new int[]{R.id.proteinsInput,R.id.fatsInput,R.id.carbsInput})((TextView)activity.findViewById(id)).setText("0");
+                activity.findViewById(R.id.saveNewCustomDish).performClick();
+            });
+            await(() -> saveRequests.get()==1); assertEquals(31,savedBrand);
+        }
+    }
+
+    private boolean pickerReady(boolean lastPage) {
+        boolean[] ready={false};
+        InstrumentationRegistry.getInstrumentation().runOnMainSync(() -> {
+            for(android.app.Activity activity:androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(androidx.test.runner.lifecycle.Stage.RESUMED)){
+                if(activity instanceof com.example.myhealth.ui.paging.OptionPickerActivity){
+                    View next=activity.findViewById(R.id.pageNext);
+                    TextView status=activity.findViewById(R.id.pageStatus);
+                    ready[0]=next!=null&&(lastPage?status.getText().toString().contains("2 из 2"):next.isEnabled());
+                }
+            }
+        });return ready[0];
+    }
+
     private void assertLoading(ActivityScenario<NewCustomDishActivity> scenario) {
         scenario.onActivity(activity -> {
             assertEquals(View.GONE, activity.findViewById(R.id.retryOptions).getVisibility());
@@ -168,7 +211,7 @@ public class NewDishOptionsTest {
 
     private int optionCount(ActivityScenario<NewCustomDishActivity> scenario, int id) {
         int[] value = {0};
-        scenario.onActivity(activity -> value[0] = ((Spinner) activity.findViewById(id)).getCount());
+        scenario.onActivity(activity -> value[0] = ((TextView) activity.findViewById(id)).getText().toString().equals(activity.getString(R.string.choose_option)) ? 0 : 1);
         return value[0];
     }
 
@@ -200,13 +243,22 @@ public class NewDishOptionsTest {
         if (path.equals("/api/brand")) {
             brandRequests.incrementAndGet();
             waitFor(brandsGate);
-            body = "{\"member\":[{\"id\":1,\"name\":\"Первый бренд\"},{\"id\":2,\"name\":\"Второй бренд\"}]}";
+            if(pagedBrands){
+                com.google.gson.JsonObject data=new com.google.gson.JsonObject();data.addProperty("totalItems",31);
+                com.google.gson.JsonArray members=new com.google.gson.JsonArray();
+                int page=Integer.parseInt(request.url().queryParameter("page"));
+                for(int i=(page-1)*30+1;i<=Math.min(page*30,31);i++){
+                    com.google.gson.JsonObject member=new com.google.gson.JsonObject();member.addProperty("id",i);member.addProperty("name","Бренд "+i);members.add(member);
+                }data.add("member",members);body=data.toString();
+            }else body = "{\"totalItems\":2,\"member\":[{\"id\":1,\"name\":\"Первый бренд\"},{\"id\":2,\"name\":\"Второй бренд\"}]}";
         } else if (path.equals("/api/category")) {
             int attempt = categoryRequests.incrementAndGet();
             waitFor(categoriesGate);
             if (failFirstCategory && attempt == 1) { status = 503; body = "{}"; }
-            else body = "{\"member\":[{\"id\":3,\"name\":\"Категория\"}]}";
+            else body = "{\"totalItems\":1,\"member\":[{\"id\":3,\"name\":\"Категория\"}]}";
         } else if (path.equals("/api/food") && request.method().equals("POST")) {
+            okio.Buffer buffer=new okio.Buffer();request.body().writeTo(buffer);
+            savedBrand=com.google.gson.JsonParser.parseString(buffer.readUtf8()).getAsJsonObject().get("brandId").getAsInt();
             saveRequests.incrementAndGet();
             status = 503;
             body = "{}";

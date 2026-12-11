@@ -1,0 +1,20 @@
+<merge xmlns:android="http://schemas.android.com/apk/res/android">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal" android:gravity="center_vertical" android:baselineAligned="false">
+        <com.google.android.material.button.MaterialButton android:id="@+id/pagePrevious"
+            android:layout_width="48dp" android:layout_height="48dp" android:layout_marginTop="0dp"
+            android:minWidth="0dp" android:minHeight="48dp" android:padding="0dp" android:text="‹" android:textSize="24sp"
+            android:contentDescription="@string/page_previous" />
+        <TextView android:id="@+id/pageStatus" android:layout_width="0dp" android:layout_height="wrap_content"
+            android:layout_weight="1" android:textColor="@color/app_text_secondary" android:gravity="center"
+            android:textSize="12sp" android:accessibilityLiveRegion="polite" android:padding="4dp" />
+        <com.google.android.material.button.MaterialButton android:id="@+id/pageRetry"
+            android:layout_width="80dp" android:layout_height="48dp" android:layout_marginTop="0dp"
+            android:minWidth="0dp" android:minHeight="48dp" android:padding="0dp" android:textSize="12sp"
+            android:text="@string/retry_action" android:visibility="gone" />
+        <com.google.android.material.button.MaterialButton android:id="@+id/pageNext"
+            android:layout_width="48dp" android:layout_height="48dp" android:layout_marginTop="0dp"
+            android:minWidth="0dp" android:minHeight="48dp" android:padding="0dp" android:text="›" android:textSize="24sp"
+            android:contentDescription="@string/page_next" />
+    </LinearLayout>
+</merge>

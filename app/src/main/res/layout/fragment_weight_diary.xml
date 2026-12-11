@@ -7,6 +7,10 @@
         style="@style/Text.MyHealth.Title" android:text="@string/diary" />
     <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
         style="@style/Text.MyHealth.Supporting" android:text="@string/weight_diary_hint" />
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/diaryDateRange" android:layout_width="match_parent" android:layout_height="wrap_content"
+        style="@style/Widget.MyHealth.Button.Outlined" android:text="@string/diary_choose_period"
+        android:contentDescription="@string/diary_choose_period" />
     <com.google.android.material.button.MaterialButton android:id="@+id/exportWeightPdf"
         android:layout_width="match_parent" android:layout_height="wrap_content"
         style="@style/Widget.MyHealth.Button.Outlined" android:text="@string/ui_export_pdf"
@@ -28,6 +32,7 @@
         <TextView android:layout_width="0dp" android:layout_height="wrap_content"
             android:layout_weight="1" style="@style/Text.MyHealth.Body"
             android:textStyle="bold" android:textSize="12sp" android:textColor="@color/app_text_secondary" android:text="@string/weight_diary_weight" />
+        <Space android:layout_width="48dp" android:layout_height="1dp" />
     </LinearLayout>
     <androidx.recyclerview.widget.RecyclerView android:id="@+id/weightDiaryRecyclerView"
         android:layout_width="match_parent" android:layout_height="0dp"

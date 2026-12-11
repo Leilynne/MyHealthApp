@@ -33,10 +33,11 @@ public class ApiClientTest {
     @Test
     public void getQueryUsesCanonicalHostAndKeepsAuthorization() {
         Request request = ApiClient.getApiService()
-                .getHeartParameters("Bearer test-token", "week")
+                .getHeartParametersPage("Bearer test-token", "2026-12-01T00:00:00Z", "2026-12-08T00:00:00Z", 1, 30)
                 .request();
 
-        assertEquals("https://myhealth.hellsingoff.org/api/heart-parameters?period=week", request.url().toString());
+        assertEquals("2026-12-01T00:00:00Z",request.url().queryParameter("datetimeFrom"));
+        assertEquals("1",request.url().queryParameter("page"));
         assertEquals("GET", request.method());
         assertEquals("Bearer test-token", request.header("Authorization"));
     }

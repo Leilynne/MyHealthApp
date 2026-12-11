@@ -58,5 +58,9 @@
             android:layout_weight="1"
             android:gravity="center_vertical"
             android:minHeight="48dp" />
+        <androidx.appcompat.widget.AppCompatImageButton
+            android:id="@+id/deleteMeasurement" android:layout_width="48dp" android:layout_height="48dp"
+            style="@style/Widget.MyHealth.IconButton" android:contentDescription="@string/diary_delete_entry_title"
+            android:src="@drawable/ic_ui_delete" app:tint="@color/app_error" />
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

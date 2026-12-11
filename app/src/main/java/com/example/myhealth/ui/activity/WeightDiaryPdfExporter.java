@@ -12,6 +12,9 @@ import android.graphics.pdf.PdfDocument;
 
 import com.example.myhealth.R;
 import com.example.myhealth.time.ApiDateTime;
+import com.example.myhealth.ui.export.PdfRows;
+import com.example.myhealth.ui.charts.ChartDateRange;
+import com.example.myhealth.ui.diary.DiaryDates;
 
 import java.io.IOException;
 import java.io.OutputStream;
@@ -25,7 +28,7 @@ public final class WeightDiaryPdfExporter {
     private static final int PAGE_WIDTH = 595;
     private static final int PAGE_HEIGHT = 842;
     private static final int MARGIN = 28;
-    private static final int TABLE_TOP = 98;
+    private static final int TABLE_TOP = 114;
     private static final int HEADER_HEIGHT = 36;
     private static final int ROW_HEIGHT = 40;
     private static final int ROWS_PER_PAGE = 16;
@@ -35,10 +38,14 @@ public final class WeightDiaryPdfExporter {
 
     public static void write(Context context, List<WeightParameterResponse> rows, OutputStream output)
             throws IOException {
-        if (rows.isEmpty()) {
+        write(context, PdfRows.from(rows), null, ZoneId.systemDefault(), output);
+    }
+
+    public static void write(Context context, PdfRows<WeightParameterResponse> rows, ChartDateRange range,
+                             ZoneId zone, OutputStream output) throws IOException {
+        if (rows.size() == 0) {
             throw new IllegalArgumentException("No measurements to export");
         }
-        ZoneId zone = ZoneId.systemDefault();
         String generatedAt = ZonedDateTime.now(zone)
                 .format(DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm", Locale.ROOT));
         String[] headers = {context.getString(R.string.weight_diary_datetime),
@@ -51,47 +58,55 @@ public final class WeightDiaryPdfExporter {
         border.setStrokeWidth(0.75f);
         Paint headerBackground = new Paint();
         headerBackground.setColor(Color.rgb(232, 240, 235));
-        int pageCount = (rows.size() + ROWS_PER_PAGE - 1) / ROWS_PER_PAGE;
+        int pageCount = (int) (((long) rows.size() + ROWS_PER_PAGE - 1) / ROWS_PER_PAGE);
 
         PdfDocument document = new PdfDocument();
         try {
             for (int pageIndex = 0; pageIndex < pageCount; pageIndex++) {
+                if (Thread.currentThread().isInterrupted()) throw new IOException("Export cancelled");
                 PdfDocument.Page page = document.startPage(new PdfDocument.PageInfo.Builder(
                         PAGE_WIDTH, PAGE_HEIGHT, pageIndex + 1).create());
-                Canvas canvas = page.getCanvas();
-                text.setTextAlign(Paint.Align.LEFT);
-                text.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.BOLD));
-                text.setTextSize(18);
-                canvas.drawText(context.getString(R.string.weight_diary_title), MARGIN, 44, text);
-                text.setTypeface(Typeface.DEFAULT);
-                text.setTextSize(10);
-                canvas.drawText(context.getString(R.string.heart_pdf_generated, generatedAt), MARGIN, 64, text);
-                canvas.drawText(context.getString(R.string.heart_pdf_timezone, zone.getId()), MARGIN, 80, text);
+                try {
+                    Canvas canvas = page.getCanvas();
+                    text.setTextAlign(Paint.Align.LEFT);
+                    text.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.BOLD));
+                    text.setTextSize(18);
+                    canvas.drawText(context.getString(R.string.weight_diary_title), MARGIN, 44, text);
+                    text.setTypeface(Typeface.DEFAULT);
+                    text.setTextSize(10);
+                    canvas.drawText(context.getString(R.string.heart_pdf_generated, generatedAt), MARGIN, 64, text);
+                    canvas.drawText(context.getString(R.string.heart_pdf_timezone, zone.getId()), MARGIN, 80, text);
 
-                canvas.drawRect(MARGIN, TABLE_TOP, PAGE_WIDTH - MARGIN,
-                        TABLE_TOP + HEADER_HEIGHT, headerBackground);
-                text.setTextSize(11);
-                text.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.BOLD));
-                drawRow(canvas, headers, TABLE_TOP, HEADER_HEIGHT, text, border);
-                text.setTypeface(Typeface.DEFAULT);
-                text.setTextSize(12);
-                int firstRow = pageIndex * ROWS_PER_PAGE;
-                int lastRow = Math.min(firstRow + ROWS_PER_PAGE, rows.size());
-                for (int rowIndex = firstRow; rowIndex < lastRow; rowIndex++) {
-                    WeightParameterResponse item = rows.get(rowIndex);
-                    String[] values = {
-                            ApiDateTime.format(item.datetime, "HH:mm", zone) + "\n"
-                                    + ApiDateTime.format(item.datetime, "dd.MM.yyyy", zone),
-                            DecimalInput.format(item.weight)
-                    };
-                    drawRow(canvas, values, TABLE_TOP + HEADER_HEIGHT
-                            + (rowIndex - firstRow) * ROW_HEIGHT, ROW_HEIGHT, text, border);
+                    if (range != null) {
+                        canvas.drawText(context.getString(R.string.export_pdf_period,
+                                DiaryDates.display(range.from), DiaryDates.display(range.to)), MARGIN, 96, text);
+                    }
+                    canvas.drawRect(MARGIN, TABLE_TOP, PAGE_WIDTH - MARGIN,
+                            TABLE_TOP + HEADER_HEIGHT, headerBackground);
+                    text.setTextSize(11);
+                    text.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.BOLD));
+                    drawRow(canvas, headers, TABLE_TOP, HEADER_HEIGHT, text, border);
+                    text.setTypeface(Typeface.DEFAULT);
+                    text.setTextSize(12);
+                    int firstRow = pageIndex * ROWS_PER_PAGE;
+                    int lastRow = (int) Math.min((long) firstRow + ROWS_PER_PAGE, rows.size());
+                    for (int rowIndex = firstRow; rowIndex < lastRow; rowIndex++) {
+                        WeightParameterResponse item = rows.next();
+                        String[] values = {
+                                ApiDateTime.format(item.datetime, "HH:mm", zone) + "\n"
+                                        + ApiDateTime.format(item.datetime, "dd.MM.yyyy", zone),
+                                DecimalInput.format(item.weight)
+                        };
+                        drawRow(canvas, values, TABLE_TOP + HEADER_HEIGHT
+                                + (rowIndex - firstRow) * ROW_HEIGHT, ROW_HEIGHT, text, border);
+                    }
+                    text.setTextAlign(Paint.Align.RIGHT);
+                    text.setTextSize(10);
+                    canvas.drawText(context.getString(R.string.heart_pdf_page, pageIndex + 1, pageCount),
+                            PAGE_WIDTH - MARGIN, PAGE_HEIGHT - 22, text);
+                } finally {
+                    document.finishPage(page);
                 }
-                text.setTextAlign(Paint.Align.RIGHT);
-                text.setTextSize(10);
-                canvas.drawText(context.getString(R.string.heart_pdf_page, pageIndex + 1, pageCount),
-                        PAGE_WIDTH - MARGIN, PAGE_HEIGHT - 22, text);
-                document.finishPage(page);
             }
             document.writeTo(output);
         } finally {

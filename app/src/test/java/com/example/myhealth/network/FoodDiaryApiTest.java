@@ -18,7 +18,7 @@ public class FoodDiaryApiTest {
     @Test
     public void diaryAndSummaryUseExplicitDatesWithoutLegacyPeriod() {
         ApiService api = ApiClient.getApiService();
-        Request day = api.getFoodIntake("Bearer fixture", "2024-02-29").request();
+        Request day = api.getCollectionPage("food-intake",1,30,java.util.Map.of("date","2024-02-29")).request();
         assertEquals("2024-02-29", day.url().queryParameter("date"));
         Request range = api.getNutrientsForDates("Bearer fixture", "2024-02-28", "2024-03-01").request();
         assertEquals("2024-02-28", range.url().queryParameter("dateFrom"));

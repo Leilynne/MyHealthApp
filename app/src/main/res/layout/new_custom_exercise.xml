@@ -33,6 +33,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:id="@+id/neeExercise"
+                android:maxLength="255"
                 style="@style/Widget.MyHealth.Input"
                 android:inputType="textCapSentences"
                 android:singleLine="true"
@@ -47,6 +48,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:id="@+id/editTextTextMultiLine"
+                android:maxLength="255"
                 style="@style/Widget.MyHealth.Input"
                 android:inputType="textMultiLine"
                 android:singleLine="false"
@@ -59,7 +61,7 @@
             android:layout_height="wrap_content"
             style="@style/Widget.MyHealth.Field"
             android:hint="@string/ui_exercise_energy">
-            <com.google.android.material.textfield.TextInputEditText
+            <com.example.myhealth.validation.BoundedNumberEditText
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:id="@+id/editTextNumber2"

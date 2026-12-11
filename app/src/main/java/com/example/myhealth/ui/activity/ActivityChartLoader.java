@@ -34,7 +34,7 @@ final class ActivityChartLoader {
         String token = context.getSharedPreferences("MyHealthPrefs", 0).getString("auth_token", null);
         if (token == null) { listener.failed(); return; }
         Load load = new Load(generation, "Bearer " + token, range, listener);
-        if (weight) load.weights(1); else { load.sessions(1); load.meals(); }
+        if (weight) load.weights(1); else { load.sessions(1); load.meals(1); }
     }
     private final class Load {
         final int id;
@@ -46,7 +46,10 @@ final class ActivityChartLoader {
         final List<ExerciseSessionDto> sessions = new ArrayList<>();
         final List<WeightParameterResponse> weights = new ArrayList<>();
         final Map<Integer, FoodItem> foods = new HashMap<>();
-        List<FoodIntakeItem> meals;
+        List<FoodIntakeItem> meals = new ArrayList<>();
+        boolean mealsReady;
+        final ArrayDeque<Integer> foodQueue=new ArrayDeque<>();
+        int foodsInFlight;
         boolean sessionsReady, stopped;
         Load(int id, String auth, ChartDateRange range, Listener listener) {
             this.id = id; this.auth = auth; this.range = range; this.listener = listener;
@@ -63,31 +66,33 @@ final class ActivityChartLoader {
             calls.add(call);
             call.enqueue(new Callback<T>() {
                 @Override public void onResponse(Call<T> call, Response<T> response) {
+                    calls.remove(call);
                     if (!active()) return;
                     if (!response.isSuccessful() || response.body() == null) { fail(); return; }
                     try { success.accept(response.body()); } catch (java.time.DateTimeException | IllegalArgumentException error) { fail(); }
                 }
                 @Override public void onFailure(Call<T> call, Throwable error) {
+                    calls.remove(call);
                     if (!call.isCanceled()) fail();
                 }
             });
         }
         void sessions(int page) {
-            fetch(api.getExerciseSessionsPage(auth, range.apiPeriod(), page, 100), body -> {
+            fetch(api.getExerciseSessionsPage(auth, range.datetimeFrom(), range.datetimeTo(), page, 100), body -> {
                 if (body.member == null) { fail(); return; }
                 sessions.addAll(body.member);
                 if (sessions.size() < body.totalItems) {
-                    if (body.member.isEmpty()) { fail(); return; }
+                    if (body.member.isEmpty() || page >= 100) { fail(); return; }
                     sessions(page + 1);
                 } else { sessionsReady = true; finishCalories(); }
             });
         }
         void weights(int page) {
-            fetch(api.getWeightParametersPage(auth, range.apiPeriod(), page, 100), body -> {
+            fetch(api.getWeightParametersPage(auth, range.datetimeFrom(), range.datetimeTo(), page, 100), body -> {
                 if (body.member == null) { fail(); return; }
                 weights.addAll(body.member);
                 if (weights.size() < body.totalItems) {
-                    if (body.member.isEmpty()) { fail(); return; }
+                    if (body.member.isEmpty() || page >= 100) { fail(); return; }
                     weights(page + 1);
                 } else {
                     ActivityChartData data = ActivityChartData.weights(weights, range);
@@ -96,23 +101,34 @@ final class ActivityChartLoader {
                 }
             });
         }
-        void meals() {
-            fetch(api.getFoodIntakeForDates(auth, start.toString(), end.toString()), body -> {
+        void meals(int page) {
+            fetch(api.getFoodIntakeForDatesPage(auth, start.toString(), end.toString(), page, 100), body -> {
                 if (body.getMember() == null) { fail(); return; }
-                meals = body.getMember();
+                meals.addAll(body.getMember());
+                if(meals.size()<body.totalItems){
+                    if(body.getMember().isEmpty()||page>=100){fail();return;}
+                    meals(page+1);return;
+                }
+                mealsReady=true;
                 Set<Integer> ids = new HashSet<>();
                 for (FoodIntakeItem meal : meals) ids.add(meal.getFoodId());
                 if (ids.isEmpty()) { finishCalories(); return; }
-                for (int foodId : ids) {
-                    fetch(api.getFoodById(foodId, auth), food -> {
-                        foods.put(foodId, food);
-                        if (foods.size() == ids.size()) finishCalories();
-                    });
-                }
+                foodQueue.addAll(ids);
+                pumpFoods();
             });
         }
+        void pumpFoods() {
+            if(!active())return;
+            while(foodsInFlight<4&&!foodQueue.isEmpty()){
+                int foodId=foodQueue.removeFirst();foodsInFlight++;
+                fetch(api.getFoodById(foodId,auth),food->{
+                    foodsInFlight--;foods.put(foodId,food);pumpFoods();
+                });
+            }
+            if(foodQueue.isEmpty()&&foodsInFlight==0)finishCalories();
+        }
         void finishCalories() {
-            if (!active() || !sessionsReady || meals == null) return;
+            if (!active() || !sessionsReady || !mealsReady) return;
             for (FoodIntakeItem meal : meals) if (!foods.containsKey(meal.getFoodId())) return;
             ActivityChartData data = ActivityChartData.calories(start, end, sessions, meals, foods, ZoneId.systemDefault());
             stopped = true;

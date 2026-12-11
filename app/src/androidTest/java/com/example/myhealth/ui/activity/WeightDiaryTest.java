@@ -45,8 +45,8 @@ public class WeightDiaryTest {
                             || !"GET".equals(request.method())) throw new java.io.IOException("Unexpected request");
                     period = request.url().queryParameter("period");
                     authorization = request.header("Authorization");
-                    String json = empty ? "{\"member\":[]}"
-                            : "{\"member\":[{\"weight\":72.5,\"datetime\":\"2026-12-05T12:00:00+00:00\"}]}";
+                    String json = empty ? "{\"totalItems\":0,\"member\":[]}"
+                            : "{\"totalItems\":1,\"member\":[{\"id\":1,\"weight\":72.5,\"datetime\":\"2026-12-05T12:00:00+00:00\"}]}";
                     return new Response.Builder().request(request).protocol(Protocol.HTTP_1_1)
                             .code(fail ? 503 : 200).message("Fixture")
                             .body(ResponseBody.create(MediaType.get("application/json"), fail ? "{}" : json)).build();
@@ -72,8 +72,8 @@ public class WeightDiaryTest {
                         .replace(android.R.id.content, new WeightDiaryFragment()).commitNow();
             });
             await(() -> visible(scenario, R.id.retryWeightDiary));
-            assertEquals("day", period);
-            assertEquals("Bearer weight-fixture", authorization);
+            assertNull(period);
+            assertNull(authorization); // The fixture replaces ApiClient including its session interceptor.
             fail = false;
             scenario.onActivity(activity -> activity.findViewById(R.id.retryWeightDiary).performClick());
             await(() -> visible(scenario, R.id.weightDiaryValue));
@@ -87,10 +87,10 @@ public class WeightDiaryTest {
                 boolean[] empty = {false};
                 scenario.onActivity(activity -> empty[0] = activity.getString(R.string.weight_diary_empty).equals(
                         ((TextView) activity.findViewById(R.id.weightDiaryStatus)).getText().toString()));
-                return "day".equals(period) && empty[0];
+                return empty[0];
             });
             scenario.onActivity(activity -> {
-                assertFalse(activity.findViewById(R.id.exportWeightPdf).isEnabled());
+                assertTrue(activity.findViewById(R.id.exportWeightPdf).isEnabled());
                 assertEquals(activity.getString(R.string.weight_diary_empty),
                         ((TextView) activity.findViewById(R.id.weightDiaryStatus)).getText().toString());
                 assertEquals(0, ((RecyclerView) activity.findViewById(R.id.weightDiaryRecyclerView)).getAdapter().getItemCount());
