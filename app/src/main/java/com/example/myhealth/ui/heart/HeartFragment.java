@@ -262,10 +262,10 @@ public class HeartFragment extends Fragment {
         if (binding == null) return;
         com.example.myhealth.ui.ChartAppearance.apply(binding.heartChart);
         binding.heartChart.highlightValues(null);
+        binding.heartChartDetails.setVisibility(data == null || data.isEmpty() ? View.GONE : View.VISIBLE);
         binding.heartChartDetails.setText(R.string.heart_chart_tap_hint);
         if (data == null || data.isEmpty()) {
             binding.heartChart.clear();
-            binding.heartChartDetails.setText(R.string.ui_chart_empty);
             binding.heartChart.invalidate();
             return;
         }
