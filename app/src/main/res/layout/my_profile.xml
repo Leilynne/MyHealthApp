@@ -58,6 +58,9 @@
             style="@style/Widget.MyHealth.Button" android:text="@string/editProfile" android:enabled="false" />
         <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
             style="@style/Text.MyHealth.Section" android:text="@string/profile_appearance" />
+        <com.google.android.material.button.MaterialButton android:id="@+id/profileHealthConnect"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            style="@style/Widget.MyHealth.Button.Outlined" android:text="@string/hc_title" />
         <com.google.android.material.button.MaterialButton android:id="@+id/profileTheme"
             android:layout_width="match_parent" android:layout_height="wrap_content"
             style="@style/Widget.MyHealth.Button.Outlined" android:text="@string/profile_theme" />

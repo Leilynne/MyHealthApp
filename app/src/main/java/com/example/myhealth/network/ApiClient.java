@@ -8,7 +8,7 @@ import retrofit2.converter.gson.GsonConverterFactory;
 public class ApiClient {
 
     private static Retrofit retrofit;
-    private static SessionStore sessionStore;
+    private static PreferencesSessionStore sessionStore;
 
     public static synchronized void initialize(android.content.SharedPreferences preferences) {
         sessionStore = new PreferencesSessionStore(preferences);
@@ -19,7 +19,7 @@ public class ApiClient {
 
     public static void saveSession(String access, String refresh) {
         if (sessionStore == null) throw new IllegalStateException("Application session is not initialized");
-        synchronized (sessionStore) { sessionStore.save(access, refresh == null ? "" : refresh); }
+        synchronized (sessionStore) { sessionStore.startSession(access, refresh == null ? "" : refresh); }
     }
 
     public static void clearSession() {

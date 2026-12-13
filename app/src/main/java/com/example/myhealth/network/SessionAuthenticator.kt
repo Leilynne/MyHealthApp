@@ -11,7 +11,11 @@ interface SessionStore {
     fun refreshToken(): String?
     fun save(access: String, refresh: String)
     fun clear()
+    fun sessionId(): String? = null
 }
+
+/** Pins queued health data to the login session that authorized its upload. */
+data class SessionScope(val id: String)
 
 data class SessionTokens(val token: String, val refreshToken: String)
 
@@ -23,6 +27,8 @@ class SessionAuthenticator(
     override fun authenticate(route: Route?, response: Response): Request? {
         if (response.request.header("Authorization") == null || response.priorResponse != null) return null
         synchronized(store) {
+            val scope = response.request.tag(SessionScope::class.java)
+            if (scope != null && scope.id != store.sessionId()) return null
             val access = store.accessToken() ?: return null
             if (response.request.header("Authorization") != "Bearer $access") {
                 return response.request.newBuilder().header("Authorization", "Bearer $access").build()

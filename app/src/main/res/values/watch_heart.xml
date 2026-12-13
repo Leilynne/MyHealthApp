@@ -1,0 +1,26 @@
+<resources>
+    <string name="hc_upload_enable">Сохранять ЧСС в аккаунте</string>
+    <string name="hc_upload_disable">Отключить отправку ЧСС</string>
+    <string name="hc_upload_enable_confirm">Сохранять пульс Fitbit в аккаунте MyHealth? Будут отправлены измерения с временем, источником и сведениями об устройстве. История будет доступна в режиме «Часы» на графике ЧСС. Другие показатели не отправляются.</string>
+    <string name="hc_upload_disable_confirm">Остановить отправку ЧСС и удалить локальную очередь? История, уже сохранённая в аккаунте MyHealth, останется на сервере.</string>
+    <string name="hc_upload_status">ЧСС в аккаунте: %1$s\nВ очереди: %2$d записей</string>
+    <string name="hc_upload_disabled">отправка отключена</string>
+    <string name="hc_upload_ready">все записи отправлены</string>
+    <string name="hc_upload_queued">ожидается отправка</string>
+    <string name="hc_upload_not_deployed">сервер ещё не поддерживает импорт; очередь сохранена</string>
+    <string name="hc_upload_auth">проверьте вход в аккаунт и повторите отправку</string>
+    <string name="hc_upload_invalid">сервер не подтвердил импорт; очередь сохранена</string>
+    <string name="hc_upload_permission">нужно разрешение на чтение пульса</string>
+    <string name="hc_upload_failed">нет связи с сервером; очередь сохранена</string>
+    <string name="watch_heart_source">Источник графика</string>
+    <string name="watch_heart_manual">Измерения</string>
+    <string name="watch_heart_watch">Часы</string>
+    <string name="watch_heart_manage">Подключение и синхронизация часов</string>
+    <string name="watch_heart_unavailable">Для графика часов требуется обновление сервера MyHealth.</string>
+    <string name="watch_heart_range">Выберите период не больше 366 дней.</string>
+    <string name="watch_heart_empty">Нет сохранённых измерений пульса Fitbit за этот период. Проверьте отправку ЧСС в настройках подключения часов.</string>
+    <string name="watch_heart_summary">Fitbit · %1$d измерений · последнее: %2$s. Нажмите точку для подробностей.</string>
+    <string name="watch_heart_details">%1$s — %2$s\nСредняя ЧСС: %3$.1f · минимум: %4$d · максимум: %5$d уд/мин\nИзмерений: %6$d · Fitbit</string>
+    <string name="watch_heart_average">Средняя ЧСС</string>
+    <string name="watch_heart_bounds">Минимум / максимум</string>
+</resources>

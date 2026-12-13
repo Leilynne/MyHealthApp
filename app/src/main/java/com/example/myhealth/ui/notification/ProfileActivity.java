@@ -32,6 +32,8 @@ public class ProfileActivity extends AppCompatActivity {
         if (getSupportActionBar() != null) getSupportActionBar().setDisplayHomeAsUpEnabled(true);
         edit = findViewById(R.id.ToEditProfile);
         edit.setOnClickListener(v -> startActivity(new Intent(this, EditProfileActivity.class)));
+        findViewById(R.id.profileHealthConnect).setOnClickListener(v -> startActivity(
+                new Intent(this, com.example.myhealth.health.HealthConnectActivity.class)));
         findViewById(R.id.retryProfile).setOnClickListener(v -> loadProfile());
         Button theme = findViewById(R.id.profileTheme);
         theme.setText(getString(R.string.profile_theme_current, getString(themeNames[AppTheme.selection(this)])));
@@ -46,6 +48,7 @@ public class ProfileActivity extends AppCompatActivity {
                 .setMessage(R.string.profile_logout_confirm).setNegativeButton(R.string.diary_cancel, null)
                 .setPositiveButton(R.string.exit, (dialog, which) -> {
                     for (MedicationTimeSlot slot : MedicationTimeSlot.values()) MedicationReminders.clear(this, slot);
+                    com.example.myhealth.health.HealthSync.disconnect(this);
                     ApiClient.clearSession();
                     startActivity(new Intent(this, LoginActivity.class)
                             .setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));

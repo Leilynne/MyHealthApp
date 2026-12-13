@@ -45,6 +45,9 @@ public class HeartFragment extends Fragment {
     private int chartRequest = 0;
     private ChartPeriodControl periodControl;
     private HeartChartLoader chartLoader;
+    private WatchHeartChartLoader watchChartLoader;
+    private boolean watchMode;
+    private int manualMetric;
 
     private final Map<String, String> armMapping = new HashMap<String, String>() {{
         put("Левая", "left");
@@ -78,10 +81,14 @@ public class HeartFragment extends Fragment {
                 binding.diastolicInput, binding.pressureWarning, binding.armEnum);
         setupHeartParameterSpinner();
         chartLoader = new HeartChartLoader(requireContext(), ApiClient.getApiService());
+        watchChartLoader = new WatchHeartChartLoader(requireContext(), ApiClient.getApiService());
         periodControl = new ChartPeriodControl(this, binding.dayWeekMonthEnum, binding.heartDateRange,
                 savedInstanceState == null ? null : savedInstanceState.getBundle("heart_chart_range"), this::reloadChart);
         setupButton();
         setupSpinnerListeners();
+        setupSourceSpinner(savedInstanceState);
+        binding.watchHeartConnection.setOnClickListener(v -> startActivity(new android.content.Intent(
+                requireContext(), com.example.myhealth.health.HealthConnectActivity.class)));
         binding.retryHeartChart.setOnClickListener(v -> reloadChart());
 
         reloadChart();
@@ -97,6 +104,30 @@ public class HeartFragment extends Fragment {
         );
         adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         binding.armEnum.setAdapter(adapter);
+    }
+
+    private void setupSourceSpinner(Bundle state) {
+        watchMode = state != null && state.getBoolean("watch_heart_mode", false);
+        manualMetric = state == null ? 0 : state.getInt("manual_heart_metric", 0);
+        ArrayAdapter<String> adapter = new ArrayAdapter<>(requireContext(), android.R.layout.simple_spinner_item,
+                new String[]{getString(R.string.watch_heart_manual), getString(R.string.watch_heart_watch)});
+        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        binding.heartChartMode.setAdapter(adapter);
+        binding.heartChartMode.setSelection(watchMode ? 1 : 0);
+        binding.heartParameterEnum.setSelection(watchMode ? 1 : manualMetric);
+        binding.heartParameterEnum.setEnabled(!watchMode);
+        binding.heartChartMode.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+                boolean selected = position == 1;
+                if (selected == watchMode) return;
+                if (selected) manualMetric = binding.heartParameterEnum.getSelectedItemPosition();
+                watchMode = selected;
+                binding.heartParameterEnum.setEnabled(!selected);
+                binding.heartParameterEnum.setSelection(selected ? 1 : manualMetric);
+                reloadChart();
+            }
+            @Override public void onNothingSelected(AdapterView<?> parent) {}
+        });
     }
 
     private void setupHeartParameterSpinner() {
@@ -169,10 +200,17 @@ public class HeartFragment extends Fragment {
     @Override public void onSaveInstanceState(@NonNull Bundle state) {
         super.onSaveInstanceState(state);
         if (periodControl != null) state.putBundle("heart_chart_range", periodControl.save());
+        state.putBoolean("watch_heart_mode", watchMode);
+        state.putInt("manual_heart_metric", watchMode ? manualMetric : binding == null ? manualMetric : binding.heartParameterEnum.getSelectedItemPosition());
     }
 
     private void reloadChart() {
         if (binding == null || periodControl == null || chartLoader == null) return;
+        chartLoader.cancel();
+        watchChartLoader.cancel();
+        binding.heartChart.setVisibility(watchMode ? View.GONE : View.VISIBLE);
+        binding.watchHeartChart.setVisibility(watchMode ? View.VISIBLE : View.GONE);
+        binding.watchHeartConnection.setVisibility(watchMode ? View.VISIBLE : View.GONE);
         String period = periodControl.range().singleDay() ? "day" : "month";
         String parameter = getSelectedParameter();
         binding.heartChart.clear();
@@ -181,6 +219,24 @@ public class HeartFragment extends Fragment {
         binding.retryHeartChart.setVisibility(View.GONE);
         binding.heartChart.invalidate();
         int request = ++chartRequest;
+        if (watchMode) {
+            binding.watchHeartChart.clear();
+            binding.watchHeartChart.setNoDataText(getString(R.string.activity_chart_loading));
+            binding.watchHeartChart.invalidate();
+            watchChartLoader.load(periodControl.range(), data -> {
+                if (binding != null && request == chartRequest)
+                    WatchHeartChart.draw(binding.watchHeartChart, binding.heartChartDetails, data, periodControl.range().singleDay());
+            }, code -> {
+                if (binding == null || request != chartRequest) return;
+                int message = code == 404 || code == 405 || code == 501 ? R.string.watch_heart_unavailable
+                        : code == 400 ? R.string.watch_heart_range : R.string.activity_chart_failed;
+                binding.watchHeartChart.setNoDataText(getString(message));
+                binding.heartChartDetails.setText(message);
+                binding.retryHeartChart.setVisibility(View.VISIBLE);
+                binding.watchHeartChart.invalidate();
+            });
+            return;
+        }
         chartLoader.load(periodControl.range(), data -> {
             if (binding != null && request == chartRequest) drawChart(data, parameter, period);
         }, () -> {
@@ -280,7 +336,9 @@ public class HeartFragment extends Fragment {
         super.onDestroyView();
         chartRequest++;
         if (chartLoader != null) chartLoader.cancel();
+        if (watchChartLoader != null) watchChartLoader.cancel();
         chartLoader = null;
+        watchChartLoader = null;
         formWarnings = null;
         binding = null;
     }
