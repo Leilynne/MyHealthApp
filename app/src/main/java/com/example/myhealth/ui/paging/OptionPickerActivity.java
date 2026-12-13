@@ -29,7 +29,7 @@ public class OptionPickerActivity extends AppCompatActivity {
         root.setOrientation(LinearLayout.VERTICAL);
         root.setFitsSystemWindows(true);
         int padding = getResources().getDimensionPixelSize(R.dimen.screen_padding);
-        root.setPadding(padding, padding, padding, padding);
+        root.setPadding(padding, padding, padding, 0);
         ListView list = new ListView(this);
         root.addView(list, new LinearLayout.LayoutParams(-1, 0, 1));
         PagingBar bar = new PagingBar(this, null);

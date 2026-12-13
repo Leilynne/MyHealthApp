@@ -42,4 +42,13 @@
         app:layout_constraintBottom_toTopOf="@id/nav_view"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
+    <View
+        android:id="@+id/navigationDivider"
+        android:layout_width="0dp"
+        android:layout_height="1dp"
+        android:background="@color/app_outline"
+        android:importantForAccessibility="no"
+        app:layout_constraintTop_toTopOf="@id/nav_view"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
 </androidx.constraintlayout.widget.ConstraintLayout>
