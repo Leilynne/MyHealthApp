@@ -211,6 +211,10 @@ public class HeartFragment extends Fragment {
         binding.heartChart.setVisibility(watchMode ? View.GONE : View.VISIBLE);
         binding.watchHeartChart.setVisibility(watchMode ? View.VISIBLE : View.GONE);
         binding.watchHeartConnection.setVisibility(watchMode ? View.VISIBLE : View.GONE);
+        binding.heartMetricLabel.setVisibility(watchMode ? View.GONE : View.VISIBLE);
+        binding.heartParameterEnum.setVisibility(watchMode ? View.GONE : View.VISIBLE);
+        binding.watchHeartPlaceholder.setVisibility(View.GONE);
+        binding.heartChartDetails.setVisibility(View.VISIBLE);
         String period = periodControl.range().singleDay() ? "day" : "month";
         String parameter = getSelectedParameter();
         binding.heartChart.clear();
@@ -229,13 +233,15 @@ public class HeartFragment extends Fragment {
                     : Math.round(metrics.widthPixels / metrics.density) - 120;
             watchChartLoader.load(periodControl.range(), plotWidthDp, data -> {
                 if (binding != null && request == chartRequest)
-                    WatchHeartChart.draw(binding.watchHeartChart, binding.heartChartDetails, data, periodControl.range().singleDay());
+                    WatchHeartChart.draw(binding.watchHeartChart, binding.watchHeartPlaceholder, binding.heartChartDetails, data, periodControl.range().singleDay());
             }, code -> {
                 if (binding == null || request != chartRequest) return;
                 int message = code == 404 || code == 405 || code == 501 ? R.string.watch_heart_unavailable
                         : code == 400 ? R.string.watch_heart_range : R.string.activity_chart_failed;
-                binding.watchHeartChart.setNoDataText(getString(message));
-                binding.heartChartDetails.setText(message);
+                binding.watchHeartChart.setVisibility(View.GONE);
+                binding.watchHeartPlaceholder.setText(message);
+                binding.watchHeartPlaceholder.setVisibility(View.VISIBLE);
+                binding.heartChartDetails.setVisibility(View.GONE);
                 binding.retryHeartChart.setVisibility(View.VISIBLE);
                 binding.watchHeartChart.invalidate();
             });

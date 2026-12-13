@@ -65,7 +65,9 @@ public class WatchHeartModeTest {
             await(() -> rendered(scenario));
             scenario.onActivity(activity -> {
                 assertEquals(View.GONE,activity.findViewById(R.id.heartChart).getVisibility());
-                assertFalse(activity.findViewById(R.id.heartParameterEnum).isEnabled());
+                assertEquals(View.GONE,activity.findViewById(R.id.heartParameterEnum).getVisibility());
+                assertEquals(View.GONE,activity.findViewById(R.id.heartMetricLabel).getVisibility());
+                assertEquals(activity.getString(R.string.watch_heart_tap_hint),((TextView)activity.findViewById(R.id.heartChartDetails)).getText().toString());
                 assertEquals(1,((Spinner)activity.findViewById(R.id.heartParameterEnum)).getSelectedItemPosition());
                 LineChart chart=activity.findViewById(R.id.watchHeartChart);
                 assertEquals(2,chart.getData().getDataSetCount());
@@ -77,14 +79,14 @@ public class WatchHeartModeTest {
                 assertEquals(1,((Spinner)activity.findViewById(R.id.heartChartMode)).getSelectedItemPosition());
                 ((Spinner)activity.findViewById(R.id.heartChartMode)).setSelection(0);
             });
-            await(() -> {boolean[] ready={false};scenario.onActivity(activity -> ready[0]=activity.findViewById(R.id.heartChart).getVisibility()==View.VISIBLE&&activity.findViewById(R.id.heartParameterEnum).isEnabled());return ready[0];});
+            await(() -> {boolean[] ready={false};scenario.onActivity(activity -> ready[0]=activity.findViewById(R.id.heartChart).getVisibility()==View.VISIBLE&&activity.findViewById(R.id.heartParameterEnum).isEnabled()&&activity.findViewById(R.id.heartParameterEnum).getVisibility()==View.VISIBLE&&activity.findViewById(R.id.heartMetricLabel).getVisibility()==View.VISIBLE);return ready[0];});
         }
     }
     @Test public void undeployedApiShowsAnActionableStatusInsteadOfEmptyData() {
         missingServer=true;
         try(ActivityScenario<RegisterActivity> scenario=launch()) {
             scenario.onActivity(activity -> ((Spinner)activity.findViewById(R.id.heartChartMode)).setSelection(1));
-            await(() -> {boolean[] ready={false};scenario.onActivity(activity -> ready[0]=((TextView)activity.findViewById(R.id.heartChartDetails)).getText().toString().equals(activity.getString(R.string.watch_heart_unavailable)));return ready[0];});
+            await(() -> {boolean[] ready={false};scenario.onActivity(activity -> ready[0]=((TextView)activity.findViewById(R.id.watchHeartPlaceholder)).getText().toString().equals(activity.getString(R.string.watch_heart_unavailable)));return ready[0];});
         }
     }
     private boolean rendered(ActivityScenario<RegisterActivity> scenario) {boolean[] ready={false};scenario.onActivity(activity -> {LineChart chart=activity.findViewById(R.id.watchHeartChart);ready[0]=chart!=null&&chart.getData()!=null;});return ready[0];}

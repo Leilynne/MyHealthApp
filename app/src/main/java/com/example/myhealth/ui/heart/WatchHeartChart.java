@@ -1,5 +1,6 @@
 package com.example.myhealth.ui.heart;
 
+import android.view.View;
 import android.widget.TextView;
 import androidx.core.content.ContextCompat;
 import com.example.myhealth.R;
@@ -18,13 +19,19 @@ import java.util.ArrayList;
 import java.util.List;
 
 final class WatchHeartChart {
-    static void draw(LineChart chart, TextView details, WatchHeartSummary summary, boolean singleDay) {
+    static void draw(LineChart chart, TextView placeholder, TextView details, WatchHeartSummary summary, boolean singleDay) {
         com.example.myhealth.ui.ChartAppearance.apply(chart);
         chart.clear();
         if (summary.getPoints().isEmpty()) {
-            chart.setNoDataText(chart.getContext().getString(R.string.watch_heart_empty));
-            details.setText(R.string.watch_heart_empty); chart.invalidate(); return;
+            chart.setVisibility(View.GONE);
+            placeholder.setText(R.string.watch_heart_empty);
+            placeholder.setVisibility(View.VISIBLE);
+            details.setVisibility(View.GONE);
+            return;
         }
+        chart.setVisibility(View.VISIBLE);
+        placeholder.setVisibility(View.GONE);
+        details.setVisibility(View.VISIBLE);
         List<ILineDataSet> sets = new ArrayList<>();
         int averageColor = ContextCompat.getColor(chart.getContext(), R.color.food_action);
         for (List<WatchHeartPoint> segment : WatchHeartChartData.segments(summary)) {
@@ -54,22 +61,15 @@ final class WatchHeartChart {
                 return format(summary.getFromMs() + (long) (value * 60000), singleDay ? "HH:mm" : "dd.MM");
             }
         });
-        String last = summary.getLastSampleMs() == null ? "—" : format(summary.getLastSampleMs(), "dd.MM.yyyy HH:mm");
-        long minutes = summary.getBucketMs() / 60000;
-        String interval = minutes < 60 ? chart.getContext().getString(R.string.watch_heart_interval_minutes, minutes)
-                : minutes % 60 == 0 ? chart.getContext().getString(R.string.watch_heart_interval_hours, minutes / 60)
-                : chart.getContext().getString(R.string.watch_heart_interval_hours_minutes, minutes / 60, minutes % 60);
-        String overview = chart.getContext().getString(R.string.watch_heart_aggregation, interval) + "\n"
-                + chart.getContext().getString(R.string.watch_heart_summary, summary.getTotalSamples(), last);
-        details.setText(overview);
+        details.setText(R.string.watch_heart_tap_hint);
         chart.setOnChartValueSelectedListener(new OnChartValueSelectedListener() {
             @Override public void onValueSelected(Entry entry, Highlight highlight) {
                 WatchHeartPoint point = (WatchHeartPoint) entry.getData();
                 details.setText(chart.getContext().getString(R.string.watch_heart_details,
                         format(point.getFirstSampleMs(), "dd.MM HH:mm"), format(point.getLastSampleMs(), "dd.MM HH:mm"),
-                        point.getAverage(), point.getMinimum(), point.getMaximum(), point.getCount()));
+                        point.getAverage(), point.getMinimum(), point.getMaximum()));
             }
-            @Override public void onNothingSelected() { details.setText(overview); }
+            @Override public void onNothingSelected() { details.setText(R.string.watch_heart_tap_hint); }
         });
         chart.notifyDataSetChanged(); chart.fitScreen(); chart.invalidate();
     }
