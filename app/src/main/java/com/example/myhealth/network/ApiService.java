@@ -35,6 +35,17 @@ import retrofit2.http.Path;
 import retrofit2.http.Query;
 
 public interface ApiService {
+    @Headers("Content-Type: application/json")
+    @POST("api/watch-heart/import")
+    Call<com.example.myhealth.health.WatchHeartReceipt> importWatchHeart(
+            @Body com.example.myhealth.health.WatchHeartBatch batch,
+            @retrofit2.http.Tag SessionScope scope);
+
+    @GET("api/watch-heart/summary")
+    Call<com.example.myhealth.health.WatchHeartSummary> getWatchHeartSummary(
+            @Query("fromMs") long fromMs, @Query("toMs") long toMs,
+            @Query("maxPoints") int maxPoints, @Query("sourcePackage") String source,
+            @retrofit2.http.Tag SessionScope scope);
     @GET("api/{collection}")
     Call<com.google.gson.JsonObject> getCollectionPage(@Path("collection") String collection,
             @Query("page") int page, @Query("itemsPerPage") int size,

@@ -202,6 +202,7 @@ public class ActivityFragment extends Fragment {
         com.example.myhealth.ui.ChartAppearance.apply(activeChart());
         activeChart().setNoDataText(getString(R.string.activity_chart_loading));
         activeChart().invalidate();
+        binding.activityChartDetails.setVisibility(View.VISIBLE);
         binding.activityChartDetails.setText(R.string.activity_chart_loading);
         binding.retryActivityChart.setVisibility(View.GONE);
         chartLoader.load(selectedMode == 1, periodControl.range(), new ActivityChartLoader.Listener() {
@@ -226,8 +227,8 @@ public class ActivityFragment extends Fragment {
         if (model.weightMode) { drawWeightLine(model); return; }
         binding.barChart.highlightValues(null);
         com.example.myhealth.ui.ChartAppearance.apply(binding.barChart);
-        binding.activityChartDetails.setText(model.points.isEmpty()
-                ? R.string.ui_chart_empty : R.string.activity_chart_tap_hint);
+        binding.activityChartDetails.setVisibility(model.points.isEmpty() ? View.GONE : View.VISIBLE);
+        binding.activityChartDetails.setText(R.string.activity_chart_tap_hint);
         if (model.points.isEmpty()) {
             binding.barChart.clear();
             binding.barChart.invalidate();
@@ -305,8 +306,8 @@ public class ActivityFragment extends Fragment {
     private void drawWeightLine(ActivityChartData model) {
         com.example.myhealth.ui.ChartAppearance.apply(binding.weightLineChart);
         binding.weightLineChart.highlightValues(null);
-        binding.activityChartDetails.setText(model.points.isEmpty()
-                ? R.string.ui_chart_empty : R.string.weight_chart_tap_hint);
+        binding.activityChartDetails.setVisibility(model.points.isEmpty() ? View.GONE : View.VISIBLE);
+        binding.activityChartDetails.setText(R.string.weight_chart_tap_hint);
         if (model.points.isEmpty()) {
             binding.weightLineChart.clear(); binding.weightLineChart.invalidate(); return;
         }

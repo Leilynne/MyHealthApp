@@ -12,8 +12,12 @@ class SessionHeaderInterceptor(private val store: SessionStore, baseUrl: String)
         val url = request.url
         if (url.scheme == origin.scheme && url.host == origin.host && url.port == origin.port &&
             url.encodedPath.startsWith("/api/") && url.encodedPath !in publicPaths) {
-            store.accessToken()?.let { token ->
-                request = request.newBuilder().header("Authorization", "Bearer $token").build()
+            synchronized(store) {
+                val scope = request.tag(SessionScope::class.java)
+                if (scope != null && scope.id != store.sessionId()) throw java.io.IOException("Session changed before health request")
+                store.accessToken()?.let { token ->
+                    request = request.newBuilder().header("Authorization", "Bearer $token").build()
+                }
             }
         }
         return chain.proceed(request)

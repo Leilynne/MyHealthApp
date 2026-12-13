@@ -1,7 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent" android:layout_height="match_parent"
-    android:orientation="vertical" android:padding="@dimen/screen_padding"
+    android:orientation="vertical" android:paddingStart="@dimen/screen_padding"
+        android:paddingEnd="@dimen/screen_padding"
+        android:paddingTop="@dimen/screen_padding"
+        android:paddingBottom="0dp"
     android:background="@color/app_background">
     <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
         style="@style/Text.MyHealth.Title" android:text="@string/diary" />

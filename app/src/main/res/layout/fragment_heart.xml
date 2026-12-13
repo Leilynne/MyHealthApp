@@ -142,7 +142,14 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     style="@style/Text.MyHealth.Section"
-                    android:text="@string/ui_metric" />
+                    android:text="@string/watch_heart_source" />
+                <Spinner android:id="@+id/heartChartMode" android:layout_width="match_parent" android:layout_height="56dp"
+                    style="@style/Widget.MyHealth.Spinner" android:contentDescription="@string/watch_heart_source" />
+                <com.google.android.material.button.MaterialButton android:id="@+id/watchHeartConnection"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    style="@style/Widget.MyHealth.Button.Outlined" android:text="@string/watch_heart_manage" android:visibility="gone" />
+                <TextView android:id="@+id/heartMetricLabel" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    style="@style/Text.MyHealth.Section" android:text="@string/ui_metric" />
                 <Spinner
                     android:layout_width="match_parent"
                     android:layout_height="56dp"
@@ -174,6 +181,14 @@
                     android:id="@+id/heartChart"
                     android:layout_marginTop="12dp"
                     android:contentDescription="@string/ui_chart_description" />
+                <com.github.mikephil.charting.charts.LineChart android:id="@+id/watchHeartChart"
+                    android:layout_width="match_parent" android:layout_height="280dp" android:layout_marginTop="12dp"
+                    android:contentDescription="@string/ui_chart_description" android:visibility="gone" />
+                <TextView android:id="@+id/watchHeartPlaceholder"
+                    android:layout_width="match_parent" android:layout_height="280dp"
+                    android:layout_marginTop="12dp" android:gravity="center"
+                    android:padding="16dp" android:visibility="gone"
+                    style="@style/Text.MyHealth.Supporting" />
                 <TextView
                     android:id="@+id/heartChartDetails"
                     android:layout_width="match_parent"
