@@ -223,7 +223,11 @@ public class HeartFragment extends Fragment {
             binding.watchHeartChart.clear();
             binding.watchHeartChart.setNoDataText(getString(R.string.activity_chart_loading));
             binding.watchHeartChart.invalidate();
-            watchChartLoader.load(periodControl.range(), data -> {
+            android.util.DisplayMetrics metrics = getResources().getDisplayMetrics();
+            int plotWidthDp = binding.watchHeartChart.getWidth() > 0
+                    ? Math.round(binding.watchHeartChart.getWidth() / metrics.density) - 48
+                    : Math.round(metrics.widthPixels / metrics.density) - 120;
+            watchChartLoader.load(periodControl.range(), plotWidthDp, data -> {
                 if (binding != null && request == chartRequest)
                     WatchHeartChart.draw(binding.watchHeartChart, binding.heartChartDetails, data, periodControl.range().singleDay());
             }, code -> {

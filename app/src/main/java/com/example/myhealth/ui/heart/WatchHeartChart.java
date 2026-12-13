@@ -7,8 +7,6 @@ import com.example.myhealth.health.WatchHeartPoint;
 import com.example.myhealth.health.WatchHeartSummary;
 import com.example.myhealth.time.ApiDateTime;
 import com.github.mikephil.charting.charts.LineChart;
-import com.github.mikephil.charting.components.Legend;
-import com.github.mikephil.charting.components.LegendEntry;
 import com.github.mikephil.charting.components.XAxis;
 import com.github.mikephil.charting.data.*;
 import com.github.mikephil.charting.formatter.ValueFormatter;
@@ -29,38 +27,40 @@ final class WatchHeartChart {
         }
         List<ILineDataSet> sets = new ArrayList<>();
         int averageColor = ContextCompat.getColor(chart.getContext(), R.color.food_action);
-        int boundsColor = ContextCompat.getColor(chart.getContext(), R.color.chart_secondary);
         for (List<WatchHeartPoint> segment : WatchHeartChartData.segments(summary)) {
-            for (int metric = 0; metric < 3; metric++) {
-                List<Entry> entries = new ArrayList<>();
-                for (WatchHeartPoint p : segment) entries.add(new Entry(WatchHeartChartData.x(summary.getFromMs(), p),
-                        metric == 0 ? (float) p.getAverage() : metric == 1 ? p.getMinimum() : p.getMaximum(), p));
-                LineDataSet set = new LineDataSet(entries, "");
-                set.setColor(metric == 0 ? averageColor : boundsColor);
-                set.setLineWidth(metric == 0 ? 2f : 1f);
-                set.setDrawValues(false); set.setDrawCircles(segment.size() == 1 || (metric == 0 && summary.getPoints().size() < 30));
-                set.setCircleColor(metric == 0 ? averageColor : boundsColor); set.setCircleRadius(3f); set.setDrawCircleHole(false);
-                set.setHighlightEnabled(metric == 0); set.setMode(LineDataSet.Mode.LINEAR);
-                if (metric != 0) set.enableDashedLine(5f, 4f, 0f);
-                sets.add(set);
-            }
+            List<Entry> entries = new ArrayList<>();
+            for (WatchHeartPoint p : segment) entries.add(new Entry(WatchHeartChartData.x(summary.getFromMs(), p),
+                    (float) p.getAverage(), p));
+            LineDataSet set = new LineDataSet(entries, chart.getContext().getString(R.string.watch_heart_average));
+            set.setColor(averageColor);
+            set.setLineWidth(2f);
+            set.setDrawValues(false);
+            set.setDrawCircles(segment.size() == 1);
+            set.setCircleColor(averageColor); set.setCircleRadius(3f); set.setDrawCircleHole(false);
+            set.setHighlightEnabled(true); set.setMode(LineDataSet.Mode.LINEAR);
+            set.setHighLightColor(averageColor);
+            set.setDrawHorizontalHighlightIndicator(false);
+            sets.add(set);
         }
         chart.setData(new LineData(sets));
-        chart.getLegend().setCustom(new LegendEntry[]{
-                new LegendEntry(chart.getContext().getString(R.string.watch_heart_average), Legend.LegendForm.LINE, Float.NaN, 2f, null, averageColor),
-                new LegendEntry(chart.getContext().getString(R.string.watch_heart_bounds), Legend.LegendForm.LINE, Float.NaN, 1f, null, boundsColor)
-        });
+        chart.getLegend().setEnabled(false);
         chart.getAxisLeft().resetAxisMinimum(); chart.getAxisLeft().resetAxisMaximum();
         XAxis axis = chart.getXAxis(); axis.setPosition(XAxis.XAxisPosition.BOTTOM); axis.setLabelCount(4, false);
         axis.setAxisMinimum(0); axis.setAxisMaximum((summary.getToMs() - summary.getFromMs()) / 60000f);
-        axis.setGranularity(1); axis.setLabelRotationAngle(-30f);
+        axis.setGranularity(singleDay ? 60 : 1440); axis.setLabelRotationAngle(0);
+        axis.setAvoidFirstLastClipping(true);
         axis.setValueFormatter(new ValueFormatter() {
             @Override public String getFormattedValue(float value) {
-                return format(summary.getFromMs() + (long) (value * 60000), singleDay ? "HH:mm" : "dd.MM HH:mm");
+                return format(summary.getFromMs() + (long) (value * 60000), singleDay ? "HH:mm" : "dd.MM");
             }
         });
         String last = summary.getLastSampleMs() == null ? "—" : format(summary.getLastSampleMs(), "dd.MM.yyyy HH:mm");
-        String overview = chart.getContext().getString(R.string.watch_heart_summary, summary.getTotalSamples(), last);
+        long minutes = summary.getBucketMs() / 60000;
+        String interval = minutes < 60 ? chart.getContext().getString(R.string.watch_heart_interval_minutes, minutes)
+                : minutes % 60 == 0 ? chart.getContext().getString(R.string.watch_heart_interval_hours, minutes / 60)
+                : chart.getContext().getString(R.string.watch_heart_interval_hours_minutes, minutes / 60, minutes % 60);
+        String overview = chart.getContext().getString(R.string.watch_heart_aggregation, interval) + "\n"
+                + chart.getContext().getString(R.string.watch_heart_summary, summary.getTotalSamples(), last);
         details.setText(overview);
         chart.setOnChartValueSelectedListener(new OnChartValueSelectedListener() {
             @Override public void onValueSelected(Entry entry, Highlight highlight) {

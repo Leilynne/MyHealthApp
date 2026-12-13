@@ -8,6 +8,12 @@ import java.util.List;
 
 /** Time-based points, bounded on the server; absent buckets stay as line breaks. */
 final class WatchHeartChartData {
+    /** Leave roughly 8dp per aggregate; broader periods show an overview, not raw noise. */
+    static int maxPoints(long from, long to, int plotWidthDp) {
+        long days = (long) Math.ceil((to - from) / 86400000.0);
+        int periodLimit = days <= 2 ? 96 : days <= 14 ? 56 : days <= 62 ? 62 : 92;
+        return Math.min(periodLimit, Math.max(24, Math.min(96, plotWidthDp / 8)));
+    }
     static boolean valid(WatchHeartSummary data, long from, long to) {
         if (data.getFromMs() != from || data.getToMs() != to || data.getBucketMs() <= 0 ||
                 !HealthSync.FITBIT.equals(data.getSourcePackage()) || data.getPoints() == null || data.getPoints().size() > 512) return false;

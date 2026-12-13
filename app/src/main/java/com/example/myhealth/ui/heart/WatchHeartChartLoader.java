@@ -19,14 +19,14 @@ final class WatchHeartChartLoader {
     private int generation;
     WatchHeartChartLoader(Context context, ApiService api) { this.context = context.getApplicationContext(); this.api = api; }
     void cancel() { generation++; if (request != null) request.cancel(); request = null; }
-    void load(ChartDateRange range, Consumer<WatchHeartSummary> success, Consumer<Integer> failed) {
+    void load(ChartDateRange range, int plotWidthDp, Consumer<WatchHeartSummary> success, Consumer<Integer> failed) {
         cancel();
         int id = generation;
         long from = Instant.parse(range.datetimeFrom()).toEpochMilli(), to = Instant.parse(range.datetimeTo()).toEpochMilli();
         if (to - from > 366L * 86400000) { failed.accept(400); return; }
         String session = context.getSharedPreferences("MyHealthPrefs", 0).getString("health_session_id", null);
         if (session == null) { failed.accept(401); return; }
-        request = api.getWatchHeartSummary(from, to, 512, HealthSync.FITBIT, new SessionScope(session));
+        request = api.getWatchHeartSummary(from, to, WatchHeartChartData.maxPoints(from, to, plotWidthDp), HealthSync.FITBIT, new SessionScope(session));
         request.enqueue(new Callback<WatchHeartSummary>() {
             @Override public void onResponse(Call<WatchHeartSummary> call, Response<WatchHeartSummary> response) {
                 if (id != generation) return;

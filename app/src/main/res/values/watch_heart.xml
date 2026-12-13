@@ -22,5 +22,8 @@
     <string name="watch_heart_summary">Fitbit · %1$d измерений · последнее: %2$s. Нажмите точку для подробностей.</string>
     <string name="watch_heart_details">%1$s — %2$s\nСредняя ЧСС: %3$.1f · минимум: %4$d · максимум: %5$d уд/мин\nИзмерений: %6$d · Fitbit</string>
     <string name="watch_heart_average">Средняя ЧСС</string>
-    <string name="watch_heart_bounds">Минимум / максимум</string>
+    <string name="watch_heart_aggregation">Средняя ЧСС за %1$s. Минимум и максимум — по нажатию.</string>
+    <string name="watch_heart_interval_minutes">%1$d мин</string>
+    <string name="watch_heart_interval_hours">%1$d ч</string>
+    <string name="watch_heart_interval_hours_minutes">%1$d ч %2$d мин</string>
 </resources>

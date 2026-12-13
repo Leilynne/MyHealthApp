@@ -23,4 +23,14 @@ public class WatchHeartChartDataTest {
         assertFalse(WatchHeartChartData.valid(summary(List.of(new WatchHeartPoint(0,60000,60,100,Double.NaN,2,0,1000))),0,86400000));
         assertTrue(WatchHeartChartData.valid(summary(List.of()),0,86400000));
     }
+    @Test public void overviewDensityFitsPhoneWidthAndPeriod() {
+        long day = 86400000L;
+        assertEquals(40, WatchHeartChartData.maxPoints(0, day, 320));
+        assertEquals(40, WatchHeartChartData.maxPoints(0, 7 * day, 320));
+        assertEquals(80, WatchHeartChartData.maxPoints(0, day, 640));
+        assertEquals(56, WatchHeartChartData.maxPoints(0, 7 * day, 640));
+        assertEquals(62, WatchHeartChartData.maxPoints(0, 30 * day, 640));
+        assertEquals(24, WatchHeartChartData.maxPoints(0, day, 0));
+        assertTrue(WatchHeartChartData.maxPoints(0, 366 * day, 4000) <= 96);
+    }
 }

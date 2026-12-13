@@ -33,7 +33,8 @@ public class WatchHeartModeTest {
             if(request.url().encodedPath().equals("/api/heart-parameters")) json="{\"totalItems\":0,\"member\":[]}";
             else if(request.url().encodedPath().equals("/api/watch-heart/summary")) {
                 assertEquals("com.fitbit.FitbitMobile",request.url().queryParameter("sourcePackage"));
-                assertEquals("512",request.url().queryParameter("maxPoints"));
+                int maxPoints = Integer.parseInt(request.url().queryParameter("maxPoints"));
+                assertTrue(maxPoints >= 24 && maxPoints <= 96);
                 assertEquals("watch-mode-session",request.tag(SessionScope.class).getId());
                 long from=Long.parseLong(request.url().queryParameter("fromMs")),to=Long.parseLong(request.url().queryParameter("toMs"));
                 json="{\"fromMs\":"+from+",\"toMs\":"+to+",\"bucketMs\":60000,\"sourcePackage\":\"com.fitbit.FitbitMobile\",\"totalSamples\":4,\"lastSampleMs\":"+(from+7201000)+",\"points\":["+point(from+3600000)+","+point(from+7200000)+"]}";
@@ -67,8 +68,9 @@ public class WatchHeartModeTest {
                 assertFalse(activity.findViewById(R.id.heartParameterEnum).isEnabled());
                 assertEquals(1,((Spinner)activity.findViewById(R.id.heartParameterEnum)).getSelectedItemPosition());
                 LineChart chart=activity.findViewById(R.id.watchHeartChart);
-                assertEquals(6,chart.getData().getDataSetCount());
-                assertEquals(60f,chart.getData().getDataSetByIndex(3).getEntryForIndex(0).getX()-chart.getData().getDataSetByIndex(0).getEntryForIndex(0).getX(),0.01f);
+                assertEquals(2,chart.getData().getDataSetCount());
+                assertFalse(chart.getLegend().isEnabled());
+                assertEquals(60f,chart.getData().getDataSetByIndex(1).getEntryForIndex(0).getX()-chart.getData().getDataSetByIndex(0).getEntryForIndex(0).getX(),0.01f);
             });
             scenario.recreate(); await(() -> rendered(scenario));
             scenario.onActivity(activity -> {
