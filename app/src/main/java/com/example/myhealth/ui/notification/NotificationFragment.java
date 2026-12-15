@@ -98,14 +98,13 @@ public class NotificationFragment extends Fragment {
         }
         binding.reminderSettings.setOnClickListener(v -> openReminderSettings());
         binding.retryMedicines.setOnClickListener(v -> loadMedicines());
-        pages=new com.example.myhealth.ui.paging.PagedCollection<>("medication-schedule",MedicationScheduleResponse.class,result->{
-            binding.medicationPaging.render(result);
+        pages=com.example.myhealth.ui.paging.PagedCollection.allPages("medication-schedule",MedicationScheduleResponse.class,result->{
             binding.medicineProgress.setVisibility(result.loading?View.VISIBLE:View.GONE);
             binding.medicineStatus.setVisibility(result.failed?View.VISIBLE:View.GONE);
             binding.medicineStatus.setText(R.string.medication_load_failed);
-            binding.retryMedicines.setVisibility(View.GONE);
+            binding.retryMedicines.setVisibility(result.failed ? View.VISIBLE : View.GONE);
             entries.clear();entries.addAll(result.rows);loaded=!result.loading&&!result.failed;renderMedicines();
-        });binding.medicationPaging.bind(pages);
+        });
         updateReminderStatus();
         renderMedicines();
         return binding.getRoot();
