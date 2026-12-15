@@ -1,6 +1,5 @@
 package com.example.myhealth.ui.export;
 
-import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
@@ -13,11 +12,12 @@ import com.example.myhealth.R;
 import com.google.android.material.button.MaterialButton;
 import java.util.Map;
 
-/** UI and document-picker lifecycle shared by the weight and heart diaries. */
+/** UI and document-picker lifecycle shared by the measurement and activity diaries. */
 public final class DiaryExportControl {
     private static final String PENDING = "pdf_pending_range", JOB = "pdf_export_job";
     private final Fragment owner;
-    private final boolean heart;
+    private final String kind;
+    private final int periodId;
     private final ActivityResultLauncher<String> createPdf;
     private DiaryPdfExportModel model;
     private DiaryPeriodControl period;
@@ -25,8 +25,12 @@ public final class DiaryExportControl {
     private Bundle pendingRange, cachedPeriod;
 
     public DiaryExportControl(Fragment owner, boolean heart) {
+        this(owner, heart ? "heart" : "weight", R.id.diaryDateRange);
+    }
+    public DiaryExportControl(Fragment owner, String kind, int periodId) {
         this.owner = owner;
-        this.heart = heart;
+        this.kind = kind;
+        this.periodId = periodId;
         createPdf = owner.registerForActivityResult(
                 new ActivityResultContracts.CreateDocument("application/pdf"), this::chosen);
     }
@@ -38,7 +42,7 @@ public final class DiaryExportControl {
             restored.putBundle(DiaryPeriodControl.RANGE, cachedPeriod);
         }
         period = new DiaryPeriodControl(
-                owner, root.findViewById(R.id.diaryDateRange), restored, periodChanged);
+                owner, root.findViewById(periodId), restored, periodChanged);
         if (state != null && pendingRange == null)
             pendingRange = state.getBundle(PENDING);
         model = new ViewModelProvider(owner).get(DiaryPdfExportModel.class);
@@ -48,10 +52,11 @@ public final class DiaryExportControl {
             if (model.busy())
                 return;
             pendingRange = period.snapshot();
-            createPdf.launch((heart ? "HeartDiary-" : "WeightDiary-")
+            createPdf.launch((kind.equals("heart") ? "HeartDiary-" : kind.equals("activity") ? "ActivityDiary-" : "WeightDiary-")
                     + pendingRange.getString("from") + "-" + pendingRange.getString("to") + ".pdf");
         });
     }
+    public Bundle snapshot() { return period.snapshot(); }
     public java.time.ZoneId zone() { return java.time.ZoneId.of(period.snapshot().getString("zone")); }
     public Map<String, String> filters() {
         return period.filters();
@@ -89,6 +94,6 @@ public final class DiaryExportControl {
         Bundle snapshot = pendingRange;
         pendingRange = null;
         if (uri != null && snapshot != null)
-            model.start(heart, uri, snapshot);
+            model.start(kind, uri, snapshot);
     }
 }

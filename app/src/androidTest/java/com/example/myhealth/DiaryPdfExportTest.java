@@ -21,7 +21,7 @@ import com.example.myhealth.ui.activity.WeightDiaryFragment;
 import com.example.myhealth.ui.charts.ChartDateRange;
 import com.example.myhealth.ui.export.*;
 import com.example.myhealth.ui.heart.HeartDiaryFragment;
-import com.example.myhealth.ui.registration.RegisterActivity;
+import com.example.myhealth.testing.DiaryTestHostActivity;
 import com.google.gson.*;
 import java.io.*;
 import java.lang.reflect.Field;
@@ -150,7 +150,7 @@ public class DiaryPdfExportTest {
         try (FileOutputStream output = new FileOutputStream(target)) {
             output.write("unchanged".getBytes(StandardCharsets.UTF_8));
         }
-        try (ActivityScenario<RegisterActivity> scenario = launch(false)) {
+        try (ActivityScenario<DiaryTestHostActivity> scenario = launch(false)) {
             scenario.onActivity(
                     activity -> activity.findViewById(R.id.exportWeightPdf).performClick());
             await(() -> exports.size() >= 3 && !busy(scenario));
@@ -159,9 +159,9 @@ public class DiaryPdfExportTest {
                             StandardCharsets.UTF_8));
         }
     }
-    private ActivityScenario<RegisterActivity> launch(boolean heart) {
-        ActivityScenario<RegisterActivity> scenario =
-                ActivityScenario.launch(RegisterActivity.class);
+    private ActivityScenario<DiaryTestHostActivity> launch(boolean heart) {
+        ActivityScenario<DiaryTestHostActivity> scenario =
+                ActivityScenario.launch(DiaryTestHostActivity.class);
         scenario.onActivity(activity -> {
             Fragment fragment = heart ? new HeartDiaryFragment() : new WeightDiaryFragment();
             Bundle args = new Bundle();
@@ -170,10 +170,10 @@ public class DiaryPdfExportTest {
             dates.putString("to", range.to.toString());
             args.putBundle(DiaryPeriodControl.RANGE, dates);
             fragment.setArguments(args);
-            ((ViewGroup) activity.findViewById(android.R.id.content)).removeAllViews();
+            ((ViewGroup) activity.findViewById(R.id.diaryTestContainer)).removeAllViews();
             activity.getSupportFragmentManager()
                     .beginTransaction()
-                    .replace(android.R.id.content, fragment, "export-fixture")
+                    .replace(R.id.diaryTestContainer, fragment, "export-fixture")
                     .commitNow();
         });
         await(() -> count(scenario, heart) == 30);
@@ -181,7 +181,7 @@ public class DiaryPdfExportTest {
     }
     private void success(boolean heart) throws Exception {
         pause = true;
-        try (ActivityScenario<RegisterActivity> scenario = launch(heart)) {
+        try (ActivityScenario<DiaryTestHostActivity> scenario = launch(heart)) {
             scenario.onActivity(activity -> activity.findViewById(R.id.pageNext).performClick());
             await(() -> {
                 boolean[] ready = {false};
@@ -257,7 +257,7 @@ public class DiaryPdfExportTest {
                 assertTrue("Missing measurement " + id, numericText.contains(String.valueOf(1000 + id)));
         }
     }
-    private int count(ActivityScenario<RegisterActivity> scenario, boolean heart) {
+    private int count(ActivityScenario<DiaryTestHostActivity> scenario, boolean heart) {
         int[] count = {-1};
         scenario.onActivity(activity -> {
             RecyclerView view = activity.findViewById(
@@ -267,7 +267,7 @@ public class DiaryPdfExportTest {
         });
         return count[0];
     }
-    private boolean busy(ActivityScenario<RegisterActivity> scenario) {
+    private boolean busy(ActivityScenario<DiaryTestHostActivity> scenario) {
         boolean[] busy = {false};
         scenario.onActivity(activity -> {
             Fragment fragment =

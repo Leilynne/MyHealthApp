@@ -16,4 +16,8 @@
     <string name="activity_energy_total">Расход за сегодня</string>
     <string name="activity_energy_manual">Ручные тренировки за сегодня</string>
     <string name="activity_chart_manual_calorie_details">%1$s\nПотрачено вручную: %2$s ккал\nУпотреблено: %3$s ккал</string>
+    <string name="activity_export_name">Активность / источник</string>
+    <string name="activity_export_duration">Время, мин</string>
+    <string name="activity_export_energy">Энергия, ккал</string>
+    <string name="navigation_sections">Разделы</string>
 </resources>
