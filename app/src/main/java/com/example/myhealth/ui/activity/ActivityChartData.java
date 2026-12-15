@@ -15,6 +15,8 @@ final class ActivityChartData {
     static final class Point {
         final String label, datetime;
         double spent, consumed, weight;
+        boolean spentKnown = true;
+        boolean manualOnly = true;
         Point(String label, String datetime) { this.label = label; this.datetime = datetime; }
     }
     final boolean weightMode;
@@ -50,6 +52,38 @@ final class ActivityChartData {
             hasData = true;
         }
         if (hasData) result.points.addAll(days.values());
+        return result;
+    }
+
+    static ActivityChartData caloriesWithSummary(LocalDate start, LocalDate end,
+            com.example.myhealth.health.ActivitySummary summary, List<FoodIntakeItem> meals,
+            Map<Integer, FoodItem> foods, ZoneId zone) {
+        if (summary == null || summary.getDays() == null || !zone.getId().equals(summary.getTimeZone())
+                || summary.getDays().size() != java.time.temporal.ChronoUnit.DAYS.between(start, end) + 1)
+            throw new IllegalArgumentException("Invalid activity summary");
+        ActivityChartData result = calories(start, end, Collections.emptyList(), meals, foods, zone);
+        Map<String, Point> existing = new HashMap<>();
+        for (Point p : result.points) existing.put(p.datetime, p);
+        result.points.clear();
+        boolean any = !meals.isEmpty();
+        LocalDate date = start;
+        for (com.example.myhealth.health.ActivitySummaryDay day : summary.getDays()) {
+            if (day == null || !date.toString().equals(day.getDate()) || !Double.isFinite(day.getManualKcal()) || day.getManualKcal() < 0
+                    || day.getDayMs() <= 0 || day.getWatchCoveredMs() < 0 || day.getWatchCoveredMs() > day.getDayMs()
+                    || day.getHasWatchData() != (day.getWatchTotalKcal() != null)) throw new IllegalArgumentException("Invalid energy day");
+            Double total = day.getTotalKcal(), watch = day.getWatchTotalKcal();
+            if (watch != null && (!Double.isFinite(watch) || watch < 0)) throw new IllegalArgumentException("Invalid energy");
+            if (total != null && (!Double.isFinite(total) || total < 0
+                    || Math.abs(total - day.getManualKcal() - (watch == null ? 0 : watch)) > 0.001)) throw new IllegalArgumentException("Invalid total");
+            Point point = existing.get(date.toString());
+            if (point == null) point = new Point(date.format(DateTimeFormatter.ofPattern("dd.MM")), date.toString());
+            point.spentKnown = total != null;
+            point.manualOnly = !day.getHasWatchData();
+            point.spent = total == null ? 0 : total;
+            any |= total != null;
+            result.points.add(point); date = date.plusDays(1);
+        }
+        if (!any) result.points.clear();
         return result;
     }
 

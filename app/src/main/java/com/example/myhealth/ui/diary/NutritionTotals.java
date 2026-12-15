@@ -2,7 +2,7 @@ package com.example.myhealth.ui.diary;
 
 import com.example.myhealth.models.FoodItem;
 
-import java.text.DecimalFormat;
+import com.example.myhealth.validation.DecimalInput;
 import java.util.List;
 import java.util.Map;
 
@@ -43,6 +43,6 @@ final class NutritionTotals {
     }
 
     static String number(double value) {
-        return new DecimalFormat("0.#").format(value);
+        return DecimalInput.formatRounded(value);
     }
 }

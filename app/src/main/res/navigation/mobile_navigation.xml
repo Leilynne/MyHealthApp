@@ -84,4 +84,7 @@
             android:id="@+id/action_newCustomExercise_to_exerciseDetail"
             app:destination="@id/exerciseDetailFragment" />
     </fragment>
+        <fragment android:id="@+id/fragment_activity_diary"
+            android:name="com.example.myhealth.ui.activity.ActivityDiaryFragment"
+            android:label="@string/activity_diary_title" tools:layout="@layout/fragment_activity_diary" />
 </navigation>

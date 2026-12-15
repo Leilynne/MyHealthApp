@@ -28,4 +28,12 @@ class DecimalInputTest {
         assertEquals("72", DecimalInput.format(72.0))
         assertEquals("0.1", DecimalInput.format(0.1))
     }
+    @Test fun roundsDisplayedValuesWithoutRoundingStoredPrecision() {
+        assertEquals("123.5", DecimalInput.formatRounded(123.456789, java.util.Locale.US))
+        assertEquals("123,5", DecimalInput.formatRounded(123.456789, java.util.Locale.forLanguageTag("ru")))
+        assertEquals("0", DecimalInput.formatRounded(0.0, java.util.Locale.US))
+        assertEquals("123", DecimalInput.formatRounded(123.0, java.util.Locale.US))
+        assertEquals("123.456789", DecimalInput.format(123.456789))
+    }
+
 }

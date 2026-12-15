@@ -34,7 +34,7 @@ final class ActivityChartLoader {
         String token = context.getSharedPreferences("MyHealthPrefs", 0).getString("auth_token", null);
         if (token == null) { listener.failed(); return; }
         Load load = new Load(generation, "Bearer " + token, range, listener);
-        if (weight) load.weights(1); else { load.sessions(1); load.meals(1); }
+        if (weight) load.weights(1); else { load.energy(); load.meals(1); }
     }
     private final class Load {
         final int id;
@@ -50,12 +50,15 @@ final class ActivityChartLoader {
         boolean mealsReady;
         final ArrayDeque<Integer> foodQueue=new ArrayDeque<>();
         int foodsInFlight;
-        boolean sessionsReady, stopped;
+        boolean sessionsReady, stopped, legacySessions;
+        com.example.myhealth.health.ActivitySummary energySummary;
+        final String session = context.getSharedPreferences("MyHealthPrefs", 0).getString("health_session_id", null);
         Load(int id, String auth, ChartDateRange range, Listener listener) {
             this.id = id; this.auth = auth; this.range = range; this.listener = listener;
             start = range.from; end = range.to;
         }
-        boolean active() { return id == generation && !stopped; }
+        boolean active() { return id == generation && !stopped && java.util.Objects.equals(session,
+                context.getSharedPreferences("MyHealthPrefs", 0).getString("health_session_id", null)); }
         void fail() {
             if (!active()) return;
             stopped = true;
@@ -68,6 +71,9 @@ final class ActivityChartLoader {
                 @Override public void onResponse(Call<T> call, Response<T> response) {
                     calls.remove(call);
                     if (!active()) return;
+                    if (response.code() == 404 && call.request().url().encodedPath().equals("/api/activity-summary") && !legacySessions) {
+                        legacySessions = true; sessions(1); return;
+                    }
                     if (!response.isSuccessful() || response.body() == null) { fail(); return; }
                     try { success.accept(response.body()); } catch (java.time.DateTimeException | IllegalArgumentException error) { fail(); }
                 }
@@ -75,6 +81,12 @@ final class ActivityChartLoader {
                     calls.remove(call);
                     if (!call.isCanceled()) fail();
                 }
+            });
+        }
+        void energy() {
+            fetch(api.getActivitySummary(start.toString(), end.toString(), ZoneId.systemDefault().getId(),
+                    session == null ? null : new com.example.myhealth.network.SessionScope(session)), body -> {
+                energySummary = body; sessionsReady = true; finishCalories();
             });
         }
         void sessions(int page) {
@@ -130,7 +142,9 @@ final class ActivityChartLoader {
         void finishCalories() {
             if (!active() || !sessionsReady || !mealsReady) return;
             for (FoodIntakeItem meal : meals) if (!foods.containsKey(meal.getFoodId())) return;
-            ActivityChartData data = ActivityChartData.calories(start, end, sessions, meals, foods, ZoneId.systemDefault());
+            ActivityChartData data = legacySessions
+                    ? ActivityChartData.calories(start, end, sessions, meals, foods, ZoneId.systemDefault())
+                    : ActivityChartData.caloriesWithSummary(start, end, energySummary, meals, foods, ZoneId.systemDefault());
             stopped = true;
             listener.loaded(data);
         }

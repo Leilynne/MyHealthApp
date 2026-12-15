@@ -198,7 +198,7 @@
     <string name="diary_previous_day">Предыдущий день</string>
     <string name="diary_next_day">Следующий день</string>
     <string name="diary_choose_date">Выбрать дату дневника</string>
-    <string name="diary_choose_period">Выбрать период для БЖУ и калорий</string>
+    <string name="diary_choose_period">Выбрать период</string>
     <string name="diary_custom_period">Другой период</string>
     <string name="diary_nutrition_title">БЖУ и калории за период</string>
     <string name="diary_invalid_date">Некорректная дата записи</string>
@@ -259,7 +259,7 @@
     <string name="activity_chart_tap_hint">Нажмите на столбец, чтобы увидеть подробности</string>
     <string name="activity_chart_loading">Загрузка динамики…</string>
     <string name="activity_chart_failed">Не удалось загрузить динамику. Попробуйте ещё раз.</string>
-    <string name="activity_chart_calorie_details">%1$s · потрачено: %2$s ккал · употреблено: %3$s ккал</string>
+    <string name="activity_chart_calorie_details">%1$s\nПотрачено: %2$s ккал\nУпотреблено: %3$s ккал</string>
     <string name="activity_chart_weight_details">%1$s · вес: %2$s кг</string>
     <string name="chart_choose_period">Выбрать период графика</string>
     <string name="weight_line_description">Линейный график динамики веса за выбранный период</string>

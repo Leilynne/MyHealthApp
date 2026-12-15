@@ -69,6 +69,18 @@ class HealthConnectActivity : AppCompatActivity() {
                     }
                 }.show()
         }
+        findViewById<Button>(R.id.healthActivityUploadToggle).setOnClickListener {
+            val enabled = WatchActivitySync.enabled(this)
+            MaterialAlertDialogBuilder(this).setMessage(if (enabled) R.string.activity_upload_disable_confirm else R.string.activity_upload_confirm)
+                .setNegativeButton(R.string.diary_cancel, null)
+                .setPositiveButton(if (enabled) R.string.activity_upload_disable else R.string.activity_upload_enable) { _, _ ->
+                    lifecycleScope.launch {
+                        refreshJob?.cancelAndJoin(); refreshJob = null
+                        if (enabled) WatchActivitySync.disable(this@HealthConnectActivity) else WatchActivitySync.enable(this@HealthConnectActivity)
+                        refresh()
+                    }
+                }.show()
+        }
         findViewById<Button>(R.id.healthDisconnect).setOnClickListener {
             MaterialAlertDialogBuilder(this).setMessage(R.string.hc_disconnect_confirm)
                 .setNegativeButton(R.string.diary_cancel, null)
@@ -93,6 +105,7 @@ class HealthConnectActivity : AppCompatActivity() {
         refreshJob = lifecycleScope.launch {
             val available = HealthConnectClient.getSdkStatus(this@HealthConnectActivity) == HealthConnectClient.SDK_AVAILABLE
             val enabled = HealthSync.enabled(this@HealthConnectActivity)
+            findViewById<Button>(R.id.healthActivityUploadToggle).isEnabled = false
             findViewById<Button>(R.id.healthUploadToggle).isEnabled = false
             renderUpload()
             findViewById<Button>(R.id.healthRefresh).isEnabled = available && enabled
@@ -105,6 +118,9 @@ class HealthConnectActivity : AppCompatActivity() {
                 val reads = granted.intersect(HealthSync.permissions)
                 findViewById<Button>(R.id.healthUploadToggle).isEnabled = enabled &&
                     HealthPermission.getReadPermission(androidx.health.connect.client.records.HeartRateRecord::class) in reads
+                findViewById<Button>(R.id.healthActivityUploadToggle).isEnabled = enabled &&
+                    granted.containsAll(setOf(HealthPermission.getReadPermission(ExerciseSessionRecord::class),
+                        HealthPermission.getReadPermission(androidx.health.connect.client.records.TotalCaloriesBurnedRecord::class)))
                 val background = HealthPermission.PERMISSION_READ_HEALTH_DATA_IN_BACKGROUND in granted
                 text(R.id.healthBackgroundStatus, getString(if (background) R.string.hc_background_on else R.string.hc_background_off))
                 if (enabled && reads.isNotEmpty() && !background && HealthSync.backgroundAvailable(client))
@@ -123,6 +139,8 @@ class HealthConnectActivity : AppCompatActivity() {
                 HealthSync.sync(this@HealthConnectActivity, client)
                 WatchHeartSync.schedule(this@HealthConnectActivity)
                 WatchHeartSync.upload(this@HealthConnectActivity)
+                WatchActivitySync.schedule(this@HealthConnectActivity)
+                WatchActivitySync.upload(this@HealthConnectActivity)
                 renderUpload()
                 val current = client.permissionController.getGrantedPermissions().intersect(HealthSync.permissions)
                 render(current)
@@ -140,6 +158,19 @@ class HealthConnectActivity : AppCompatActivity() {
         }
     }
     private suspend fun renderUpload() {
+        val activityStatus = when (WatchActivitySync.status(this)) {
+            "ready" -> R.string.hc_upload_ready
+            "queued", "uploading" -> R.string.hc_upload_queued
+            "not_deployed" -> R.string.hc_upload_not_deployed
+            "auth" -> R.string.hc_upload_auth
+            "invalid" -> R.string.hc_upload_invalid
+            "permission" -> R.string.hc_upload_permission
+            "failed" -> R.string.hc_upload_failed
+            else -> R.string.hc_upload_disabled
+        }
+        val activityPending = withContext(Dispatchers.IO) { HealthStore(this@HealthConnectActivity).use { it.pendingActivityCount() } }
+        text(R.id.healthActivityUploadStatus, getString(R.string.activity_upload_status, getString(activityStatus), activityPending))
+        findViewById<Button>(R.id.healthActivityUploadToggle).setText(if (WatchActivitySync.enabled(this)) R.string.activity_upload_disable else R.string.activity_upload_enable)
         val uploading = WatchHeartSync.enabled(this)
         findViewById<Button>(R.id.healthUploadToggle).setText(if (uploading) R.string.hc_upload_disable else R.string.hc_upload_enable)
         val status = when (WatchHeartSync.status(this)) {

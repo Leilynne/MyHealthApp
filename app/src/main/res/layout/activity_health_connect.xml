@@ -16,6 +16,8 @@
         <TextView style="@style/Text.MyHealth.Section" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/hc_today" />
         <TextView android:id="@+id/healthUploadStatus" style="@style/Text.MyHealth.Supporting" android:layout_width="match_parent" android:layout_height="wrap_content" android:accessibilityLiveRegion="polite" />
         <com.google.android.material.button.MaterialButton android:id="@+id/healthUploadToggle" style="@style/Widget.MyHealth.Button.Outlined" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/hc_upload_enable" />
+        <TextView android:id="@+id/healthActivityUploadStatus" style="@style/Text.MyHealth.Supporting" android:layout_width="match_parent" android:layout_height="wrap_content" android:accessibilityLiveRegion="polite" />
+        <com.google.android.material.button.MaterialButton android:id="@+id/healthActivityUploadToggle" style="@style/Widget.MyHealth.Button.Outlined" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/activity_upload_enable" />
         <TextView android:id="@+id/healthHeart" style="@style/Text.MyHealth.Body" android:layout_width="match_parent" android:layout_height="wrap_content" />
         <TextView android:id="@+id/healthSteps" style="@style/Text.MyHealth.Body" android:layout_width="match_parent" android:layout_height="wrap_content" />
         <TextView android:id="@+id/healthActive" style="@style/Text.MyHealth.Body" android:layout_width="match_parent" android:layout_height="wrap_content" />
