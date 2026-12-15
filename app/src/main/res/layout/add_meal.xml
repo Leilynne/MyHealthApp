@@ -17,11 +17,6 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="@string/food_catalog_title"
-            android:textAppearance="@style/Text.MyHealth.Title" />
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:layout_marginBottom="20dp"
             android:text="@string/food_catalog_hint"

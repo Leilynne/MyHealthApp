@@ -19,7 +19,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:id="@+id/nameDish"
-            style="@style/Text.MyHealth.Title"
+            style="@style/Text.MyHealth.Section"
             android:hint="@string/naming" />
         <TextView
             android:id="@+id/foodDiaryDate"

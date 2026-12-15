@@ -18,7 +18,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:id="@+id/nameExercise"
-            style="@style/Text.MyHealth.Title"
+            style="@style/Text.MyHealth.Section"
             android:hint="@string/exersice" />
         <com.google.android.material.textfield.TextInputLayout
             android:layout_width="match_parent"

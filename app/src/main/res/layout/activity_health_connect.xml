@@ -4,30 +4,18 @@
     android:background="@color/app_background" android:fillViewport="true">
     <LinearLayout android:id="@+id/healthContent" android:layout_width="match_parent" android:layout_height="wrap_content"
         android:padding="@dimen/screen_padding" android:orientation="vertical">
-        <TextView style="@style/Text.MyHealth.Title" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/hc_title" />
-        <TextView style="@style/Text.MyHealth.Body" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/hc_intro" />
-        <TextView style="@style/Text.MyHealth.Supporting" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/hc_storage" />
+        <TextView style="@style/Text.MyHealth.Section" android:layout_marginTop="0dp" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/hc_provider_title" />
         <TextView android:id="@+id/healthStatus" style="@style/Text.MyHealth.Body" android:layout_width="match_parent" android:layout_height="wrap_content" android:accessibilityLiveRegion="polite" />
         <ProgressBar android:id="@+id/healthProgress" android:layout_width="match_parent" android:layout_height="4dp" style="?android:attr/progressBarStyleHorizontal" android:indeterminate="true" android:visibility="gone" />
         <com.google.android.material.button.MaterialButton android:id="@+id/healthConnect" style="@style/Widget.MyHealth.Button" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/hc_connect" />
         <com.google.android.material.button.MaterialButton android:id="@+id/healthRefresh" style="@style/Widget.MyHealth.Button.Outlined" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/hc_sync" />
         <TextView android:id="@+id/healthBackgroundStatus" style="@style/Text.MyHealth.Supporting" android:layout_width="match_parent" android:layout_height="wrap_content" />
         <com.google.android.material.button.MaterialButton android:id="@+id/healthBackground" style="@style/Widget.MyHealth.Button.Outlined" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/hc_background" />
-        <TextView style="@style/Text.MyHealth.Section" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/hc_today" />
-        <TextView android:id="@+id/healthUploadStatus" style="@style/Text.MyHealth.Supporting" android:layout_width="match_parent" android:layout_height="wrap_content" android:accessibilityLiveRegion="polite" />
-        <com.google.android.material.button.MaterialButton android:id="@+id/healthUploadToggle" style="@style/Widget.MyHealth.Button.Outlined" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/hc_upload_enable" />
-        <TextView android:id="@+id/healthActivityUploadStatus" style="@style/Text.MyHealth.Supporting" android:layout_width="match_parent" android:layout_height="wrap_content" android:accessibilityLiveRegion="polite" />
-        <com.google.android.material.button.MaterialButton android:id="@+id/healthActivityUploadToggle" style="@style/Widget.MyHealth.Button.Outlined" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/activity_upload_enable" />
-        <TextView android:id="@+id/healthHeart" style="@style/Text.MyHealth.Body" android:layout_width="match_parent" android:layout_height="wrap_content" />
-        <TextView android:id="@+id/healthSteps" style="@style/Text.MyHealth.Body" android:layout_width="match_parent" android:layout_height="wrap_content" />
-        <TextView android:id="@+id/healthActive" style="@style/Text.MyHealth.Body" android:layout_width="match_parent" android:layout_height="wrap_content" />
-        <TextView android:id="@+id/healthTotal" style="@style/Text.MyHealth.Body" android:layout_width="match_parent" android:layout_height="wrap_content" />
-        <TextView style="@style/Text.MyHealth.Supporting" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/hc_energy_hint" />
-        <TextView style="@style/Text.MyHealth.Section" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/hc_history" />
-        <TextView android:id="@+id/healthCounts" style="@style/Text.MyHealth.Body" android:layout_width="match_parent" android:layout_height="wrap_content" />
-        <TextView style="@style/Text.MyHealth.Section" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/hc_latest_workouts" />
-        <LinearLayout android:id="@+id/healthWorkouts" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
-        <com.google.android.material.button.MaterialButton android:id="@+id/healthSettings" style="@style/Widget.MyHealth.Button.Outlined" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/hc_settings" />
+        <TextView android:id="@+id/healthUploadStatus" android:layout_marginTop="16dp" android:layout_marginBottom="0dp" style="@style/Text.MyHealth.Supporting" android:layout_width="match_parent" android:layout_height="wrap_content" android:accessibilityLiveRegion="polite" />
+        <com.google.android.material.button.MaterialButton android:id="@+id/healthUploadToggle" android:layout_marginTop="4dp" style="@style/Widget.MyHealth.Button.Outlined" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/hc_upload_enable" />
+        <TextView android:id="@+id/healthActivityUploadStatus" android:layout_marginTop="16dp" android:layout_marginBottom="0dp" style="@style/Text.MyHealth.Supporting" android:layout_width="match_parent" android:layout_height="wrap_content" android:accessibilityLiveRegion="polite" />
+        <com.google.android.material.button.MaterialButton android:id="@+id/healthActivityUploadToggle" android:layout_marginTop="4dp" style="@style/Widget.MyHealth.Button.Outlined" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/activity_upload_enable" />
+        <com.google.android.material.button.MaterialButton android:id="@+id/healthSettings" android:layout_marginTop="16dp" style="@style/Widget.MyHealth.Button.Outlined" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/hc_settings" />
         <com.google.android.material.button.MaterialButton android:id="@+id/healthPrivacy" style="@style/Widget.MyHealth.Button.Outlined" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/hc_privacy" />
         <com.google.android.material.button.MaterialButton android:id="@+id/healthDisconnect" style="@style/Widget.MyHealth.Button.Outlined" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/hc_disconnect" />
     </LinearLayout>

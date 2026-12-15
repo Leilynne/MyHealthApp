@@ -1,5 +1,6 @@
 <resources>
-    <string name="hc_title">Данные часов · Health Connect</string>
+    <string name="hc_title">Данные часов</string>
+    <string name="hc_provider_title">Health Connect</string>
     <string name="hc_intro">Пульс, шаги, тренировки и потраченные калории из Fitbit. Сон не запрашивается.</string>
     <string name="hc_storage">Локальная копия за последние 7 дней. Отправку ЧСС и отправку тренировок с общим расходом Fitbit можно включить независимо. Шаги и активные калории остаются на телефоне.</string>
     <string name="hc_connect">Подключить / изменить доступ</string>
