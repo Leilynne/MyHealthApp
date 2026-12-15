@@ -32,6 +32,7 @@ public final class ActivityDiaryFragment extends Fragment {
     private Call<Void> deletion;
     private int page = 1, total, generation;
     private boolean busy, deleting;
+    private ZoneId viewingZone = ZoneId.systemDefault();
     private static final int SIZE = 30;
 
     @Override public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup parent, Bundle state) {
@@ -44,8 +45,12 @@ public final class ActivityDiaryFragment extends Fragment {
         binding.activityDiaryPrevious.setOnClickListener(v -> { if (!busy && page > 1) { page--; load(); } });
         binding.activityDiaryNext.setOnClickListener(v -> { if (!busy && page * SIZE < total) { page++; load(); } });
         binding.activityDiaryRetry.setOnClickListener(v -> load());
-        period.reconnect(); load();
+        load();
         return binding.getRoot();
+    }
+    @Override public void onViewCreated(@NonNull View view, Bundle state) {
+        super.onViewCreated(view, state);
+        period.reconnect();
     }
     @Override public void onSaveInstanceState(@NonNull Bundle out) {
         super.onSaveInstanceState(out); out.putInt("page", page);
@@ -70,10 +75,10 @@ public final class ActivityDiaryFragment extends Fragment {
         if (request != null) request.cancel();
         int id = ++generation; String owner = session();
         if (owner == null) { failed(401); return; }
-        Bundle dates = period.save(); busy = true; rows.clear(); adapter.notifyDataSetChanged(); controls();
+        Bundle dates = period.snapshot(); viewingZone = ZoneId.of(dates.getString("zone")); busy = true; rows.clear(); adapter.notifyDataSetChanged(); controls();
         binding.activityDiaryStatus.setText(R.string.page_loading);
         binding.activityDiaryRetry.setVisibility(View.GONE);
-        request = api.getActivityDiary(dates.getString("from"), dates.getString("to"), ZoneId.systemDefault().getId(), page, SIZE, new SessionScope(owner));
+        request = api.getActivityDiary(dates.getString("from"), dates.getString("to"), viewingZone.getId(), page, SIZE, new SessionScope(owner));
         request.enqueue(new Callback<ActivityDiaryPage>() {
             @Override public void onResponse(Call<ActivityDiaryPage> call, Response<ActivityDiaryPage> response) {
                 if (!current(id, owner)) return;
@@ -127,7 +132,7 @@ public final class ActivityDiaryFragment extends Fragment {
             ActivityDiaryPage.Item item = rows.get(position);
             TextView name = holder.itemView.findViewById(R.id.activityEntryName);
             name.setText(item.name == null || item.name.trim().isEmpty() ? com.example.myhealth.health.WorkoutNames.forType(requireContext(), item.exerciseType) : item.name);
-            ((TextView)holder.itemView.findViewById(R.id.activityEntryTime)).setText(DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm").withZone(ZoneId.systemDefault()).format(Instant.ofEpochMilli(item.startMs)));
+            ((TextView)holder.itemView.findViewById(R.id.activityEntryTime)).setText(DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm").withZone(viewingZone).format(Instant.ofEpochMilli(item.startMs)));
             ((TextView)holder.itemView.findViewById(R.id.activityEntryDuration)).setText(getString(R.string.activity_diary_duration, DecimalInput.formatRounded(item.durationSeconds / 60.0)));
             TextView calories = holder.itemView.findViewById(R.id.activityEntryCalories);
             calories.setVisibility(item.calories == null ? View.GONE : View.VISIBLE);

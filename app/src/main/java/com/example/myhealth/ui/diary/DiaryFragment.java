@@ -60,6 +60,8 @@ public class DiaryFragment extends Fragment {
     private PieChart nutrientsPieChart;
 
     private LocalDate selectedDate = LocalDate.now();
+    private boolean followsToday = true;
+    private java.time.ZoneId viewingZone = java.time.ZoneId.systemDefault();
     private int summaryPreset;
     private LocalDate customFrom = selectedDate, customTo = selectedDate;
     private final List<Call<?>> foodCalls = new ArrayList<>();
@@ -72,10 +74,12 @@ public class DiaryFragment extends Fragment {
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container, Bundle state) {
         if (state != null) {
             selectedDate = LocalDate.parse(state.getString("diaryDate", LocalDate.now().toString()));
+            followsToday = state.getBoolean("followToday", false);
             summaryPreset = state.getInt("summaryPreset", 0);
             customFrom = LocalDate.parse(state.getString("summaryFrom", selectedDate.toString()));
             customTo = LocalDate.parse(state.getString("summaryTo", selectedDate.toString()));
         }
+        if (followsToday) selectedDate = LocalDate.now();
         View view = inflater.inflate(R.layout.fragment_diary, container, false);
         tvDescriptionMorning = view.findViewById(R.id.tvDescriptionMorning);
         tvDescriptionLunch = view.findViewById(R.id.tvDescriptionLunch);
@@ -137,6 +141,15 @@ public class DiaryFragment extends Fragment {
     @SuppressWarnings("unchecked")
     public void onViewCreated(@NonNull View view, @Nullable Bundle state) {
         super.onViewCreated(view, state);
+        com.example.myhealth.time.DayChangeObserver.bind(this, () -> {
+            java.time.ZoneId zone = java.time.ZoneId.systemDefault();
+            LocalDate today = LocalDate.now(zone);
+            boolean zoneChanged = !zone.equals(viewingZone);
+            viewingZone = zone;
+            if (followsToday && !selectedDate.equals(today)) selectDate(today);
+            else if (zoneChanged) { updateDateControls(); loadFoodIntake(); loadNutrients(); }
+            else updateDateControls();
+        });
         // Reconnect listeners when an open picker is restored after rotation.
         Fragment day = getChildFragmentManager().findFragmentByTag(DAY_PICKER);
         if (day instanceof MaterialDatePicker) attachDayPicker((MaterialDatePicker<Long>) day);
@@ -183,6 +196,7 @@ public class DiaryFragment extends Fragment {
     }
 
     private void selectDate(LocalDate date) {
+        followsToday = date.equals(LocalDate.now());
         if (date.equals(selectedDate)) return;
         selectedDate = date;
         updateDateControls();
@@ -442,6 +456,7 @@ public class DiaryFragment extends Fragment {
     public void onSaveInstanceState(@NonNull Bundle state) {
         super.onSaveInstanceState(state);
         state.putString("diaryDate", selectedDate.toString());
+        state.putBoolean("followToday", followsToday);
         state.putInt("summaryPreset", summaryPreset);
         state.putString("summaryFrom", customFrom.toString());
         state.putString("summaryTo", customTo.toString());

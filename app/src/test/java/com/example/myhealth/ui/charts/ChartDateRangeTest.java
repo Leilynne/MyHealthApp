@@ -20,7 +20,7 @@ public class ChartDateRangeTest {
         LocalDate day=LocalDate.of(2026,12,6);
         assertEquals(day,ChartDateRange.preset(day,0).from);
         assertEquals(LocalDate.of(2026,11,30),ChartDateRange.preset(day,1).from);
-        assertEquals(LocalDate.of(2026,11,7),ChartDateRange.preset(day,2).from);
+        assertEquals(LocalDate.of(2026,12,1),ChartDateRange.preset(day,2).from);
         LocalDate old=LocalDate.now().minusYears(1);
         ChartDateRange historical=new ChartDateRange(old,old.plusDays(3));
         assertEquals(old.atStartOfDay(ZoneId.systemDefault()).toInstant().toString(),historical.datetimeFrom());

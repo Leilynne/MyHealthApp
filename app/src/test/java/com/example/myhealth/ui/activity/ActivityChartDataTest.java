@@ -1,6 +1,7 @@
 package com.example.myhealth.ui.activity;
 
 import com.example.myhealth.models.FoodItem;
+import com.example.myhealth.ui.charts.ChartDateRange;
 import com.example.myhealth.models.WeightParameterResponse;
 import com.example.myhealth.ui.diary.FoodIntakeItem;
 import com.google.gson.Gson;
@@ -51,7 +52,7 @@ public class ActivityChartDataTest {
     @Test public void weightRetainsFractionalMeasurementsIncludingSameTimestampInChronologicalOrder() {
         WeightParameterResponse a = new WeightParameterResponse(); a.datetime="2026-12-05T12:00:00Z"; a.weight=72.5;
         WeightParameterResponse b = new WeightParameterResponse(); b.datetime="2026-12-05T09:00:00Z"; b.weight=73.25;
-        ActivityChartData data=ActivityChartData.weights(Arrays.asList(a,b,a),TimePeriod.WEEK);
+        ActivityChartData data=ActivityChartData.weights(Arrays.asList(a,b,a),new ChartDateRange(LocalDate.of(2026,12,4), LocalDate.of(2026,12,6)));
         assertTrue(data.weightMode);
         assertEquals(3,data.points.size());
         assertEquals(73.25,data.points.get(0).weight,0);
@@ -60,9 +61,9 @@ public class ActivityChartDataTest {
     }
     @Test public void periodsUseCalendarDaysAndIncludeBothRangeEnds() {
         LocalDate day=LocalDate.of(2026,12,6);
-        assertEquals(day,ActivityChartData.start(day,TimePeriod.DAY));
-        assertEquals(LocalDate.of(2026,11,30),ActivityChartData.start(day,TimePeriod.WEEK));
-        assertEquals(LocalDate.of(2026,11,7),ActivityChartData.start(day,TimePeriod.MONTH));
+        assertEquals(day,ChartDateRange.preset(day,0).from);
+        assertEquals(LocalDate.of(2026,11,30),ChartDateRange.preset(day,1).from);
+        assertEquals(LocalDate.of(2026,12,1),ChartDateRange.preset(day,2).from);
     }
     @Test public void providerTotalsAndManualCaloriesAreCombinedOnlyOnce() {
         LocalDate day = LocalDate.of(2026,12,8);

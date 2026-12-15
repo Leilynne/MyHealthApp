@@ -64,7 +64,7 @@ public class HeartDiaryFragment extends Fragment {
 
     private void deleteMeasurement(HeartParameterDto item) {
         String label =
-                com.example.myhealth.time.ApiDateTime.format(item.datetime, "dd.MM.yyyy HH:mm")
+                com.example.myhealth.time.ApiDateTime.format(item.datetime, "dd.MM.yyyy HH:mm", exportControl.zone())
                 + " · " + item.systola + "/" + item.diastola + " · " + item.heartbeat;
         deletion.confirm(item.id, label,
                 ()
@@ -74,6 +74,7 @@ public class HeartDiaryFragment extends Fragment {
     }
 
     private void loadDiary() {
+        adapter.setZone(exportControl.zone());
         pages.reset(exportControl.filters());
     }
 

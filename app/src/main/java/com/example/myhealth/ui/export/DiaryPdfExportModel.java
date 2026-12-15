@@ -79,7 +79,7 @@ public final class DiaryPdfExportModel extends AndroidViewModel {
             Map<String, String> filters = Map.of("datetimeFrom", snapshot.getString("datetimeFrom"),
                     "datetimeTo", snapshot.getString("datetimeTo"));
             ChartDateRange range = new ChartDateRange(LocalDate.parse(snapshot.getString("from")),
-                    LocalDate.parse(snapshot.getString("to")));
+                    LocalDate.parse(snapshot.getString("to")), ZoneId.of(snapshot.getString("zone")));
             ZoneId zone = ZoneId.of(snapshot.getString("zone"));
             temporary =
                     File.createTempFile("diary-export-", ".pdf", getApplication().getCacheDir());

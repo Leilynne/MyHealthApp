@@ -215,7 +215,7 @@ public class HeartFragment extends Fragment {
         binding.heartParameterEnum.setVisibility(watchMode ? View.GONE : View.VISIBLE);
         binding.watchHeartPlaceholder.setVisibility(View.GONE);
         binding.heartChartDetails.setVisibility(View.VISIBLE);
-        String period = periodControl.range().singleDay() ? "day" : "month";
+        boolean singleDay = periodControl.range().singleDay();
         String parameter = getSelectedParameter();
         binding.heartChart.clear();
         binding.heartChart.setNoDataText(getString(R.string.activity_chart_loading));
@@ -233,7 +233,7 @@ public class HeartFragment extends Fragment {
                     : Math.round(metrics.widthPixels / metrics.density) - 120;
             watchChartLoader.load(periodControl.range(), plotWidthDp, data -> {
                 if (binding != null && request == chartRequest)
-                    WatchHeartChart.draw(binding.watchHeartChart, binding.watchHeartPlaceholder, binding.heartChartDetails, data, periodControl.range().singleDay());
+                    WatchHeartChart.draw(binding.watchHeartChart, binding.watchHeartPlaceholder, binding.heartChartDetails, data, periodControl.range().singleDay(), periodControl.range().zone);
             }, code -> {
                 if (binding == null || request != chartRequest) return;
                 int message = code == 404 || code == 405 || code == 501 ? R.string.watch_heart_unavailable
@@ -248,7 +248,7 @@ public class HeartFragment extends Fragment {
             return;
         }
         chartLoader.load(periodControl.range(), data -> {
-            if (binding != null && request == chartRequest) drawChart(data, parameter, period);
+            if (binding != null && request == chartRequest) drawChart(data, parameter, singleDay);
         }, () -> {
             if (binding == null || request != chartRequest) return;
             binding.heartChart.setNoDataText(getString(R.string.activity_chart_failed));
@@ -258,7 +258,7 @@ public class HeartFragment extends Fragment {
         });
     }
 
-    private void drawChart(List<HeartParameterDto> data, String parameter, String period) {
+    private void drawChart(List<HeartParameterDto> data, String parameter, boolean singleDay) {
         if (binding == null) return;
         com.example.myhealth.ui.ChartAppearance.apply(binding.heartChart);
         binding.heartChart.highlightValues(null);
@@ -270,8 +270,9 @@ public class HeartFragment extends Fragment {
             return;
         }
 
+        final java.time.ZoneId zone = periodControl.range().zone;
         boolean pressure = "АД".equals(parameter);
-        HeartChartData model = HeartChartData.build(data, pressure, period);
+        HeartChartData model = HeartChartData.build(data, pressure, singleDay, zone);
         List<IBarDataSet> sets = new ArrayList<>();
         float maxY = 0;
         for (HeartChartData.Series series : model.series) {
@@ -319,13 +320,13 @@ public class HeartFragment extends Fragment {
         binding.heartChart.getAxisLeft().setAxisMaximum(Math.max(1, maxY * 1.15f));
         binding.heartChart.notifyDataSetChanged();
         binding.heartChart.fitScreen();
-        binding.heartChart.setVisibleXRangeMaximum("day".equals(period) ? 6f : 4f);
+        binding.heartChart.setVisibleXRangeMaximum(singleDay ? 6f : 4f);
         binding.heartChart.moveViewToX(0);
         binding.heartChart.setOnChartValueSelectedListener(new OnChartValueSelectedListener() {
             @Override
             public void onValueSelected(Entry entry, Highlight highlight) {
                 HeartParameterDto item = (HeartParameterDto) entry.getData();
-                String time = ApiDateTime.format(item.datetime, "dd.MM.yyyy HH:mm");
+                String time = ApiDateTime.format(item.datetime, "dd.MM.yyyy HH:mm", zone);
                 binding.heartChartDetails.setText(pressure
                         ? getString(R.string.heart_chart_pressure_details, time,
                                 HeartChartData.armLabel(item.arm), item.systola, item.diastola)

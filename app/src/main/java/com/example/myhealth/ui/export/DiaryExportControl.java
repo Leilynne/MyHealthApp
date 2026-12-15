@@ -52,6 +52,7 @@ public final class DiaryExportControl {
                     + pendingRange.getString("from") + "-" + pendingRange.getString("to") + ".pdf");
         });
     }
+    public java.time.ZoneId zone() { return java.time.ZoneId.of(period.snapshot().getString("zone")); }
     public Map<String, String> filters() {
         return period.filters();
     }
