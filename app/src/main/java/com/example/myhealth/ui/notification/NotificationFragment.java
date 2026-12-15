@@ -106,6 +106,7 @@ public class NotificationFragment extends Fragment {
             binding.retryMedicines.setVisibility(View.GONE);
             entries.clear();entries.addAll(result.rows);loaded=!result.loading&&!result.failed;renderMedicines();
         });binding.medicationPaging.bind(pages);
+        updateReminderStatus();
         renderMedicines();
         return binding.getRoot();
     }

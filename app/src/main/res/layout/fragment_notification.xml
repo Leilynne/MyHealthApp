@@ -12,12 +12,12 @@
             style="@style/Text.MyHealth.Supporting" android:text="@string/medication_schedule_hint" />
         <TextView android:id="@+id/reminderStatus" android:layout_width="match_parent"
             android:layout_height="wrap_content" style="@style/Text.MyHealth.Supporting"
-            android:accessibilityLiveRegion="polite" />
+            android:accessibilityLiveRegion="polite" android:visibility="gone" />
         <com.google.android.material.button.MaterialButton android:id="@+id/reminderSettings"
             android:layout_width="match_parent" android:layout_height="wrap_content"
             style="@style/Widget.MyHealth.Button.Outlined"
             android:layout_marginTop="0dp" android:layout_marginBottom="16dp"
-            android:text="@string/medication_notification_settings" />
+            android:text="@string/medication_notification_settings" android:visibility="gone" />
         <ProgressBar android:id="@+id/medicineProgress" style="?android:attr/progressBarStyleHorizontal"
             android:layout_width="match_parent" android:layout_height="4dp" android:indeterminate="true" />
         <TextView android:id="@+id/medicineStatus" android:layout_width="match_parent"
