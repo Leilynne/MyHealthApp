@@ -28,7 +28,7 @@ public class DiaryDatesTest {
         LocalDate day = LocalDate.of(2024, 3, 1);
         assertEquals(day, DiaryDates.rangeStart(day, 0));
         assertEquals(LocalDate.of(2024, 2, 24), DiaryDates.rangeStart(day, 1));
-        assertEquals(LocalDate.of(2024, 2, 2), DiaryDates.rangeStart(day, 2));
+        assertEquals(LocalDate.of(2024, 3, 1), DiaryDates.rangeStart(day, 2));
         assertEquals(LocalDate.of(2025, 12, 26), DiaryDates.rangeStart(LocalDate.of(2026, 1, 1), 1));
         assertEquals(LocalDate.of(2024, 3, 1), DiaryDates.rangeStart(LocalDate.of(2024, 3, 31), 2));
     }

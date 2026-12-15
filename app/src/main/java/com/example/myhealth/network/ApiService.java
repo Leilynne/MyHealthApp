@@ -153,7 +153,9 @@ public interface ApiService {
     @GET("/api/exercise-session/today-total")
     @Headers("Content-Type: application/ld+json")
     Call<TodayTotalResponse> getTodayTotal(
-            @Header("Authorization") String bearerToken
+            @Header("Authorization") String bearerToken,
+            @Query("date") String date,
+            @Query("timeZone") String timeZone
     );
 
 
@@ -222,13 +224,6 @@ public interface ApiService {
     Call<FoodIntakeResponse> addFoodIntake(
             @Header("Authorization") String bearerToken,
             @Body AddFoodIntakeRequest body
-    );
-
-    @GET("/api/food-intake/nutrients")
-    @Headers("Content-Type: application/ld+json")
-    Call<NutrientsResponse> getNutrients(
-            @Header("Authorization") String bearerToken,
-            @Query("period") String period
     );
 
     @GET("api/food-intake/nutrients")

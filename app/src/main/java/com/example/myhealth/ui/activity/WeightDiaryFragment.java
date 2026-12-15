@@ -22,6 +22,7 @@ public class WeightDiaryFragment extends Fragment {
     private final com.example.myhealth.ui.export.DiaryExportControl exportControl =
             new com.example.myhealth.ui.export.DiaryExportControl(this, false);
     private FragmentWeightDiaryBinding binding;
+    private java.time.ZoneId viewingZone = java.time.ZoneId.systemDefault();
     private com.example.myhealth.ui.paging.PagedCollection<WeightParameterResponse> pages;
     private final com.example.myhealth.ui.common.RecordDeletion deletion =
             new com.example.myhealth.ui.common.RecordDeletion(this);
@@ -68,11 +69,12 @@ public class WeightDiaryFragment extends Fragment {
     }
 
     private void loadDiary() {
+        viewingZone = exportControl.zone();
         pages.reset(exportControl.filters());
     }
 
     private void deleteMeasurement(WeightParameterResponse item) {
-        String label = ApiDateTime.format(item.datetime, "dd.MM.yyyy HH:mm") + " · "
+        String label = ApiDateTime.format(item.datetime, "dd.MM.yyyy HH:mm", viewingZone) + " · "
                 + DecimalInput.format(item.weight) + " кг";
         deletion.confirm(item.id, label,
                 ()
@@ -113,10 +115,10 @@ public class WeightDiaryFragment extends Fragment {
             holder.row.deleteMeasurement.setEnabled(item.id > 0 && !deletion.pending(item.id));
             holder.row.deleteMeasurement.setContentDescription(
                     getString(R.string.measurement_delete,
-                            ApiDateTime.format(item.datetime, "dd.MM.yyyy HH:mm")));
+                            ApiDateTime.format(item.datetime, "dd.MM.yyyy HH:mm", viewingZone)));
             holder.row.deleteMeasurement.setOnClickListener(v -> deleteMeasurement(item));
-            holder.row.weightDiaryTime.setText(ApiDateTime.format(item.datetime, "HH:mm"));
-            holder.row.weightDiaryDate.setText(ApiDateTime.format(item.datetime, "dd.MM.yyyy"));
+            holder.row.weightDiaryTime.setText(ApiDateTime.format(item.datetime, "HH:mm", viewingZone));
+            holder.row.weightDiaryDate.setText(ApiDateTime.format(item.datetime, "dd.MM.yyyy", viewingZone));
             holder.row.weightDiaryValue.setText(DecimalInput.format(item.weight));
         }
         @Override

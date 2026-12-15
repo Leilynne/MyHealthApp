@@ -221,7 +221,7 @@
     <string name="diary_no_nutrients">Нет данных для диаграммы БЖУ</string>
     <string name="diary_day">День</string>
     <string name="diary_week">Неделя</string>
-    <string name="diary_month">Месяц</string>
+    <string name="diary_month">Календарный месяц</string>
     <string name="food_options_loading">Загружаем бренды и категории…</string>
     <string name="food_options_failed">Не удалось загрузить бренды или категории. Повторите загрузку.</string>
     <string name="heart_pulse_low">Значение ниже нормы</string>

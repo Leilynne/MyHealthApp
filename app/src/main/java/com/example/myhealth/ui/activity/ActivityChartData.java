@@ -23,12 +23,6 @@ final class ActivityChartData {
     final List<Point> points = new ArrayList<>();
     private ActivityChartData(boolean weightMode) { this.weightMode = weightMode; }
 
-    static LocalDate start(LocalDate today, TimePeriod period) {
-        if (period == TimePeriod.WEEK) return today.minusDays(6);
-        if (period == TimePeriod.MONTH) return today.minusMonths(1).plusDays(1);
-        return today;
-    }
-
     static ActivityChartData calories(LocalDate start, LocalDate end, List<ExerciseSessionDto> sessions,
                                       List<FoodIntakeItem> meals, Map<Integer, FoodItem> foods, ZoneId zone) {
         ActivityChartData result = new ActivityChartData(false);
@@ -87,22 +81,15 @@ final class ActivityChartData {
         return result;
     }
 
-    static ActivityChartData weights(List<WeightParameterResponse> rows, TimePeriod period) {
-        return weights(rows, null, period == TimePeriod.DAY);
-    }
-
     static ActivityChartData weights(List<WeightParameterResponse> rows, ChartDateRange range) {
-        return weights(rows, range, range.singleDay());
-    }
-
-    private static ActivityChartData weights(List<WeightParameterResponse> rows, ChartDateRange range, boolean singleDay) {
+        boolean singleDay = range.singleDay();
         ActivityChartData result = new ActivityChartData(true);
         List<WeightParameterResponse> sorted = new ArrayList<>(rows);
         sorted.sort(Comparator.comparing(row -> ApiDateTime.parse(row.datetime)));
         for (WeightParameterResponse row : sorted) {
-            if (range != null && !range.contains(row.datetime, ZoneId.systemDefault())) continue;
+            if (!range.contains(row.datetime)) continue;
             Point point = new Point(ApiDateTime.format(row.datetime,
-                    singleDay ? "HH:mm" : "dd.MM HH:mm"), row.datetime);
+                    singleDay ? "HH:mm" : "dd.MM HH:mm", range.zone), row.datetime);
             point.weight = row.weight;
             result.points.add(point);
         }

@@ -20,6 +20,9 @@ import java.util.List;
 
 final class WatchHeartChart {
     static void draw(LineChart chart, TextView placeholder, TextView details, WatchHeartSummary summary, boolean singleDay) {
+        draw(chart, placeholder, details, summary, singleDay, java.time.ZoneId.systemDefault());
+    }
+    static void draw(LineChart chart, TextView placeholder, TextView details, WatchHeartSummary summary, boolean singleDay, java.time.ZoneId zone) {
         com.example.myhealth.ui.ChartAppearance.apply(chart);
         chart.clear();
         if (summary.getPoints().isEmpty()) {
@@ -58,7 +61,7 @@ final class WatchHeartChart {
         axis.setAvoidFirstLastClipping(true);
         axis.setValueFormatter(new ValueFormatter() {
             @Override public String getFormattedValue(float value) {
-                return format(summary.getFromMs() + (long) (value * 60000), singleDay ? "HH:mm" : "dd.MM");
+                return format(summary.getFromMs() + (long) (value * 60000), singleDay ? "HH:mm" : "dd.MM", zone);
             }
         });
         details.setText(R.string.watch_heart_tap_hint);
@@ -66,12 +69,12 @@ final class WatchHeartChart {
             @Override public void onValueSelected(Entry entry, Highlight highlight) {
                 WatchHeartPoint point = (WatchHeartPoint) entry.getData();
                 details.setText(chart.getContext().getString(R.string.watch_heart_details,
-                        format(point.getFirstSampleMs(), "dd.MM HH:mm"), format(point.getLastSampleMs(), "dd.MM HH:mm"),
+                        format(point.getFirstSampleMs(), "dd.MM HH:mm", zone), format(point.getLastSampleMs(), "dd.MM HH:mm", zone),
                         point.getAverage(), point.getMinimum(), point.getMaximum()));
             }
             @Override public void onNothingSelected() { details.setText(R.string.watch_heart_tap_hint); }
         });
         chart.notifyDataSetChanged(); chart.fitScreen(); chart.invalidate();
     }
-    private static String format(long millis, String pattern) { return ApiDateTime.format(Instant.ofEpochMilli(millis).toString(), pattern); }
+    private static String format(long millis, String pattern, java.time.ZoneId zone) { return ApiDateTime.format(Instant.ofEpochMilli(millis).toString(), pattern, zone); }
 }

@@ -84,7 +84,7 @@ final class ActivityChartLoader {
             });
         }
         void energy() {
-            fetch(api.getActivitySummary(start.toString(), end.toString(), ZoneId.systemDefault().getId(),
+            fetch(api.getActivitySummary(start.toString(), end.toString(), range.zone.getId(),
                     session == null ? null : new com.example.myhealth.network.SessionScope(session)), body -> {
                 energySummary = body; sessionsReady = true; finishCalories();
             });
@@ -143,8 +143,8 @@ final class ActivityChartLoader {
             if (!active() || !sessionsReady || !mealsReady) return;
             for (FoodIntakeItem meal : meals) if (!foods.containsKey(meal.getFoodId())) return;
             ActivityChartData data = legacySessions
-                    ? ActivityChartData.calories(start, end, sessions, meals, foods, ZoneId.systemDefault())
-                    : ActivityChartData.caloriesWithSummary(start, end, energySummary, meals, foods, ZoneId.systemDefault());
+                    ? ActivityChartData.calories(start, end, sessions, meals, foods, range.zone)
+                    : ActivityChartData.caloriesWithSummary(start, end, energySummary, meals, foods, range.zone);
             stopped = true;
             listener.loaded(data);
         }

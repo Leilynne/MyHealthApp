@@ -16,6 +16,8 @@ import java.util.List;
 public class HeartDiaryAdapter extends RecyclerView.Adapter<HeartDiaryAdapter.ViewHolder> {
 
     private final List<HeartParameterDto> data;
+    private java.time.ZoneId zone = java.time.ZoneId.systemDefault();
+    public void setZone(java.time.ZoneId zone) { this.zone = zone; }
     private final java.util.function.Consumer<HeartParameterDto> delete;
     private final java.util.function.IntPredicate pending;
 
@@ -37,10 +39,10 @@ public class HeartDiaryAdapter extends RecyclerView.Adapter<HeartDiaryAdapter.Vi
         HeartParameterDto item = data.get(position);
         View button=holder.itemView.findViewById(R.id.deleteMeasurement);
         button.setEnabled(item.id>0&&!pending.test(item.id));
-        button.setContentDescription(button.getContext().getString(R.string.measurement_delete,ApiDateTime.format(item.datetime,"dd.MM.yyyy HH:mm")));
+        button.setContentDescription(button.getContext().getString(R.string.measurement_delete,ApiDateTime.format(item.datetime,"dd.MM.yyyy HH:mm", zone)));
         button.setOnClickListener(v->delete.accept(item));
-        holder.timeText.setText(ApiDateTime.format(item.datetime, "HH:mm"));
-        holder.dateText.setText(ApiDateTime.format(item.datetime, "dd.MM.yyyy"));
+        holder.timeText.setText(ApiDateTime.format(item.datetime, "HH:mm", zone));
+        holder.dateText.setText(ApiDateTime.format(item.datetime, "dd.MM.yyyy", zone));
         holder.systolaText.setText(String.valueOf(item.systola));
         holder.dyastolaText.setText(String.valueOf(item.diastola));
         holder.heartbeatText.setText(String.valueOf(item.heartbeat));

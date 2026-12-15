@@ -47,6 +47,7 @@ Debug APK подходит для локальной установки. Под�
 - `health/` — Health Connect и синхронизация данных устройства.
 - `app/src/test/`, `app/src/androidTest/` — JVM- и инструментальные тесты.
 - [Health Connect](docs/health-connect.md), [обновление клиента](docs/client-upgrade.md).
+- [Календарные дни и часовые пояса](docs/calendar-days.md).
 
 API-время измерений преобразуется в часовой пояс устройства через `ApiDateTime`.
 Даты питания и рождения остаются календарными датами без перевода часового пояса.
