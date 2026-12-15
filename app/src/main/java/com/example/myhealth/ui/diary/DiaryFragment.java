@@ -376,7 +376,7 @@ public class DiaryFragment extends Fragment {
             summary.setText(hasFailure ? R.string.nutrition_meal_unavailable : R.string.nutrition_meal_loading);
         } else {
             summary.setText(getString(R.string.nutrition_page_summary,getString(R.string.nutrition_meal_summary,
-                    NutritionTotals.number(totals.calories), NutritionTotals.number(totals.proteins),
+                    NutritionTotals.calories(totals.calories), NutritionTotals.number(totals.proteins),
                     NutritionTotals.number(totals.fats), NutritionTotals.number(totals.carbohydrates))));
         }
     }

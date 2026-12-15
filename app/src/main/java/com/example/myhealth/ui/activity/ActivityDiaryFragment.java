@@ -131,7 +131,7 @@ public final class ActivityDiaryFragment extends Fragment {
             ((TextView)holder.itemView.findViewById(R.id.activityEntryDuration)).setText(getString(R.string.activity_diary_duration, DecimalInput.formatRounded(item.durationSeconds / 60.0)));
             TextView calories = holder.itemView.findViewById(R.id.activityEntryCalories);
             calories.setVisibility(item.calories == null ? View.GONE : View.VISIBLE);
-            if (item.calories != null) calories.setText(getString(R.string.activity_diary_kcal, DecimalInput.formatRounded(item.calories)));
+            if (item.calories != null) calories.setText(getString(R.string.activity_diary_kcal, DecimalInput.formatCalories(item.calories)));
             ((TextView)holder.itemView.findViewById(R.id.activityEntrySource)).setText("watch".equals(item.source) ? R.string.activity_diary_watch : R.string.activity_diary_manual);
             View button = holder.itemView.findViewById(R.id.deleteActivityEntry);
             button.setEnabled(!deleting && !busy); button.setOnClickListener(v -> remove(item));

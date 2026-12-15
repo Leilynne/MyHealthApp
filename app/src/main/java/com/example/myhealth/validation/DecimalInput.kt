@@ -1,6 +1,7 @@
 package com.example.myhealth.validation
 
 import java.math.BigDecimal
+import java.math.RoundingMode
 import java.text.NumberFormat
 import java.util.Locale
 
@@ -34,6 +35,15 @@ object DecimalInput {
         NumberFormat.getNumberInstance(locale).apply {
             maximumFractionDigits = 1
             minimumFractionDigits = 0
+        }.format(value)
+
+    /** Calories are whole numbers in the UI, including half values rounded up. */
+    @JvmStatic
+    @JvmOverloads
+    fun formatCalories(value: Double, locale: Locale = Locale.getDefault()): String =
+        NumberFormat.getNumberInstance(locale).apply {
+            maximumFractionDigits = 0
+            roundingMode = RoundingMode.HALF_UP
         }.format(value)
 
     @JvmStatic

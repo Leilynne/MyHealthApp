@@ -36,4 +36,13 @@ class DecimalInputTest {
         assertEquals("123.456789", DecimalInput.format(123.456789))
     }
 
+    @Test fun displaysCaloriesAsWholeNumbersAndRoundsHalvesUp() {
+        assertEquals("1098", DecimalInput.formatCalories(1098.070596, java.util.Locale.US).replace(",", ""))
+        assertEquals("1099", DecimalInput.formatCalories(1098.5, java.util.Locale.US).replace(",", ""))
+        assertEquals("3", DecimalInput.formatCalories(2.5, java.util.Locale.US))
+        assertEquals("3", DecimalInput.formatCalories(2.5, java.util.Locale.forLanguageTag("ru")))
+        assertEquals("0", DecimalInput.formatCalories(0.1, java.util.Locale.US))
+        assertEquals("2.5", DecimalInput.format(2.5))
+    }
+
 }

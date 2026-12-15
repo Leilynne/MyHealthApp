@@ -42,6 +42,10 @@ final class NutritionTotals {
         return new NutritionTotals(calories, proteins, fats, carbohydrates);
     }
 
+    static String calories(double value) {
+        return DecimalInput.formatCalories(value);
+    }
+
     static String number(double value) {
         return DecimalInput.formatRounded(value);
     }

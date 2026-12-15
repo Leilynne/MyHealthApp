@@ -14,6 +14,7 @@ import androidx.health.connect.client.permission.HealthPermission
 import androidx.health.connect.client.records.ExerciseSessionRecord
 import androidx.lifecycle.lifecycleScope
 import com.example.myhealth.R
+import com.example.myhealth.validation.DecimalInput
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.*
 import java.text.NumberFormat
@@ -202,7 +203,10 @@ class HealthConnectActivity : AppCompatActivity() {
         fun value(kind: String, number: Number?, kcal: Boolean = false): String = when {
             kind !in allowed -> getString(R.string.hc_denied)
             number == null -> getString(R.string.hc_empty)
-            kcal -> getString(R.string.hc_kcal, numbers.format(number))
+            kcal -> getString(
+                R.string.hc_kcal,
+                DecimalInput.formatCalories(number.toDouble(), resources.configuration.locales[0])
+            )
             else -> numbers.format(number)
         }
         text(R.id.healthSteps, getString(R.string.hc_steps, value("steps", day?.steps)))

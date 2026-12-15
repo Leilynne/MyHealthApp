@@ -221,7 +221,7 @@ public class ActivityFragment extends Fragment {
                     retrofit2.Call<TodayTotalResponse> old = ApiClient.getApiService().getTodayTotal("Bearer " + token); todayRequest = old;
                     old.enqueue(new retrofit2.Callback<TodayTotalResponse>() {
                         @Override public void onResponse(retrofit2.Call<TodayTotalResponse> c, retrofit2.Response<TodayTotalResponse> r) {
-                            if (current() && c == todayRequest && r.isSuccessful() && r.body() != null) { binding.activityEnergyTitle.setText(R.string.activity_energy_manual); binding.ViewTotalCalory.setText(DecimalInput.formatRounded(r.body().totalTodayKcal)); }
+                            if (current() && c == todayRequest && r.isSuccessful() && r.body() != null) { binding.activityEnergyTitle.setText(R.string.activity_energy_manual); binding.ViewTotalCalory.setText(DecimalInput.formatCalories(r.body().totalTodayKcal)); }
                         }
                         @Override public void onFailure(retrofit2.Call<TodayTotalResponse> c, Throwable e) {}
                     }); return;
@@ -231,7 +231,7 @@ public class ActivityFragment extends Fragment {
                     com.example.myhealth.health.ActivitySummaryDay value = body.getDays().get(0);
                     if (value != null && day.equals(value.getDate()) && value.getTotalKcal() != null && Double.isFinite(value.getTotalKcal())) {
                         binding.activityEnergyTitle.setText(value.getHasWatchData() ? R.string.activity_energy_total : R.string.activity_energy_manual);
-                        binding.ViewTotalCalory.setText(DecimalInput.formatRounded(value.getTotalKcal()));
+                        binding.ViewTotalCalory.setText(DecimalInput.formatCalories(value.getTotalKcal()));
                     }
                 }
             }
@@ -321,6 +321,12 @@ public class ActivityFragment extends Fragment {
         xAxis.setLabelRotationAngle(-45f);
         xAxis.setDrawLabels(true);
         xAxis.setLabelCount(Math.min(5, Math.max(2, labels.size())), false);
+        binding.barChart.getAxisLeft().setGranularity(1f);
+        binding.barChart.getAxisLeft().setValueFormatter(new ValueFormatter() {
+            @Override public String getFormattedValue(float value) {
+                return DecimalInput.formatCalories(value);
+            }
+        });
         binding.barChart.getAxisLeft().setAxisMinimum(0);
         binding.barChart.getAxisLeft().setAxisMaximum(Math.max(1, maxY * 1.15f));
         binding.barChart.notifyDataSetChanged();
@@ -338,7 +344,7 @@ public class ActivityFragment extends Fragment {
                                 ApiDateTime.format(point.datetime, "dd.MM.yyyy HH:mm"), DecimalInput.format(point.weight))
                         : getString(point.manualOnly ? R.string.activity_chart_manual_calorie_details : R.string.activity_chart_calorie_details,
                                 java.time.LocalDate.parse(point.datetime).format(java.time.format.DateTimeFormatter.ofPattern("dd.MM.yyyy")),
-                                point.spentKnown ? DecimalInput.formatRounded(point.spent) : getString(R.string.activity_missing_energy), DecimalInput.formatRounded(point.consumed)));
+                                point.spentKnown ? DecimalInput.formatCalories(point.spent) : getString(R.string.activity_missing_energy), DecimalInput.formatCalories(point.consumed)));
             }
             @Override public void onNothingSelected() {
                 if (binding != null) binding.activityChartDetails.setText(R.string.activity_chart_tap_hint);
