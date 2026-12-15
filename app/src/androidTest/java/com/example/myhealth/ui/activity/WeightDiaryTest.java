@@ -12,7 +12,7 @@ import androidx.test.platform.app.InstrumentationRegistry;
 import com.example.myhealth.R;
 import com.example.myhealth.network.ApiClient;
 import com.example.myhealth.network.ApiService;
-import com.example.myhealth.ui.registration.RegisterActivity;
+import com.example.myhealth.testing.DiaryTestHostActivity;
 import org.junit.*;
 import org.junit.runner.RunWith;
 import java.lang.reflect.Field;
@@ -65,41 +65,49 @@ public class WeightDiaryTest {
     }
 
     @Test public void retriesFailureLoadsFractionalWeightAndReloadsAfterRecreation() {
-        try (ActivityScenario<RegisterActivity> scenario = ActivityScenario.launch(RegisterActivity.class)) {
+        try (ActivityScenario<DiaryTestHostActivity> scenario = ActivityScenario.launch(DiaryTestHostActivity.class)) {
             scenario.onActivity(activity -> {
-                ((ViewGroup) activity.findViewById(android.R.id.content)).removeAllViews();
+                ((ViewGroup) activity.findViewById(R.id.diaryTestContainer)).removeAllViews();
                 activity.getSupportFragmentManager().beginTransaction()
-                        .replace(android.R.id.content, new WeightDiaryFragment()).commitNow();
+                        .replace(R.id.diaryTestContainer, new WeightDiaryFragment()).commitNow();
             });
-            await(() -> visible(scenario, R.id.retryWeightDiary));
+            await(() -> visible(scenario, R.id.pageRetry));
             assertNull(period);
             assertNull(authorization); // The fixture replaces ApiClient including its session interceptor.
             fail = false;
-            scenario.onActivity(activity -> activity.findViewById(R.id.retryWeightDiary).performClick());
+            scenario.onActivity(activity -> activity.findViewById(R.id.pageRetry).performClick());
             await(() -> visible(scenario, R.id.weightDiaryValue));
             scenario.onActivity(activity -> {
                 assertEquals("72.5", ((TextView) activity.findViewById(R.id.weightDiaryValue)).getText().toString());
                 assertTrue(activity.findViewById(R.id.exportWeightPdf).isEnabled());
+                android.view.View toolbar = activity.findViewById(androidx.appcompat.R.id.action_bar);
+                android.view.View periodButton = activity.findViewById(R.id.diaryDateRange);
+                int[] bar = new int[2], button = new int[2];
+                toolbar.getLocationOnScreen(bar);
+                periodButton.getLocationOnScreen(button);
+                assertTrue("The test host must keep diary buttons below the app bar",
+                        button[1] >= bar[1] + toolbar.getHeight());
+
             });
             empty = true;
             scenario.recreate();
             await(() -> {
                 boolean[] empty = {false};
-                scenario.onActivity(activity -> empty[0] = activity.getString(R.string.weight_diary_empty).equals(
-                        ((TextView) activity.findViewById(R.id.weightDiaryStatus)).getText().toString()));
+                scenario.onActivity(activity -> empty[0] = activity.getString(R.string.page_empty).equals(
+                        ((TextView) activity.findViewById(R.id.pageStatus)).getText().toString()));
                 return empty[0];
             });
             scenario.onActivity(activity -> {
                 assertTrue(activity.findViewById(R.id.exportWeightPdf).isEnabled());
-                assertEquals(activity.getString(R.string.weight_diary_empty),
-                        ((TextView) activity.findViewById(R.id.weightDiaryStatus)).getText().toString());
+                assertEquals(activity.getString(R.string.page_empty),
+                        ((TextView) activity.findViewById(R.id.pageStatus)).getText().toString());
                 assertEquals(0, ((RecyclerView) activity.findViewById(R.id.weightDiaryRecyclerView)).getAdapter().getItemCount());
             });
 
         }
     }
 
-    private boolean visible(ActivityScenario<RegisterActivity> scenario, int id) {
+    private boolean visible(ActivityScenario<DiaryTestHostActivity> scenario, int id) {
         boolean[] result = {false};
         scenario.onActivity(activity -> {
             View view = activity.findViewById(id);

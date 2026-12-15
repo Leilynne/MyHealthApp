@@ -12,7 +12,6 @@ import com.example.myhealth.databinding.FragmentActivityDiaryBinding;
 import com.example.myhealth.network.ApiClient;
 import com.example.myhealth.network.ApiService;
 import com.example.myhealth.network.SessionScope;
-import com.example.myhealth.ui.export.DiaryPeriodControl;
 import com.example.myhealth.validation.DecimalInput;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import java.time.Instant;
@@ -24,7 +23,8 @@ import retrofit2.*;
 /** One account-scoped diary for manual activities and imported workouts. */
 public final class ActivityDiaryFragment extends Fragment {
     private FragmentActivityDiaryBinding binding;
-    private DiaryPeriodControl period;
+    private final com.example.myhealth.ui.export.DiaryExportControl exportControl =
+            new com.example.myhealth.ui.export.DiaryExportControl(this, "activity", R.id.activityDiaryPeriod);
     private ApiService api;
     private final List<ActivityDiaryPage.Item> rows = new ArrayList<>();
     private final Rows adapter = new Rows();
@@ -39,7 +39,7 @@ public final class ActivityDiaryFragment extends Fragment {
         binding = FragmentActivityDiaryBinding.inflate(inflater, parent, false);
         api = ApiClient.getApiService();
         page = state == null ? 1 : state.getInt("page", 1);
-        period = new DiaryPeriodControl(this, binding.activityDiaryPeriod, state, () -> { page = 1; load(); });
+        exportControl.attach(binding.getRoot(), R.id.exportActivityPdf, state, () -> { page = 1; load(); });
         binding.activityDiaryList.setLayoutManager(new LinearLayoutManager(requireContext()));
         binding.activityDiaryList.setAdapter(adapter);
         binding.activityDiaryPrevious.setOnClickListener(v -> { if (!busy && page > 1) { page--; load(); } });
@@ -50,11 +50,11 @@ public final class ActivityDiaryFragment extends Fragment {
     }
     @Override public void onViewCreated(@NonNull View view, Bundle state) {
         super.onViewCreated(view, state);
-        period.reconnect();
+        exportControl.observe();
     }
     @Override public void onSaveInstanceState(@NonNull Bundle out) {
         super.onSaveInstanceState(out); out.putInt("page", page);
-        if (period != null) out.putBundle(DiaryPeriodControl.RANGE, period.save());
+        exportControl.save(out);
     }
     private String session() { return requireContext().getSharedPreferences("MyHealthPrefs", 0).getString("health_session_id", null); }
     private boolean current(int id, String owner) { return binding != null && id == generation && Objects.equals(owner, session()); }
@@ -75,7 +75,7 @@ public final class ActivityDiaryFragment extends Fragment {
         if (request != null) request.cancel();
         int id = ++generation; String owner = session();
         if (owner == null) { failed(401); return; }
-        Bundle dates = period.snapshot(); viewingZone = ZoneId.of(dates.getString("zone")); busy = true; rows.clear(); adapter.notifyDataSetChanged(); controls();
+        Bundle dates = exportControl.snapshot(); viewingZone = ZoneId.of(dates.getString("zone")); busy = true; rows.clear(); adapter.notifyDataSetChanged(); controls();
         binding.activityDiaryStatus.setText(R.string.page_loading);
         binding.activityDiaryRetry.setVisibility(View.GONE);
         request = api.getActivityDiary(dates.getString("from"), dates.getString("to"), viewingZone.getId(), page, SIZE, new SessionScope(owner));
@@ -121,7 +121,7 @@ public final class ActivityDiaryFragment extends Fragment {
     private void deleteFailed() { controls(); binding.activityDiaryStatus.setText(R.string.diary_delete_failed); }
     @Override public void onDestroyView() {
         generation++; if (request != null) request.cancel(); if (deletion != null) deletion.cancel();
-        binding = null; super.onDestroyView();
+        exportControl.destroyView(); binding = null; super.onDestroyView();
     }
     private final class Rows extends RecyclerView.Adapter<Rows.Holder> {
         @NonNull @Override public Holder onCreateViewHolder(@NonNull ViewGroup parent, int type) {

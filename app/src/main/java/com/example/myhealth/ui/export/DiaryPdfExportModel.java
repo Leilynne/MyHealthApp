@@ -32,7 +32,7 @@ public final class DiaryPdfExportModel extends AndroidViewModel {
     }
     private final MutableLiveData<State> state = new MutableLiveData<>(new State(false, 0, 0, 0));
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
-    private volatile PagedExportRows<?> reader;
+    private volatile ExportRows<?> reader;
     private volatile boolean cleared;
     private Bundle job;
     public DiaryPdfExportModel(@NonNull Application application) {
@@ -54,14 +54,17 @@ public final class DiaryPdfExportModel extends AndroidViewModel {
     }
     public void restoreJob(Bundle saved) {
         if (saved != null && job == null)
-            start(saved.getBoolean("heart"), Uri.parse(saved.getString("uri")),
+            start(saved.getString("kind", saved.getBoolean("heart") ? "heart" : "weight"), Uri.parse(saved.getString("uri")),
                     saved.getBundle("range"));
     }
     public void start(boolean heart, Uri uri, Bundle range) {
+        start(heart ? "heart" : "weight", uri, range);
+    }
+    public void start(String kind, Uri uri, Bundle range) {
         if (busy() || cleared)
             return;
         job = new Bundle();
-        job.putBoolean("heart", heart);
+        job.putString("kind", kind);
         job.putString("uri", uri.toString());
         job.putBundle("range", new Bundle(range));
         try {
@@ -71,9 +74,9 @@ public final class DiaryPdfExportModel extends AndroidViewModel {
         }
         state.setValue(new State(true, 0, 0, 0));
         Bundle snapshot = new Bundle(range);
-        worker.submit(() -> export(heart, uri, snapshot));
+        worker.submit(() -> export(kind, uri, snapshot));
     }
-    private void export(boolean heart, Uri uri, Bundle snapshot) {
+    private void export(String kind, Uri uri, Bundle snapshot) {
         File temporary = null;
         try {
             Map<String, String> filters = Map.of("datetimeFrom", snapshot.getString("datetimeFrom"),
@@ -83,7 +86,19 @@ public final class DiaryPdfExportModel extends AndroidViewModel {
             ZoneId zone = ZoneId.of(snapshot.getString("zone"));
             temporary =
                     File.createTempFile("diary-export-", ".pdf", getApplication().getCacheDir());
-            if (heart) {
+            if ("activity".equals(kind)) {
+                ActivityExportRows rows = new ActivityExportRows(getApplication(), snapshot, this::progress);
+                reader = rows;
+                rows.prepare();
+                if (rows.size() == 0) {
+                    finish(R.string.export_empty);
+                    return;
+                }
+                try (OutputStream output = new FileOutputStream(temporary)) {
+                    com.example.myhealth.ui.activity.ActivityDiaryPdfExporter.write(
+                            getApplication(), rows, range, zone, output);
+                }
+            } else if ("heart".equals(kind)) {
                 PagedExportRows<HeartParameterDto> rows =
                         new PagedExportRows<>(ApiClient.getApiService(), "heart-parameters",
                                 HeartParameterDto.class, filters, this::progress);
@@ -149,7 +164,7 @@ public final class DiaryPdfExportModel extends AndroidViewModel {
     @Override
     protected void onCleared() {
         cleared = true;
-        PagedExportRows<?> current = reader;
+        ExportRows<?> current = reader;
         if (current != null)
             current.cancel();
         worker.shutdownNow();

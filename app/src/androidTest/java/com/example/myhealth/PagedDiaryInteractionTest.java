@@ -14,7 +14,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4;
 import com.example.myhealth.network.*;
 import com.example.myhealth.ui.activity.WeightDiaryFragment;
 import com.example.myhealth.ui.heart.HeartDiaryFragment;
-import com.example.myhealth.ui.registration.RegisterActivity;
+import com.example.myhealth.testing.DiaryTestHostActivity;
 import com.google.gson.*;
 import java.lang.reflect.Field;
 import java.util.*;
@@ -110,13 +110,13 @@ public class PagedDiaryInteractionTest {
         check(new HeartDiaryFragment(), R.id.heartDiaryRecyclerView);
     }
     private void check(Fragment fragment, int listId) {
-        try (ActivityScenario<RegisterActivity> scenario =
-                        ActivityScenario.launch(RegisterActivity.class)) {
+        try (ActivityScenario<DiaryTestHostActivity> scenario =
+                        ActivityScenario.launch(DiaryTestHostActivity.class)) {
             scenario.onActivity(activity -> {
-                ((ViewGroup) activity.findViewById(android.R.id.content)).removeAllViews();
+                ((ViewGroup) activity.findViewById(R.id.diaryTestContainer)).removeAllViews();
                 activity.getSupportFragmentManager()
                         .beginTransaction()
-                        .replace(android.R.id.content, fragment)
+                        .replace(R.id.diaryTestContainer, fragment)
                         .commitNow();
             });
             await(() -> count(scenario, listId) == 30);
@@ -146,7 +146,7 @@ public class PagedDiaryInteractionTest {
     private int deletes() {
         return (int) requests.stream().filter(r -> r.method().equals("DELETE")).count();
     }
-    private int count(ActivityScenario<RegisterActivity> scenario, int id) {
+    private int count(ActivityScenario<DiaryTestHostActivity> scenario, int id) {
         int[] result = {-1};
         scenario.onActivity(a -> {
             RecyclerView list = a.findViewById(id);
@@ -155,7 +155,7 @@ public class PagedDiaryInteractionTest {
         });
         return result[0];
     }
-    private boolean deleteEnabled(ActivityScenario<RegisterActivity> scenario) {
+    private boolean deleteEnabled(ActivityScenario<DiaryTestHostActivity> scenario) {
         boolean[] result = {false};
         scenario.onActivity(a -> {
             View v = a.findViewById(R.id.deleteMeasurement);

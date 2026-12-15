@@ -9,7 +9,7 @@ import retrofit2.Call;
 import retrofit2.Response;
 
 /** Runs on an export worker, retaining only one API page and the IDs already seen. */
-public final class PagedExportRows<T> implements PdfRows<T> {
+public final class PagedExportRows<T> implements ExportRows<T> {
     private final ApiService api;
     private final String collection;
     private final Class<T> type;

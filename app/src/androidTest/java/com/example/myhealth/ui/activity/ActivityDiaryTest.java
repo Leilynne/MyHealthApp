@@ -12,7 +12,7 @@ import com.example.myhealth.R;
 import com.example.myhealth.network.ApiClient;
 import com.example.myhealth.network.ApiService;
 import com.example.myhealth.network.SessionScope;
-import com.example.myhealth.ui.registration.RegisterActivity;
+import com.example.myhealth.testing.DiaryTestHostActivity;
 import java.lang.reflect.Field;
 import java.time.LocalDate;
 import java.time.ZoneId;
@@ -26,6 +26,7 @@ import retrofit2.converter.gson.GsonConverterFactory;
 import static org.junit.Assert.*;
 import static androidx.test.espresso.Espresso.onView;
 import static androidx.test.espresso.matcher.ViewMatchers.withId;
+import static androidx.test.espresso.matcher.RootMatchers.isDialog;
 import static androidx.test.espresso.action.ViewActions.click;
 
 /** All HTTP traffic is intercepted. No production account or server records are changed. */
@@ -69,10 +70,10 @@ public class ActivityDiaryTest {
         if(owner==null)edit.remove("health_session_id");else edit.putString("health_session_id",owner);edit.commit();
     }
     @Test public void diaryShowsNullCaloriesWithoutZeroAndDeletesOnlyTheSelectedSource() {
-        try(ActivityScenario<RegisterActivity> scenario = ActivityScenario.launch(RegisterActivity.class)) {
+        try(ActivityScenario<DiaryTestHostActivity> scenario = ActivityScenario.launch(DiaryTestHostActivity.class)) {
             scenario.onActivity(activity -> {
-                ((ViewGroup)activity.findViewById(android.R.id.content)).removeAllViews();
-                activity.getSupportFragmentManager().beginTransaction().replace(android.R.id.content,new ActivityDiaryFragment()).commitNow();
+                ((ViewGroup)activity.findViewById(R.id.diaryTestContainer)).removeAllViews();
+                activity.getSupportFragmentManager().beginTransaction().replace(R.id.diaryTestContainer,new ActivityDiaryFragment()).commitNow();
             });
             await(() -> ready(scenario,2));
             scenario.onActivity(activity -> {
@@ -83,11 +84,11 @@ public class ActivityDiaryTest {
                 assertEquals(View.VISIBLE,manual.findViewById(R.id.activityEntryCalories).getVisibility());
                 watch.findViewById(R.id.deleteActivityEntry).performClick();
             });
-            onView(withId(android.R.id.button1)).perform(click());
+            onView(withId(android.R.id.button1)).inRoot(isDialog()).perform(click());
             await(() -> ready(scenario,1)); assertTrue(deleted.get());
         }
     }
-    private boolean ready(ActivityScenario<RegisterActivity> scenario,int count) {
+    private boolean ready(ActivityScenario<DiaryTestHostActivity> scenario,int count) {
         boolean[] ready={false};scenario.onActivity(activity -> {
             RecyclerView list=activity.findViewById(R.id.activityDiaryList);
             ready[0]=list!=null&&list.getAdapter().getItemCount()==count&&list.findViewHolderForAdapterPosition(count-1)!=null;
