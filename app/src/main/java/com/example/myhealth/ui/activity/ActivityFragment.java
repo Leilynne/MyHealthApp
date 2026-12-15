@@ -127,16 +127,15 @@ public class ActivityFragment extends Fragment {
         });
 
         setupChartControls(savedInstanceState);
-
-        viewModel.getTotalTodayKcal().observe(getViewLifecycleOwner(), kcal -> {
-            if (kcal != null) {
-                binding.ViewTotalCalory.setText(String.valueOf(kcal));
-            } else {
-                binding.ViewTotalCalory.setText("0");
-            }
+        binding.toActivityDiary.setOnClickListener(v -> {
+            Bundle args = new Bundle();
+            Bundle dates = new Bundle(); dates.putString("from", periodControl.range().from.toString()); dates.putString("to", periodControl.range().to.toString());
+            args.putBundle(com.example.myhealth.ui.export.DiaryPeriodControl.RANGE, dates);
+            androidx.navigation.Navigation.findNavController(requireActivity(), R.id.nav_host_fragment_activity_main)
+                    .navigate(R.id.fragment_activity_diary, args);
         });
 
-        viewModel.loadTotalTodayKcal();
+
 
 
         binding.myWeightEdit.addTextChangedListener(new TextWatcher() {
@@ -175,6 +174,7 @@ public class ActivityFragment extends Fragment {
         periodControl.reconnectPicker();
     }
 
+
     private void setupChartControls(Bundle state) {
         ArrayAdapter<String> modes = new ArrayAdapter<>(requireContext(), android.R.layout.simple_spinner_item,
                 new String[]{getString(R.string.activity_chart_mode), getString(R.string.activity_chart_weight)});
@@ -192,6 +192,51 @@ public class ActivityFragment extends Fragment {
         };
         binding.activityParameterEnum.setOnItemSelectedListener(listener);
         binding.retryActivityChart.setOnClickListener(v -> reloadChart());
+    }
+
+    @Override public void onResume() {
+        super.onResume();
+        if (binding != null && chartLoader != null && periodControl != null) { reloadChart(); refreshTodayEnergy(); }
+    }
+
+    private retrofit2.Call<?> todayRequest;
+    private void refreshTodayEnergy() {
+        if (binding == null) return;
+        if (todayRequest != null) todayRequest.cancel();
+        String owner = requireContext().getSharedPreferences("MyHealthPrefs", 0).getString("health_session_id", null);
+        String day = java.time.LocalDate.now().toString();
+        binding.activityEnergyTitle.setText(R.string.activity_energy_total);
+        binding.ViewTotalCalory.setText("—");
+        retrofit2.Call<com.example.myhealth.health.ActivitySummary> call = ApiClient.getApiService().getActivitySummary(day, day,
+                java.time.ZoneId.systemDefault().getId(), owner == null ? null : new com.example.myhealth.network.SessionScope(owner));
+        todayRequest = call;
+        call.enqueue(new retrofit2.Callback<com.example.myhealth.health.ActivitySummary>() {
+            private boolean current() { return binding != null && java.util.Objects.equals(owner,
+                    requireContext().getSharedPreferences("MyHealthPrefs", 0).getString("health_session_id", null)); }
+            @Override public void onResponse(retrofit2.Call<com.example.myhealth.health.ActivitySummary> request,
+                    retrofit2.Response<com.example.myhealth.health.ActivitySummary> response) {
+                if (!current() || request != todayRequest) return;
+                if (response.code() == 404) {
+                    String token = requireContext().getSharedPreferences("MyHealthPrefs", 0).getString("auth_token", "");
+                    retrofit2.Call<TodayTotalResponse> old = ApiClient.getApiService().getTodayTotal("Bearer " + token); todayRequest = old;
+                    old.enqueue(new retrofit2.Callback<TodayTotalResponse>() {
+                        @Override public void onResponse(retrofit2.Call<TodayTotalResponse> c, retrofit2.Response<TodayTotalResponse> r) {
+                            if (current() && c == todayRequest && r.isSuccessful() && r.body() != null) { binding.activityEnergyTitle.setText(R.string.activity_energy_manual); binding.ViewTotalCalory.setText(DecimalInput.formatCalories(r.body().totalTodayKcal)); }
+                        }
+                        @Override public void onFailure(retrofit2.Call<TodayTotalResponse> c, Throwable e) {}
+                    }); return;
+                }
+                com.example.myhealth.health.ActivitySummary body = response.body();
+                if (response.isSuccessful() && body != null && body.getDays() != null && body.getDays().size() == 1) {
+                    com.example.myhealth.health.ActivitySummaryDay value = body.getDays().get(0);
+                    if (value != null && day.equals(value.getDate()) && value.getTotalKcal() != null && Double.isFinite(value.getTotalKcal())) {
+                        binding.activityEnergyTitle.setText(value.getHasWatchData() ? R.string.activity_energy_total : R.string.activity_energy_manual);
+                        binding.ViewTotalCalory.setText(DecimalInput.formatCalories(value.getTotalKcal()));
+                    }
+                }
+            }
+            @Override public void onFailure(retrofit2.Call<com.example.myhealth.health.ActivitySummary> c, Throwable e) {}
+        });
     }
 
     private void reloadChart() {
@@ -241,7 +286,7 @@ public class ActivityFragment extends Fragment {
             ActivityChartData.Point point = model.points.get(i);
             labels.add(point.label);
             float value = (float) (model.weightMode ? point.weight : point.spent);
-            first.add(new BarEntry(model.weightMode ? i : i - 0.18f, value, point));
+            if (model.weightMode || point.spentKnown) first.add(new BarEntry(model.weightMode ? i : i - 0.18f, value, point));
             maxY = Math.max(maxY, value);
             if (!model.weightMode) {
                 second.add(new BarEntry(i + 0.18f, (float) point.consumed, point));
@@ -276,6 +321,12 @@ public class ActivityFragment extends Fragment {
         xAxis.setLabelRotationAngle(-45f);
         xAxis.setDrawLabels(true);
         xAxis.setLabelCount(Math.min(5, Math.max(2, labels.size())), false);
+        binding.barChart.getAxisLeft().setGranularity(1f);
+        binding.barChart.getAxisLeft().setValueFormatter(new ValueFormatter() {
+            @Override public String getFormattedValue(float value) {
+                return DecimalInput.formatCalories(value);
+            }
+        });
         binding.barChart.getAxisLeft().setAxisMinimum(0);
         binding.barChart.getAxisLeft().setAxisMaximum(Math.max(1, maxY * 1.15f));
         binding.barChart.notifyDataSetChanged();
@@ -291,9 +342,9 @@ public class ActivityFragment extends Fragment {
                 binding.activityChartDetails.setText(model.weightMode
                         ? getString(R.string.activity_chart_weight_details,
                                 ApiDateTime.format(point.datetime, "dd.MM.yyyy HH:mm"), DecimalInput.format(point.weight))
-                        : getString(R.string.activity_chart_calorie_details,
+                        : getString(point.manualOnly ? R.string.activity_chart_manual_calorie_details : R.string.activity_chart_calorie_details,
                                 java.time.LocalDate.parse(point.datetime).format(java.time.format.DateTimeFormatter.ofPattern("dd.MM.yyyy")),
-                                DecimalInput.format(point.spent), DecimalInput.format(point.consumed)));
+                                point.spentKnown ? DecimalInput.formatCalories(point.spent) : getString(R.string.activity_missing_energy), DecimalInput.formatCalories(point.consumed)));
             }
             @Override public void onNothingSelected() {
                 if (binding != null) binding.activityChartDetails.setText(R.string.activity_chart_tap_hint);
@@ -378,6 +429,7 @@ public class ActivityFragment extends Fragment {
 
     @Override
     public void onDestroyView() {
+        if (todayRequest != null) todayRequest.cancel();
         if (chartLoader != null) chartLoader.cancel();
         chartLoader = null;
         super.onDestroyView();

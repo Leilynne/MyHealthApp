@@ -36,6 +36,24 @@ import retrofit2.http.Query;
 
 public interface ApiService {
     @Headers("Content-Type: application/json")
+    @POST("api/watch-activity/import")
+    Call<com.example.myhealth.health.WatchActivityReceipt> importWatchActivity(
+            @Body com.example.myhealth.health.WatchActivityBatch batch, @retrofit2.http.Tag SessionScope scope);
+
+    @GET("api/activity-summary")
+    Call<com.example.myhealth.health.ActivitySummary> getActivitySummary(
+            @Query("dateFrom") String from, @Query("dateTo") String to, @Query("timeZone") String zone,
+            @retrofit2.http.Tag SessionScope scope);
+
+    @GET("api/activity-diary")
+    Call<com.example.myhealth.ui.activity.ActivityDiaryPage> getActivityDiary(
+            @Query("dateFrom") String from, @Query("dateTo") String to, @Query("timeZone") String zone,
+            @Query("page") int page, @Query("itemsPerPage") int size, @retrofit2.http.Tag SessionScope scope);
+
+    @DELETE("api/activity-diary/{source}/{id}")
+    Call<Void> deleteActivity(@Path("source") String source, @Path("id") int id, @retrofit2.http.Tag SessionScope scope);
+
+    @Headers("Content-Type: application/json")
     @POST("api/watch-heart/import")
     Call<com.example.myhealth.health.WatchHeartReceipt> importWatchHeart(
             @Body com.example.myhealth.health.WatchHeartBatch batch,

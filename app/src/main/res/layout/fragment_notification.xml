@@ -9,17 +9,15 @@
         android:orientation="vertical" android:padding="@dimen/screen_padding"
         android:paddingBottom="32dp">
         <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-            style="@style/Text.MyHealth.Title" android:text="@string/ls" />
-        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
             style="@style/Text.MyHealth.Supporting" android:text="@string/medication_schedule_hint" />
         <TextView android:id="@+id/reminderStatus" android:layout_width="match_parent"
             android:layout_height="wrap_content" style="@style/Text.MyHealth.Supporting"
-            android:accessibilityLiveRegion="polite" />
+            android:accessibilityLiveRegion="polite" android:visibility="gone" />
         <com.google.android.material.button.MaterialButton android:id="@+id/reminderSettings"
             android:layout_width="match_parent" android:layout_height="wrap_content"
             style="@style/Widget.MyHealth.Button.Outlined"
             android:layout_marginTop="0dp" android:layout_marginBottom="16dp"
-            android:text="@string/medication_notification_settings" />
+            android:text="@string/medication_notification_settings" android:visibility="gone" />
         <ProgressBar android:id="@+id/medicineProgress" style="?android:attr/progressBarStyleHorizontal"
             android:layout_width="match_parent" android:layout_height="4dp" android:indeterminate="true" />
         <TextView android:id="@+id/medicineStatus" android:layout_width="match_parent"
@@ -29,7 +27,6 @@
             android:layout_width="match_parent" android:layout_height="wrap_content"
             style="@style/Widget.MyHealth.Button.Outlined" android:text="@string/retry_action"
             android:visibility="gone" />
-        <com.example.myhealth.ui.paging.PagingBar android:id="@+id/medicationPaging" android:layout_width="match_parent" android:layout_height="wrap_content" />
         <include android:id="@+id/morningCard" layout="@layout/view_medication_slot" />
         <include android:id="@+id/lunchCard" layout="@layout/view_medication_slot" />
         <include android:id="@+id/dinnerCard" layout="@layout/view_medication_slot" />

@@ -110,11 +110,9 @@ public class DiaryFragment extends Fragment {
         view.findViewById(R.id.btnAddDinner).setOnClickListener(v -> openAddMeal("dinner"));
         setupPeriodSpinner();
         updateDateControls();
-        com.example.myhealth.ui.paging.PagingBar bar=view.findViewById(R.id.diaryPaging);
-        pages=new com.example.myhealth.ui.paging.PagedCollection<>("food-intake",FoodIntakeItem.class,result->{
+        pages=com.example.myhealth.ui.paging.PagedCollection.allPages("food-intake",FoodIntakeItem.class,result->{
             int request=++foodRequest;
             for(Call<?> call:foodCalls)call.cancel();foodCalls.clear();
-            bar.render(result);
             diaryRetry.setVisibility(View.GONE);
             for(LinearLayout entries:new LinearLayout[]{mealEntriesMorning,mealEntriesLunch,mealEntriesDinner})entries.removeAllViews();
             if(result.loading){
@@ -129,7 +127,7 @@ public class DiaryFragment extends Fragment {
                 showEntries(mealEntriesDinner,tvDescriptionDinner,"dinner",result.rows);
                 loadMealNutrition(result.rows,token(),request);
             }
-        });bar.bind(pages);
+        });
         loadFoodIntake();
         loadNutrients();
         return view;
@@ -376,7 +374,7 @@ public class DiaryFragment extends Fragment {
             summary.setText(hasFailure ? R.string.nutrition_meal_unavailable : R.string.nutrition_meal_loading);
         } else {
             summary.setText(getString(R.string.nutrition_page_summary,getString(R.string.nutrition_meal_summary,
-                    NutritionTotals.number(totals.calories), NutritionTotals.number(totals.proteins),
+                    NutritionTotals.calories(totals.calories), NutritionTotals.number(totals.proteins),
                     NutritionTotals.number(totals.fats), NutritionTotals.number(totals.carbohydrates))));
         }
     }

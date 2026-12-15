@@ -49,6 +49,7 @@ public class ActivityChartTest {
                     Request request=chain.request(); String path=request.url().encodedPath();
                     String json; int status=200;
                     if (path.equals("/api/user/current")) json="{\"height\":180,\"targetWeight\":70}";
+                    else if(path.equals("/api/activity-summary")) { status=404; json="{}"; }
                     else if(path.equals("/api/exercise-session/today-total")) json="{\"totalTodayKcal\":300}";
                     else if(path.equals("/api/exercise-session")) {
                         pages.incrementAndGet();

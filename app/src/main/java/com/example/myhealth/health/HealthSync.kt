@@ -52,7 +52,7 @@ object HealthSync {
         val owner = owner(context) ?: return@synchronized false
         if (prefs(context).getString("owner", null) != owner) {
             HealthStore(context).use { it.clear() }
-            prefs(context).edit().remove("upload_owner").remove("upload_status")
+            prefs(context).edit().remove("upload_owner").remove("upload_status").remove("activity_upload_owner").remove("activity_upload_status")
                 .putLong("generation", prefs(context).getLong("generation", 0) + 1).commit()
         }
         prefs(context).edit().putBoolean("enabled", true).putString("owner", owner).commit()
@@ -61,11 +61,12 @@ object HealthSync {
     @JvmStatic fun disconnect(context: Context) {
         synchronized(commitLock) {
             val p = prefs(context)
-            p.edit().putBoolean("enabled", false).remove("upload_owner").remove("upload_status")
+            p.edit().putBoolean("enabled", false).remove("upload_owner").remove("upload_status").remove("activity_upload_owner").remove("activity_upload_status")
                 .putLong("generation", p.getLong("generation", 0) + 1).commit()
             HealthStore(context).use { it.clear() }
             WorkManager.getInstance(context).cancelUniqueWork(WORK)
             WorkManager.getInstance(context).cancelUniqueWork(WatchHeartSync.WORK)
+            WorkManager.getInstance(context).cancelUniqueWork(WatchActivitySync.WORK)
         }
     }
     fun backgroundAvailable(client: HealthConnectClient) = client.features.getFeatureStatus(
@@ -192,6 +193,7 @@ class HealthSyncWorker(context: Context, params: WorkerParameters) : CoroutineWo
             if (HealthPermission.PERMISSION_READ_HEALTH_DATA_IN_BACKGROUND !in granted) return Result.success()
             HealthSync.sync(applicationContext, client)
             WatchHeartSync.upload(applicationContext)
+            WatchActivitySync.upload(applicationContext)
             Result.success()
         } catch (cancelled: kotlinx.coroutines.CancellationException) { throw cancelled
         } catch (_: SecurityException) { Result.failure()

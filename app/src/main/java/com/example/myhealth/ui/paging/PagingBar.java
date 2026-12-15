@@ -39,6 +39,9 @@ public final class PagingBar extends LinearLayout {
                                                          - 1)
                                                   / PagedCollection.PAGE_SIZE)),
                                   state.total));
+        boolean multiplePages = state.total > PagedCollection.PAGE_SIZE;
+        binding.pagePrevious.setVisibility(multiplePages ? VISIBLE : GONE);
+        binding.pageNext.setVisibility(multiplePages ? VISIBLE : GONE);
         binding.pagePrevious.setEnabled(!state.loading && state.page > 1);
         binding.pageNext.setEnabled(!state.loading && !state.failed && state.hasNext());
         binding.pageRetry.setVisibility(state.failed ? VISIBLE : GONE);

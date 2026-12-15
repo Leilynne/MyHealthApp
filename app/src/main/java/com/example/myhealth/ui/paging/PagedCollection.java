@@ -8,7 +8,7 @@ import java.util.*;
 import java.util.function.Consumer;
 import retrofit2.*;
 
-/** One explicit page at a time. Cancelled searches cannot replace a newer result. */
+/** Explicit paged requests, optionally collected into one complete result. */
 public final class PagedCollection<T> {
     public static final int PAGE_SIZE = 30;
     public static final class State<T> {
@@ -27,6 +27,7 @@ public final class PagedCollection<T> {
         }
     }
     private final com.example.myhealth.network.ApiService api;
+    private final boolean allPages;
     private final String collection;
     private final Class<T> type;
     private final Consumer<State<T>> listener;
@@ -39,6 +40,15 @@ public final class PagedCollection<T> {
     }
     public PagedCollection(com.example.myhealth.network.ApiService api, String collection,
             Class<T> type, Consumer<State<T>> listener) {
+        this(api, collection, type, listener, false);
+    }
+    public static <T> PagedCollection<T> allPages(String collection, Class<T> type,
+            Consumer<State<T>> listener) {
+        return new PagedCollection<>(ApiClient.getApiService(), collection, type, listener, true);
+    }
+    public PagedCollection(com.example.myhealth.network.ApiService api, String collection,
+            Class<T> type, Consumer<State<T>> listener, boolean allPages) {
+        this.allPages = allPages;
         this.api = api;
         this.collection = collection;
         this.type = type;
@@ -56,14 +66,14 @@ public final class PagedCollection<T> {
         load(1);
     }
     public void refresh() {
-        load(page);
+        load(allPages ? 1 : page);
     }
     public void previous() {
-        if (!loading && page > 1)
+        if (!allPages && !loading && page > 1)
             load(page - 1);
     }
     public void next() {
-        if (!loading && (long) page * PAGE_SIZE < total)
+        if (!allPages && !loading && (long) page * PAGE_SIZE < total)
             load(page + 1);
     }
     public void cancel() {
@@ -79,6 +89,9 @@ public final class PagedCollection<T> {
         page = number;
         loading = true;
         listener.accept(new State<>(Collections.emptyList(), page, total, true, false));
+        loadPage(number, id, new ArrayList<>());
+    }
+    private void loadPage(int number, int id, List<T> collected) {
         request = api.getCollectionPage(collection, number, PAGE_SIZE, new HashMap<>(filters));
         request.enqueue(new Callback<JsonObject>() {
             @Override
@@ -98,9 +111,19 @@ public final class PagedCollection<T> {
                         rows.add(gson.fromJson(item, type));
                     if (rows.size() > PAGE_SIZE)
                         throw new IllegalArgumentException();
+                    if (allPages) {
+                        collected.addAll(rows);
+                        if ((long) number * PAGE_SIZE < total) {
+                            // An empty intermediate page is an incomplete response, not success.
+                            if (rows.isEmpty()) throw new IllegalArgumentException();
+                            loadPage(number + 1, id, collected);
+                            return;
+                        }
+                        rows = collected;
+                    }
                     // Deleting the last item on a page can move the end of the collection
                     // backwards.
-                    if (rows.isEmpty() && page > 1) {
+                    if (!allPages && rows.isEmpty() && page > 1) {
                         load(Math.min(page - 1,
                                 Math.max(1, (int) (((long) total + PAGE_SIZE - 1) / PAGE_SIZE))));
                         return;

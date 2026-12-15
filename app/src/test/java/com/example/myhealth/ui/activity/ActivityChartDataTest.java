@@ -64,4 +64,22 @@ public class ActivityChartDataTest {
         assertEquals(LocalDate.of(2026,11,30),ActivityChartData.start(day,TimePeriod.WEEK));
         assertEquals(LocalDate.of(2026,11,7),ActivityChartData.start(day,TimePeriod.MONTH));
     }
+    @Test public void providerTotalsAndManualCaloriesAreCombinedOnlyOnce() {
+        LocalDate day = LocalDate.of(2026,12,8);
+        var summary = new com.example.myhealth.health.ActivitySummary("UTC", List.of(
+                new com.example.myhealth.health.ActivitySummaryDay(day.toString(), 60, 100.0, 160.0, true, 3600000, 86400000)));
+        ActivityChartData data = ActivityChartData.caloriesWithSummary(day,day,summary,List.of(),Map.of(),ZoneId.of("UTC"));
+        assertEquals(160,data.points.get(0).spent,0);
+        assertTrue(data.points.get(0).spentKnown);
+    }
+    @Test public void missingProviderDataIsDifferentFromZeroAndNoCalorieWorkoutsDoNotCreateBars() {
+        LocalDate day = LocalDate.of(2026,12,8);
+        var unknown = new com.example.myhealth.health.ActivitySummary("UTC", List.of(
+                new com.example.myhealth.health.ActivitySummaryDay(day.toString(),0,null,null,false,0,86400000)));
+        assertTrue(ActivityChartData.caloriesWithSummary(day,day,unknown,List.of(),Map.of(),ZoneId.of("UTC")).points.isEmpty());
+        var zero = new com.example.myhealth.health.ActivitySummary("UTC", List.of(
+                new com.example.myhealth.health.ActivitySummaryDay(day.toString(),0,0.0,0.0,true,60000,86400000)));
+        var data = ActivityChartData.caloriesWithSummary(day,day,zero,List.of(),Map.of(),ZoneId.of("UTC"));
+        assertEquals(1,data.points.size()); assertEquals(0,data.points.get(0).spent,0); assertTrue(data.points.get(0).spentKnown);
+    }
 }

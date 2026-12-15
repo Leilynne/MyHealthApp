@@ -28,4 +28,21 @@ class DecimalInputTest {
         assertEquals("72", DecimalInput.format(72.0))
         assertEquals("0.1", DecimalInput.format(0.1))
     }
+    @Test fun roundsDisplayedValuesWithoutRoundingStoredPrecision() {
+        assertEquals("123.5", DecimalInput.formatRounded(123.456789, java.util.Locale.US))
+        assertEquals("123,5", DecimalInput.formatRounded(123.456789, java.util.Locale.forLanguageTag("ru")))
+        assertEquals("0", DecimalInput.formatRounded(0.0, java.util.Locale.US))
+        assertEquals("123", DecimalInput.formatRounded(123.0, java.util.Locale.US))
+        assertEquals("123.456789", DecimalInput.format(123.456789))
+    }
+
+    @Test fun displaysCaloriesAsWholeNumbersAndRoundsHalvesUp() {
+        assertEquals("1098", DecimalInput.formatCalories(1098.070596, java.util.Locale.US).replace(",", ""))
+        assertEquals("1099", DecimalInput.formatCalories(1098.5, java.util.Locale.US).replace(",", ""))
+        assertEquals("3", DecimalInput.formatCalories(2.5, java.util.Locale.US))
+        assertEquals("3", DecimalInput.formatCalories(2.5, java.util.Locale.forLanguageTag("ru")))
+        assertEquals("0", DecimalInput.formatCalories(0.1, java.util.Locale.US))
+        assertEquals("2.5", DecimalInput.format(2.5))
+    }
+
 }

@@ -114,7 +114,7 @@ public class AddDishDiaryActivity extends AppCompatActivity {
                         selectedFood = food;
 
                         nameDish.setText(food.getName());
-                        caloriesValue.setText(getString(R.string.nutrition_kcal, NutritionTotals.number(food.getCalories())));
+                        caloriesValue.setText(getString(R.string.nutrition_kcal, NutritionTotals.calories(food.getCalories())));
                         fatsValue.setText(getString(R.string.nutrition_grams, NutritionTotals.number(food.getFats())));
                         proteinsValue.setText(getString(R.string.nutrition_grams, NutritionTotals.number(food.getProteins())));
                         carbsValue.setText(getString(R.string.nutrition_grams, NutritionTotals.number(food.getCarbohydrates())));
@@ -145,7 +145,7 @@ public class AddDishDiaryActivity extends AppCompatActivity {
         NutritionTotals totals = NutritionTotals.portion(selectedFood, grams);
         portionTitle.setText(getString(R.string.nutrition_portion_weight, grams));
         portionNutrition.setText(getString(R.string.nutrition_portion_summary,
-                NutritionTotals.number(totals.calories), NutritionTotals.number(totals.proteins),
+                NutritionTotals.calories(totals.calories), NutritionTotals.number(totals.proteins),
                 NutritionTotals.number(totals.fats), NutritionTotals.number(totals.carbohydrates)));
         saveNewDish.setEnabled(!saving);
     }

@@ -19,20 +19,26 @@ data class HealthRecord(
 data class HealthMutation(val record: HealthRecord? = null, val deletedId: String? = null)
 data class HealthDay(val date: String, val steps: Long?, val activeKcal: Double?, val totalKcal: Double?)
 
-class HealthStore(private val context: Context) : SQLiteOpenHelper(context, "health_connect.db", null, 2) {
+class HealthStore(private val context: Context) : SQLiteOpenHelper(context, "health_connect.db", null, 3) {
     private val gson = Gson()
     override fun onCreate(db: SQLiteDatabase) {
         db.execSQL("CREATE TABLE records (id TEXT PRIMARY KEY, kind TEXT NOT NULL, start_ms INTEGER NOT NULL, end_ms INTEGER NOT NULL, payload TEXT NOT NULL)")
         db.execSQL("CREATE INDEX records_kind_time ON records(kind,end_ms)")
         db.execSQL("CREATE TABLE state (name TEXT PRIMARY KEY, value TEXT NOT NULL)")
         createOutbox(db)
+        createActivityOutbox(db)
     }
     private fun createOutbox(db: SQLiteDatabase) {
         db.execSQL("CREATE TABLE watch_outbox (sequence INTEGER PRIMARY KEY AUTOINCREMENT, record_id TEXT NOT NULL, payload TEXT NOT NULL)")
         db.execSQL("CREATE INDEX watch_outbox_record ON watch_outbox(record_id,sequence)")
     }
+    private fun createActivityOutbox(db: SQLiteDatabase) {
+        db.execSQL("CREATE TABLE activity_outbox (sequence INTEGER PRIMARY KEY AUTOINCREMENT, kind TEXT NOT NULL, record_id TEXT NOT NULL, payload TEXT NOT NULL)")
+        db.execSQL("CREATE INDEX activity_outbox_record ON activity_outbox(kind,record_id,sequence)")
+    }
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
         if (oldVersion < 2) createOutbox(db)
+        if (oldVersion < 3) createActivityOutbox(db)
     }
     fun state(name: String): String? = readableDatabase.rawQuery("SELECT value FROM state WHERE name=?", arrayOf(name)).use {
         if (it.moveToFirst()) it.getString(0) else null
@@ -51,6 +57,7 @@ class HealthStore(private val context: Context) : SQLiteOpenHelper(context, "hea
                 db.delete("records", "kind=?", arrayOf(kind))
                 db.delete("state", "name=?", arrayOf("token:$kind"))
             }
+            kinds.filter { it == "exercise" || it == "total" }.forEach { db.delete("activity_outbox", "kind=?", arrayOf(it)) }
             if ("heart" in kinds) db.delete("watch_outbox", null, null)
             // Never display aggregate values after a permission change.
             db.delete("state", "name=?", arrayOf("day"))
@@ -61,6 +68,14 @@ class HealthStore(private val context: Context) : SQLiteOpenHelper(context, "hea
         val db = writableDatabase
         db.beginTransaction()
         try {
+            val activityUpload = (kind == "exercise" || kind == "total") && WatchActivitySync.enabled(context)
+            if (reset && activityUpload) {
+                val present = mutableSetOf<String>()
+                changes.forEach { c -> c.record?.let { if (it.end >= cutoff) present.add(it.id) }; c.deletedId?.let { present.remove(it) } }
+                db.rawQuery("SELECT id FROM records WHERE kind=? AND end_ms>=?", arrayOf(kind, cutoff.toString())).use { cursor ->
+                    while (cursor.moveToNext()) if (cursor.getString(0) !in present) enqueueActivity(WatchActivityOperation.deletion(cursor.getString(0), kind))
+                }
+            }
             val upload = kind == "heart" && WatchHeartSync.enabled(context)
             if (reset && upload) {
                 val present = mutableSetOf<String>()
@@ -75,6 +90,10 @@ class HealthStore(private val context: Context) : SQLiteOpenHelper(context, "hea
             }
             if (reset) db.delete("records", "kind=?", arrayOf(kind))
             changes.forEach { change ->
+                if (activityUpload) {
+                    change.deletedId?.let { enqueueActivity(WatchActivityOperation.deletion(it, kind)) }
+                    change.record?.let { enqueueActivity(WatchActivityOperation.from(it)) }
+                }
                 if (upload) {
                     change.deletedId?.let { enqueue(WatchHeartOperation.deletion(it)) }
                     change.record?.let { enqueue(WatchHeartOperation.from(it)) }
@@ -142,12 +161,47 @@ class HealthStore(private val context: Context) : SQLiteOpenHelper(context, "hea
     }
     fun pendingHeartCount(): Long = readableDatabase.rawQuery("SELECT COUNT(DISTINCT record_id) FROM watch_outbox", null).use { it.moveToFirst(); it.getLong(0) }
     fun clearHeartQueue() { writableDatabase.delete("watch_outbox", null, null) }
+    private fun enqueueActivity(operation: WatchActivityOperation) {
+        writableDatabase.insertOrThrow("activity_outbox", null, ContentValues().apply {
+            put("kind", operation.kind); put("record_id", operation.recordId); put("payload", gson.toJson(operation))
+        })
+    }
+    fun seedActivityUpload() {
+        val db = writableDatabase; db.beginTransaction()
+        try {
+            db.rawQuery("SELECT payload FROM records WHERE kind IN ('exercise','total') ORDER BY end_ms", null).use { c ->
+                while (c.moveToNext()) enqueueActivity(WatchActivityOperation.from(gson.fromJson(c.getString(0), HealthRecord::class.java)))
+            }
+            db.setTransactionSuccessful()
+        } finally { db.endTransaction() }
+    }
+    fun pendingActivity(): List<WatchActivityOperation> = readableDatabase.rawQuery(
+        "SELECT o.sequence,o.payload FROM activity_outbox o JOIN (SELECT MAX(sequence) latest FROM activity_outbox GROUP BY kind,record_id) newest ON newest.latest=o.sequence ORDER BY o.sequence LIMIT 1000", null
+    ).use { c -> buildList {
+        var bytes = 0
+        while (c.moveToNext()) {
+            val payload = c.getString(1); val size = payload.toByteArray().size
+            require(size < 1900000) { "Activity record exceeds import limit" }
+            if (bytes + size > 1900000) break
+            add(gson.fromJson(payload, WatchActivityOperation::class.java).copy(sequence = c.getLong(0))); bytes += size
+        }
+    } }
+    fun acknowledgeActivity(acknowledged: List<WatchActivityAcknowledgement>) {
+        val db = writableDatabase; db.beginTransaction()
+        try {
+            acknowledged.forEach { db.delete("activity_outbox", "kind=? AND record_id=? AND sequence<=?", arrayOf(it.kind, it.recordId, it.sequence.toString())) }
+            db.setTransactionSuccessful()
+        } finally { db.endTransaction() }
+    }
+    fun pendingActivityCount(): Long = readableDatabase.rawQuery("SELECT COUNT(*) FROM (SELECT kind,record_id FROM activity_outbox GROUP BY kind,record_id)", null).use { it.moveToFirst(); it.getLong(0) }
+    fun clearActivityQueue() { writableDatabase.delete("activity_outbox", null, null) }
     fun clear() {
         writableDatabase.beginTransaction()
         try {
             writableDatabase.delete("records", null, null)
             writableDatabase.delete("state", null, null)
             writableDatabase.delete("watch_outbox", null, null)
+            writableDatabase.delete("activity_outbox", null, null)
             writableDatabase.setTransactionSuccessful()
         } finally { writableDatabase.endTransaction() }
     }

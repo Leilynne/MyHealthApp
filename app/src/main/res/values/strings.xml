@@ -122,7 +122,7 @@
     <string name="ui_metric">Показатель</string>
     <string name="ui_diary_hint">Ваши приёмы пищи и баланс питательных веществ</string>
     <string name="ui_nutrients_title">Баланс БЖУ</string>
-    <string name="ui_empty_meal">Пока нет записей</string>
+    <string name="ui_empty_meal">Записей ещё нет</string>
     <string name="ui_no_medicine">Лекарство не выбрано</string>
     <string name="ui_no_reminder">Время не задано</string>
     <string name="ui_medicine_hint">Лекарства и напоминания на каждый день</string>
@@ -137,6 +137,7 @@
     <string name="ui_time_lunch">Изменить дневное напоминание</string>
     <string name="ui_time_dinner">Изменить вечернее напоминание</string>
     <string name="ui_export_pdf">Экспорт в PDF</string>
+    <string name="heart_diary_title">Дневник АД/ЧСС</string>
     <string name="ui_heart_diary_hint">История измерений пульса и давления</string>
     <string name="ui_welcome">Забота о себе каждый день</string>
     <string name="ui_login_hint">Войдите, чтобы продолжить вести дневники здоровья</string>
@@ -198,7 +199,7 @@
     <string name="diary_previous_day">Предыдущий день</string>
     <string name="diary_next_day">Следующий день</string>
     <string name="diary_choose_date">Выбрать дату дневника</string>
-    <string name="diary_choose_period">Выбрать период для БЖУ и калорий</string>
+    <string name="diary_choose_period">Выбрать период</string>
     <string name="diary_custom_period">Другой период</string>
     <string name="diary_nutrition_title">БЖУ и калории за период</string>
     <string name="diary_invalid_date">Некорректная дата записи</string>
@@ -259,7 +260,7 @@
     <string name="activity_chart_tap_hint">Нажмите на столбец, чтобы увидеть подробности</string>
     <string name="activity_chart_loading">Загрузка динамики…</string>
     <string name="activity_chart_failed">Не удалось загрузить динамику. Попробуйте ещё раз.</string>
-    <string name="activity_chart_calorie_details">%1$s · потрачено: %2$s ккал · употреблено: %3$s ккал</string>
+    <string name="activity_chart_calorie_details">%1$s\nПотрачено: %2$s ккал\nУпотреблено: %3$s ккал</string>
     <string name="activity_chart_weight_details">%1$s · вес: %2$s кг</string>
     <string name="chart_choose_period">Выбрать период графика</string>
     <string name="weight_line_description">Линейный график динамики веса за выбранный период</string>
@@ -316,10 +317,10 @@
     <string name="page_next">Далее</string>
     <string name="measurement_delete">Удалить измерение от %1$s</string>
     <string name="measurement_delete_confirm">Удалить измерение: %1$s?</string>
-    <string name="nutrition_page_summary">На этой странице: %1$s</string>
+    <string name="nutrition_page_summary">%1$s</string>
     <string name="choose_option">Выбрать</string>
     <string name="reminder_delete_confirm">Удалить напоминание «%1$s»?</string>
-    <string name="page_empty_meal">На этой странице записей нет</string>
+    <string name="page_empty_meal">Записей ещё нет</string>
     <string name="export_loading">Подготовка PDF: %1$d / %2$d</string>
     <string name="export_saved">PDF сохранён</string>
     <string name="export_failed">Не удалось выгрузить PDF целиком. Повторите экспорт.</string>

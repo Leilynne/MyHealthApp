@@ -17,11 +17,6 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            style="@style/Text.MyHealth.Title"
-            android:text="@string/ui_activity_title" />
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
             style="@style/Text.MyHealth.Supporting"
             android:text="@string/ui_activity_hint" />
         <com.google.android.material.card.MaterialCardView
@@ -135,9 +130,9 @@
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:id="@+id/textView6"
                     style="@style/Text.MyHealth.Section"
-                    android:text="@string/ui_energy_title" />
+                    android:id="@+id/activityEnergyTitle"
+                    android:text="@string/activity_energy_total" />
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -155,6 +150,9 @@
                     android:id="@+id/buttonAddCalory"
                     style="@style/Widget.MyHealth.Button"
                     android:text="@string/ui_add_exercise" />
+                <com.google.android.material.button.MaterialButton android:id="@+id/toActivityDiary"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    style="@style/Widget.MyHealth.Button.Outlined" android:text="@string/activity_diary_title" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
         <com.google.android.material.card.MaterialCardView

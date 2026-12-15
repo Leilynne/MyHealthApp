@@ -1,0 +1,19 @@
+<resources>
+    <string name="activity_upload_enable">Сохранять активность в аккаунте</string>
+    <string name="activity_upload_disable">Отключить отправку активности</string>
+    <string name="activity_upload_confirm">Сохранять тренировки и общий расход Fitbit в аккаунте MyHealth? Будут отправлены тип, название и время тренировок, а также интервалы расхода калорий. Шаги не отправляются. Ручные тренировки добавляются к общему расходу Fitbit — вносите вручную только занятия без часов.</string>
+    <string name="activity_upload_disable_confirm">Отключить отправку активности и удалить очередь на телефоне? Сохранённая серверная история останется в аккаунте.</string>
+    <string name="activity_upload_status">Активность в аккаунте: %1$s\nВ очереди: %2$d записей</string>
+    <string name="activity_diary_title">Дневник активности</string>
+    <string name="activity_diary_watch">Часы</string>
+    <string name="activity_diary_manual">Вручную</string>
+    <string name="activity_diary_duration">%1$s мин</string>
+    <string name="activity_diary_kcal">%1$s ккал</string>
+    <string name="activity_diary_delete">Удалить эту запись активности?</string>
+    <string name="activity_diary_delete_watch">Убрать тренировку из дневника MyHealth? Повторная синхронизация её не вернёт. В Fitbit запись сохранится; общий расход калорий не изменится.</string>
+    <string name="activity_diary_unavailable">Для дневника активности требуется обновление сервера.</string>
+    <string name="activity_missing_energy">—</string>
+    <string name="activity_energy_total">Расход за сегодня</string>
+    <string name="activity_energy_manual">Ручные тренировки за сегодня</string>
+    <string name="activity_chart_manual_calorie_details">%1$s\nПотрачено вручную: %2$s ккал\nУпотреблено: %3$s ккал</string>
+</resources>
