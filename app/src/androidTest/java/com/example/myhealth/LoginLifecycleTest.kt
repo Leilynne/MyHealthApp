@@ -121,7 +121,8 @@ class LoginLifecycleTest {
             }
             scenario.recreate(); assertSame(model, model(scenario)); assertEquals(1, requests.size)
             run {
-                assertEquals("•".repeat("Fixture-password-marker".length), AuthComposeActions.text(compose, R.id.registrationPassword))
+                compose.onNodeWithTag(com.example.myhealth.ui.login.AuthTags.LOGIN_PASSWORD)
+                    .assert(SemanticsMatcher.keyIsDefined(androidx.compose.ui.semantics.SemanticsProperties.Password))
                 assertFalse(AuthComposeActions.enabled(compose, R.id.buttonNewRegistration)); assertFalse(AuthComposeActions.enabled(compose, R.id.buttonRegistration))
             }
             gate.countDown(); val intent = opened()
@@ -184,6 +185,22 @@ class LoginLifecycleTest {
             assertTrue(requests.isEmpty())
         }
     }
+    @Test fun securePasswordFollowsModelResetsAndAcceptsNewInput() {
+        launch().use { scenario ->
+            val model = model(scenario)
+            fill(scenario)
+            compose.waitForIdle()
+            assertEquals("Fixture-password-marker", model.state.value.password)
+            scenario.onActivity { model.editPassword("") }
+            compose.waitForIdle()
+            assertEquals("", AuthComposeActions.text(compose, R.id.registrationPassword))
+            AuthComposeActions.input(compose, R.id.registrationPassword, "Replacement-password")
+            compose.waitForIdle()
+            assertEquals("Replacement-password", model.state.value.password)
+            assertTrue(requests.isEmpty())
+        }
+    }
+
     @Test fun passwordToggleAndEmailImePreserveUnsubmittedDraft() {
         launch().use { scenario ->
             val model = model(scenario)

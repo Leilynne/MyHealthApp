@@ -66,7 +66,7 @@ class MedicationScheduleRepository(
             } catch (error: RuntimeException) { throw Failure.InvalidResponse(error) }
             checkActive(owner)
             page++
-        } while (result.size < total!!)
+        } while (result.size < total)
         return Collections.unmodifiableList(result)
     }
     override suspend fun delete(id: Int, owner: String) {

@@ -67,7 +67,7 @@ private fun AuthButton(label: String, tag: String, enabled: Boolean, outlined: B
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp)) { Text(label, textAlign = TextAlign.Center) }
 }
 
-/** String values come only from the model; passwords never acquire saveable field state. */
+/** Password drafts remain in memory and are never stored in saveable field state. */
 @Composable
 private fun AuthField(value: String, onChange: (String) -> Unit, label: Int, tag: String, enabled: Boolean,
     error: String? = null, type: KeyboardType = KeyboardType.Text, maxLength: Int? = null,
@@ -78,6 +78,13 @@ private fun AuthField(value: String, onChange: (String) -> Unit, label: Int, tag
     val date = onDate != null
     var visible by remember { mutableStateOf(false) }
     val dateDescription = if(date) stringResource(label) + ": " + value else ""
+    if (password) {
+        MyHealthPasswordField(value, onChange,
+            Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 12.dp).testTag(tag),
+            label = stringResource(label), enabled = enabled, error = error,
+            visible = visible, onToggle = { visible = !visible }, toggleTag = AuthTags.toggle(tag))
+        return
+    }
     Box {
         OutlinedTextField(value, onValueChange = { input ->
             if (!date && (type != KeyboardType.Number && type != KeyboardType.Decimal || NumericText.accepts(input, type == KeyboardType.Decimal)))
@@ -86,17 +93,11 @@ private fun AuthField(value: String, onChange: (String) -> Unit, label: Int, tag
             enabled = enabled, readOnly = date, singleLine = true, label = { Text(stringResource(label)) }, isError = error != null,
             supportingText = if(error == null) null else {{ Text(error) }}, shape = MaterialTheme.shapes.small,
             colors = myHealthFieldColors().copy(unfocusedIndicatorColor = colorResource(com.google.android.material.R.color.mtrl_outlined_stroke_color)),
-            visualTransformation = if(password && !visible) PasswordVisualTransformation() else VisualTransformation.None,
-            trailingIcon = if(!password) null else {{
-                IconButton(onClick = {visible = !visible}, enabled = enabled, modifier = Modifier.testTag(AuthTags.toggle(tag))) {
-                    Icon(painterResource(if(visible) com.google.android.material.R.drawable.design_ic_visibility_off else com.google.android.material.R.drawable.design_ic_visibility),
-                        stringResource(com.google.android.material.R.string.password_toggle_content_description))
-                }
-            }}, keyboardOptions = KeyboardOptions(capitalization = if(label == R.string.name) KeyboardCapitalization.Words else KeyboardCapitalization.None,
+            keyboardOptions = KeyboardOptions(capitalization = if(label == R.string.name) KeyboardCapitalization.Words else KeyboardCapitalization.None,
                 keyboardType = type, imeAction = ImeAction.Next), keyboardActions = KeyboardActions(onNext = {focus.moveFocus(FocusDirection.Next)}))
         if(date) Box(Modifier.matchParentSize().padding(top = 4.dp, bottom = 12.dp).testTag(AuthTags.DATE).focusProperties {canFocus = false}
             .semantics {contentDescription = dateDescription; role = Role.Button}
-            .clickable(remember {MutableInteractionSource()}, indication = null, enabled = enabled) {keyboard?.hide(); onDate?.invoke()})
+            .clickable(remember {MutableInteractionSource()}, indication = null, enabled = enabled) {keyboard?.hide(); onDate()})
     }
 }
 

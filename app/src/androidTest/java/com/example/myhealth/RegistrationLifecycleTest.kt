@@ -147,7 +147,7 @@ class RegistrationLifecycleTest {
             scenario.recreate(); assertSame(model, model(scenario))
             assertEquals("72,55", AuthComposeActions.text(compose, R.id.weight))
             assertEquals("Registration-password-marker", model.state.value.password)
-            assertEquals("•".repeat("Registration-password-marker".length), AuthComposeActions.text(compose, R.id.registrationPass))
+            compose.onNodeWithTag(AuthComposeActions.tag(R.id.registrationPass)).assert(SemanticsMatcher.keyIsDefined(androidx.compose.ui.semantics.SemanticsProperties.Password))
             scenario.onActivity {
                 val picker = it.supportFragmentManager.findFragmentByTag("registration-birth-date") as MaterialDatePicker<*>
                 assertEquals(com.example.myhealth.ui.profile.BirthDates.pickerValue(LocalDate.of(2000, 2, 29)), picker.selection)
