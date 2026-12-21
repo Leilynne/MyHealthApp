@@ -1,6 +1,5 @@
 package com.example.myhealth.network;
 
-import com.example.myhealth.ui.notification.RetrofitClient;
 import com.google.gson.JsonParser;
 
 import org.junit.Test;
@@ -15,15 +14,15 @@ import static org.junit.Assert.assertNotNull;
 
 public class ApiClientTest {
     @Test
-    public void authenticatedPostUsesCanonicalHostAndPreservesJsonBody() throws Exception {
-        // Exercise the notification facade too: both entry points must avoid redirects.
-        Request request = RetrofitClient.getApiService()
-                .addExerciseSession("Bearer test-token", Map.of("duration", 30))
+    public void scopedPostUsesCanonicalHostAndPreservesJsonBody() throws Exception {
+        // Exercise the production scoped endpoint; authorization is added by the session interceptor.
+        Request request = ApiClient.getApiService()
+                .saveExerciseSession(Map.of("duration", 30), new SessionScope("test-session"))
                 .request();
 
         assertEquals("https://myhealth.hellsingoff.org/api/exercise-session", request.url().toString());
         assertEquals("POST", request.method());
-        assertEquals("Bearer test-token", request.header("Authorization"));
+        assertEquals("test-session", request.tag(SessionScope.class).getId());
         assertNotNull(request.body());
         Buffer body = new Buffer();
         request.body().writeTo(body);
@@ -31,21 +30,21 @@ public class ApiClientTest {
     }
 
     @Test
-    public void getQueryUsesCanonicalHostAndKeepsAuthorization() {
+    public void getQueryUsesCanonicalHostAndKeepsSessionScope() {
         Request request = ApiClient.getApiService()
-                .getHeartParametersPage("Bearer test-token", "2026-12-01T00:00:00Z", "2026-12-08T00:00:00Z", 1, 30)
+                .getHeartDiaryPage("2026-12-01T00:00:00Z", "2026-12-08T00:00:00Z", 1, 30, new SessionScope("test-session"))
                 .request();
 
         assertEquals("2026-12-01T00:00:00Z",request.url().queryParameter("datetimeFrom"));
         assertEquals("1",request.url().queryParameter("page"));
         assertEquals("GET", request.method());
-        assertEquals("Bearer test-token", request.header("Authorization"));
+        assertEquals("test-session", request.tag(SessionScope.class).getId());
     }
 
     @Test
     public void profilePatchKeepsMergePatchContentType() {
         Request request = ApiClient.getApiService()
-                .editUser("Bearer test-token", Map.of("name", "Test"))
+                .updateProfile(Map.of("name", "Test"), new SessionScope("test-session"))
                 .request();
 
         assertEquals("https://myhealth.hellsingoff.org/api/user/edit", request.url().toString());

@@ -32,14 +32,14 @@ import static org.junit.Assert.*;
 /** Inflate real layouts at narrow, landscape and tablet sizes, without API fixtures. */
 @RunWith(AndroidJUnit4.class)
 public class ResponsiveLayoutTest {
+    @org.junit.Rule public final androidx.compose.ui.test.junit4.ComposeTestRule compose = FoodCatalogComposeActions.rule();
     private static final int[] LAYOUTS = {
             R.layout.activity_login, R.layout.activity_registration, R.layout.my_profile,
             R.layout.edit_profile, R.layout.fragment_activity, R.layout.fragment_heart,
-            R.layout.fragment_diary, R.layout.fragment_notification, R.layout.fragment_heart_diary,
-            R.layout.add_meal, R.layout.new_custom_dish, R.layout.add_dish_diary,
+            R.layout.fragment_notification, R.layout.fragment_heart_diary,
             R.layout.add_excersise_diary, R.layout.new_custom_exercise, R.layout.card_exercise,
-            R.layout.add_ls_diary, R.layout.card_ls, R.layout.item_dish, R.layout.item_exercise,
-            R.layout.item_ls, R.layout.item_food_intake, R.layout.item_heart_parameter
+            R.layout.add_ls_diary, R.layout.card_ls, R.layout.item_exercise,
+            R.layout.item_ls, R.layout.item_heart_parameter
     };
 
     @Test
@@ -113,21 +113,25 @@ public class ResponsiveLayoutTest {
     @Test
     public void bottomNavigationKeepsContentAboveTheBarAndBackWorks() {
         try (ActivityScenario<MainActivity> scenario = ActivityScenario.launch(MainActivity.class)) {
+            for (int destination : new int[]{R.id.navigation_diary, R.id.navigation_activity,
+                    R.id.navigation_notification, R.id.navigation_heart}) {
+                MainShellActions.select(compose, destination);
+                MainShellActions.selected(compose, destination);
+                scenario.onActivity(activity -> {
+                    androidx.navigation.NavDestination current = androidx.navigation.Navigation.findNavController(
+                        activity, R.id.nav_host_fragment_activity_main).getCurrentDestination();
+                    while (current != null && current.getId() != destination) current = current.getParent();
+                    assertNotNull("Active screen must belong to the selected tab", current);
+                });
+            }
+            MainShellActions.contentAboveBar(compose);
             scenario.onActivity(activity -> {
-                com.google.android.material.bottomnavigation.BottomNavigationView bar = activity.findViewById(R.id.nav_view);
-                androidx.navigation.NavController controller = androidx.navigation.Navigation.findNavController(
-                        activity, R.id.nav_host_fragment_activity_main);
-                for (int destination : new int[]{R.id.navigation_diary, R.id.navigation_activity,
-                        R.id.navigation_notification, R.id.navigation_heart}) {
-                    bar.setSelectedItemId(destination);
-                    assertEquals(destination, controller.getCurrentDestination().getId());
-                }
-                View content = activity.findViewById(R.id.nav_host_fragment_activity_main);
-                assertTrue("Content must end above navigation", content.getBottom() <= bar.getTop());
+                androidx.navigation.NavController controller = androidx.navigation.Navigation.findNavController(activity, R.id.nav_host_fragment_activity_main);
                 controller.navigate(R.id.fragment_heart_diary);
                 assertTrue(activity.onSupportNavigateUp());
-                assertEquals(R.id.navigation_heart, controller.getCurrentDestination().getId());
+                assertEquals(R.id.heart_overview, controller.getCurrentDestination().getId());
             });
+            MainShellActions.selected(compose, R.id.navigation_heart);
         }
     }
 

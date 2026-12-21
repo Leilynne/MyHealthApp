@@ -14,24 +14,25 @@ import static org.junit.Assert.assertNotNull;
 /** Catch theme, layout and navigation inflation regressions after SDK/library updates. */
 @RunWith(AndroidJUnit4.class)
 public class StartupSmokeTest {
+    @org.junit.Rule public final androidx.compose.ui.test.junit4.ComposeTestRule compose = FoodCatalogComposeActions.rule();
     @Test
     public void loginScreenStarts() {
         try (ActivityScenario<LoginActivity> scenario = ActivityScenario.launch(LoginActivity.class)) {
-            scenario.onActivity(activity -> assertNotNull(activity.findViewById(R.id.main)));
+            org.junit.Assert.assertTrue(AuthComposeActions.exists(compose, R.id.registrationEmail));
         }
     }
 
     @Test
     public void registrationScreenStarts() {
         try (ActivityScenario<RegisterActivity> scenario = ActivityScenario.launch(RegisterActivity.class)) {
-            scenario.onActivity(activity -> assertNotNull(activity.findViewById(R.id.registrationEmailAddress)));
+            org.junit.Assert.assertTrue(AuthComposeActions.exists(compose, R.id.registrationEmailAddress));
         }
     }
 
     @Test
     public void mainNavigationStartsWithoutStoredCredentials() {
         try (ActivityScenario<MainActivity> scenario = ActivityScenario.launch(MainActivity.class)) {
-            scenario.onActivity(activity -> assertNotNull(activity.findViewById(R.id.nav_view)));
+            MainShellActions.started(compose);
         }
     }
 }

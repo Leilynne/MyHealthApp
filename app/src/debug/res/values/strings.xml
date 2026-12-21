@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="_0">0</string>
+    <string name="exersice">Упражнение</string>
+    <string name="write">Записать</string>
+    <string name="ls">Прием лекарств</string>
+    <string name="medication_remove">Удалить лекарство</string>
+</resources>

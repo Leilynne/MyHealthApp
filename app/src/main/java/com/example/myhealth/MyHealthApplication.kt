@@ -12,6 +12,8 @@ class MyHealthApplication : Application() {
         super.onCreate()
         com.example.myhealth.ui.profile.AppTheme.apply(this)
         ApiClient.initialize(getSharedPreferences("MyHealthPrefs", MODE_PRIVATE))
+        // Exact-alarm access revocation cancels alarms and stops the app; recover on its next start.
+        com.example.myhealth.ui.notification.MedicationReminders.restore(this)
         registerActivityLifecycleCallbacks(object : ActivityLifecycleCallbacks {
             override fun onActivityResumed(activity: Activity) {
                 val light = activity.resources.configuration.uiMode and

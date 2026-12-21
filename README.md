@@ -5,8 +5,11 @@ Android-приложение для дневника здоровья: пита�
 Есть графики, экспорт дневников в PDF и интеграция с Health Connect.
 Бэкенд Symfony/API Platform находится в отдельном репозитории `MyHealth`.
 
-Стек: Java/Kotlin, Android Views и Material, Retrofit, Health Connect, WorkManager.
-Минимальная версия Android — 8.0 (API 26); compile SDK — 37, target SDK — 36.
+Стек: Kotlin/Java, Jetpack Compose и Material 3, Retrofit, Health Connect, WorkManager.
+Основные экраны и оболочка используют Compose. Навигация сохраняет NavController,
+Fragment-стеки и граф `mobile_navigation.xml` через совместимый NavHost; графики
+и системные диалоги используют существующие Android-компоненты.
+Минимальная версия Android — 8.0 (API 26); compile SDK — 37.2, target SDK — 37.
 
 ## Сборка
 
@@ -46,6 +49,9 @@ Debug APK подходит для локальной установки. Под�
 - `network/` и `time/` в том же пакете — API, сессии и разбор времени.
 - `health/` — Health Connect и синхронизация данных устройства.
 - `app/src/test/`, `app/src/androidTest/` — JVM- и инструментальные тесты.
+- `app/src/debug/` — тестовые хосты, прежние XML-эталоны и их View-адаптеры;
+  в release они не входят. ViewBinding отключён.
+- [План и результаты миграции клиента](CLIENT_MIGRATION_PLAN.md).
 - [Health Connect](docs/health-connect.md), [обновление клиента](docs/client-upgrade.md).
 - [Календарные дни и часовые пояса](docs/calendar-days.md).
 

@@ -6,20 +6,14 @@ import com.example.myhealth.models.FoodRequest;
 import com.example.myhealth.models.HeartParameterRequest;
 import com.example.myhealth.models.HeartParameterResponse;
 import com.example.myhealth.models.LoginRequest;
-import com.example.myhealth.models.LoginResponse;
 import com.example.myhealth.models.NutrientsResponse;
 import com.example.myhealth.models.RegisterRequest;
-import com.example.myhealth.models.RegisterResponse;
 import com.example.myhealth.models.WeightParameterResponse;
 import com.example.myhealth.ui.activity.CurrentUserResponse;
 import com.example.myhealth.ui.activity.ExerciseSessionResponse;
-import com.example.myhealth.ui.activity.TodayTotalResponse;
 import com.example.myhealth.ui.diary.AddFoodIntakeRequest;
-import com.example.myhealth.ui.diary.FoodIntakeRequest;
 import com.example.myhealth.ui.diary.FoodIntakeResponse;
-import com.example.myhealth.ui.heart.HeartParameterListResponse;
 import com.example.myhealth.ui.notification.MedicationScheduleRequest;
-import com.example.myhealth.ui.notification.MedicationScheduleResponse;
 
 import java.util.Map;
 
@@ -27,7 +21,6 @@ import retrofit2.Call;
 import retrofit2.http.Body;
 import retrofit2.http.DELETE;
 import retrofit2.http.GET;
-import retrofit2.http.Header;
 import retrofit2.http.Headers;
 import retrofit2.http.PATCH;
 import retrofit2.http.POST;
@@ -69,183 +62,142 @@ public interface ApiService {
             @Query("page") int page, @Query("itemsPerPage") int size,
             @retrofit2.http.QueryMap Map<String,String> filters);
 
-    @DELETE("api/heart-parameters/{id}")
-    Call<Void> deleteHeartParameter(@Path("id") int id);
+    @GET("api/food")
+    Call<com.google.gson.JsonObject> getFoodCatalogPage(
+            @Query("page") int page, @Query("itemsPerPage") int size,
+            @retrofit2.http.QueryMap Map<String,String> filters,
+            @retrofit2.http.Tag SessionScope scope);
 
-    @DELETE("api/weight-parameters/{id}")
-    Call<Void> deleteWeightParameter(@Path("id") int id);
+    @GET("api/medication-schedule")
+    Call<com.google.gson.JsonObject> getMedicationSchedulePage(
+            @Query("page") int page, @Query("itemsPerPage") int size,
+            @retrofit2.http.Tag SessionScope scope);
+
+    @DELETE("/api/medication-schedule/{id}")
+    Call<Void> deleteMedicationScheduleEntry(@Path("id") int id,
+            @retrofit2.http.Tag SessionScope scope);
+
+    @GET("api/medicine")
+    Call<com.google.gson.JsonObject> getMedicineCatalogPage(
+            @Query("page") int page, @Query("itemsPerPage") int size,
+            @retrofit2.http.QueryMap Map<String,String> filters,
+            @retrofit2.http.Tag SessionScope scope);
+
+    @GET("api/exercise")
+    Call<com.google.gson.JsonObject> getExerciseCatalogPage(
+            @Query("page") int page, @Query("itemsPerPage") int size,
+            @retrofit2.http.QueryMap Map<String,String> filters,
+            @retrofit2.http.Tag SessionScope scope);
 
     @GET("api/heart-parameters")
-    Call<HeartParameterListResponse> getHeartParametersPage(
-            @Header("Authorization") String bearerToken, @Query("datetimeFrom") String datetimeFrom,
-            @Query("datetimeTo") String datetimeTo, @Query("page") int page, @Query("itemsPerPage") int itemsPerPage);
+    Call<com.google.gson.JsonObject> getHeartDiaryPage(
+            @Query("datetimeFrom") String from, @Query("datetimeTo") String to,
+            @Query("page") int page, @Query("itemsPerPage") int size, @retrofit2.http.Tag SessionScope scope);
 
-    @GET("api/food-intake")
-    Call<FoodIntakeResponse> getFoodIntakeForDatesPage(@Header("Authorization") String bearerToken,
-            @Query("dateFrom") String from,@Query("dateTo") String to,
-            @Query("page") int page,@Query("itemsPerPage") int size);
+    @Headers("Content-Type: application/ld+json")
+    @POST("api/heart-parameters")
+    Call<HeartParameterResponse> saveOverviewHeart(@Body HeartParameterRequest request, @retrofit2.http.Tag SessionScope scope);
 
+    @DELETE("api/heart-parameters/{id}")
+    Call<Void> deleteHeartDiaryEntry(@Path("id") int id, @retrofit2.http.Tag SessionScope scope);
 
-    @GET("api/exercise-session")
-    Call<ExerciseSessionResponse> getExerciseSessionsPage(
-            @Header("Authorization") String bearerToken, @Query("datetimeFrom") String datetimeFrom,
-            @Query("datetimeTo") String datetimeTo, @Query("page") int page, @Query("itemsPerPage") int itemsPerPage);
+    @GET("api/user/current")
+    Call<com.google.gson.JsonObject> getProfile(@retrofit2.http.Tag SessionScope scope);
 
-    @GET("api/weight-parameters")
-    Call<com.example.myhealth.models.WeightParameterListResponse> getWeightParametersPage(
-            @Header("Authorization") String bearerToken, @Query("datetimeFrom") String datetimeFrom,
-            @Query("datetimeTo") String datetimeTo, @Query("page") int page, @Query("itemsPerPage") int itemsPerPage);
-
+    @GET("api/user/current")
+    Call<CurrentUserResponse> getOverviewUser(@retrofit2.http.Tag SessionScope scope);
 
     @Headers("Content-Type: application/ld+json")
     @POST("api/weight-parameters")
-    Call<WeightParameterResponse> addWeightParameter(
-            @Header("Authorization") String bearerToken,
-            @Body Map<String, Double> body
-    );
+    Call<WeightParameterResponse> saveOverviewWeight(@Body Map<String, Double> body, @retrofit2.http.Tag SessionScope scope);
+
+    @GET("api/weight-parameters")
+    Call<com.example.myhealth.models.WeightParameterListResponse> getOverviewWeights(
+            @Query("datetimeFrom") String from, @Query("datetimeTo") String to,
+            @Query("page") int page, @Query("itemsPerPage") int size, @retrofit2.http.Tag SessionScope scope);
+
+    @GET("api/exercise-session")
+    Call<ExerciseSessionResponse> getOverviewSessions(
+            @Query("datetimeFrom") String from, @Query("datetimeTo") String to,
+            @Query("page") int page, @Query("itemsPerPage") int size, @retrofit2.http.Tag SessionScope scope);
+
+    @GET("api/food-intake")
+    Call<FoodIntakeResponse> getOverviewMeals(
+            @Query("dateFrom") String from, @Query("dateTo") String to,
+            @Query("page") int page, @Query("itemsPerPage") int size, @retrofit2.http.Tag SessionScope scope);
+
+    @GET("api/exercise-session/today-total")
+    Call<com.google.gson.JsonObject> getOverviewToday(@Query("date") String date, @Query("timeZone") String zone,
+            @retrofit2.http.Tag SessionScope scope);
+
+    @GET("api/weight-parameters")
+    Call<com.google.gson.JsonObject> getWeightDiaryPage(
+            @Query("datetimeFrom") String from, @Query("datetimeTo") String to,
+            @Query("page") int page, @Query("itemsPerPage") int size, @retrofit2.http.Tag SessionScope scope);
+
+    @DELETE("api/weight-parameters/{id}")
+    Call<Void> deleteWeightDiaryEntry(@Path("id") int id, @retrofit2.http.Tag SessionScope scope);
 
     @Headers("Content-Type: application/ld+json")
-    @POST("/api/register")
-    Call<RegisterResponse> register(@Body RegisterRequest request);
+    @POST("api/register")
+    Call<com.google.gson.JsonObject> createAccount(@Body RegisterRequest request);
 
     @Headers("Content-Type: application/ld+json")
-    @POST("/api/login")
-    Call<LoginResponse> login(@Body LoginRequest request);
+    @POST("api/login")
+    Call<com.google.gson.JsonObject> authenticate(@Body LoginRequest request);
 
-    @Headers("Content-Type: application/ld+json")
-    @POST("/api/heart-parameters")
-    Call<HeartParameterResponse> addHeartParameter(
-            @Header("Authorization") String bearerToken,
-            @Body HeartParameterRequest request
-    );
-
-
-    @Headers("Content-Type: application/ld+json")
-    @GET("/api/user/current")
-    Call<CurrentUserResponse> getCurrentUser(
-            @Header("Authorization") String bearerToken
-    );
-
-
-    @Headers("Content-Type: application/ld+json")
     @GET("/api/exercise/{id}")
-    Call<ExerciseDetailResponse> getExerciseById(
-            @Header("Authorization") String bearerToken,
-            @Path("id") int id
+    Call<com.google.gson.JsonObject> getExerciseCard(
+            @Path("id") int id, @retrofit2.http.Tag SessionScope scope
     );
 
     @Headers("Content-Type: application/ld+json")
     @POST("/api/exercise-session")
-    Call<Void> addExerciseSession(
-            @Header("Authorization") String bearerToken,
-            @Body Map<String, Object> body
+    Call<Void> saveExerciseSession(
+            @Body Map<String, Object> body, @retrofit2.http.Tag SessionScope scope
     );
 
     @Headers("Content-Type: application/ld+json")
     @POST("/api/exercise")
-    Call<ExerciseDetailResponse> addCustomExercise(
-            @Header("Authorization") String bearerToken,
-            @Body Map<String, Object> body
+    Call<ExerciseDetailResponse> createExercise(
+            @Body Map<String, Object> body, @retrofit2.http.Tag SessionScope scope
     );
-
-
-
-    @GET("/api/exercise-session/today-total")
-    @Headers("Content-Type: application/ld+json")
-    Call<TodayTotalResponse> getTodayTotal(
-            @Header("Authorization") String bearerToken,
-            @Query("date") String date,
-            @Query("timeZone") String timeZone
-    );
-
-
-
 
     @Headers("Content-Type: application/ld+json")
     @POST("/api/medication-schedule")
-    Call<MedicationScheduleResponse> addMedicationSchedule(
-            @Header("Authorization") String bearerToken,
-            @Body MedicationScheduleRequest request
-    );
-
-
-    @Headers("Content-Type: application/ld+json")
-    @POST("/api/medication-schedule")
-    Call<MedicationScheduleResponse> addMedicationSchedule(@Body Map<String, Object> body);
-
-
-    @DELETE("/api/medication-schedule/{id}")
-    Call<Void> deleteMedicationSchedule(@Path("id") int id);
-
-    @Headers("Content-Type: application/ld+json")
-    @POST("/api/medication-schedule")
-    Call<MedicationScheduleResponse> addMedicationSchedule(@Body MedicationScheduleRequest request);
+    Call<com.google.gson.JsonObject> createMedicationEntry(
+            @Body MedicationScheduleRequest request,
+            @retrofit2.http.Tag SessionScope scope);
 
     @Headers("Content-Type: application/merge-patch+json")
-    @PATCH("/api/user/edit")
-    Call<CurrentUserResponse> editUser(
-            @Header("Authorization") String bearerToken,
-            @Body Map<String, Object> fields
-    );
-
-    @Headers("Content-Type: application/merge-patch+json")
-    @PATCH("/api/user/edit")
-    Call<CurrentUserResponse> updateUser(
-            @Header("Authorization") String bearerToken,
-            @Body Map<String, Object> body
-    );
-
-
-
-    @DELETE("api/food-intake/{id}")
-    Call<Void> deleteFoodIntakeById(
-            @Header("Authorization") String bearerToken,
-            @Path("id") int id
-    );
-
+    @PATCH("api/user/edit")
+    Call<com.google.gson.JsonObject> updateProfile(@Body Map<String, Object> body, @retrofit2.http.Tag SessionScope scope);
 
     @GET("api/food/{id}")
-    @Headers("Content-Type: application/ld+json")
-    Call<FoodItem> getFoodById(
-            @Path("id") int id,
-            @Header("Authorization") String bearerToken
-    );
-
+    Call<FoodItem> getPortionFood(@Path("id") int id, @retrofit2.http.Tag SessionScope scope);
 
     @POST("api/food-intake")
     @Headers("Content-Type: application/ld+json")
-    Call<FoodIntakeResponse> addFoodIntake(
-            @Header("Authorization") String bearerToken,
-            @Body FoodIntakeRequest body
-    );
+    Call<Void> savePortion(@Body AddFoodIntakeRequest body, @retrofit2.http.Tag SessionScope scope);
 
-    @POST("api/food-intake")
-    @Headers("Content-Type: application/ld+json")
-    Call<FoodIntakeResponse> addFoodIntake(
-            @Header("Authorization") String bearerToken,
-            @Body AddFoodIntakeRequest body
-    );
+    @GET("api/food-intake")
+    Call<com.google.gson.JsonObject> getFoodDiaryPage(@Query("date") String date,
+            @Query("page") int page, @Query("itemsPerPage") int size, @retrofit2.http.Tag SessionScope scope);
 
     @GET("api/food-intake/nutrients")
-    Call<NutrientsResponse> getNutrientsForDates(
-            @Header("Authorization") String bearerToken,
-            @Query("dateFrom") String dateFrom,
-            @Query("dateTo") String dateTo
-    );
+    Call<NutrientsResponse> getDiaryNutrients(@Query("dateFrom") String from,
+            @Query("dateTo") String to, @retrofit2.http.Tag SessionScope scope);
 
+    @DELETE("api/food-intake/{id}")
+    Call<Void> deleteDiaryEntry(@Path("id") int id, @retrofit2.http.Tag SessionScope scope);
 
+    @GET("api/{collection}")
+    Call<com.google.gson.JsonObject> getProductOptions(
+            @Path("collection") String collection, @Query("page") int page,
+            @Query("itemsPerPage") int size, @retrofit2.http.Tag SessionScope scope);
 
     @POST("/api/food")
     @Headers("Content-Type: application/ld+json")
-    Call<FoodItem> createFood(
-            @Header("Authorization") String bearerToken,
-            @Body FoodRequest request
-    );
-
-    @DELETE("/api/food-intake")
-    @Headers("Content-Type: application/ld+json")
-    Call<Void> deleteFoodIntake(
-            @Header("Authorization") String token,
-            @Query("type") String mealType);
+    Call<FoodItem> createProduct(@Body FoodRequest request, @retrofit2.http.Tag SessionScope scope);
 
 }

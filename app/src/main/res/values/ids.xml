@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Stable IDs used by native controls and Compose/test bridges. -->
+<resources>
+    <item type="id" name="action_addExerciseDiary_to_exerciseDetail" />
+    <item type="id" name="action_addExerciseDiary_to_newCustomExercise" />
+    <item type="id" name="action_newCustomExercise_to_exerciseDetail" />
+    <item type="id" name="activityParameterEnum" />
+    <item type="id" name="addExerciseDiaryFragment" />
+    <item type="id" name="armEnum" />
+    <item type="id" name="barChart" />
+    <item type="id" name="dayWeekMonthEnum" />
+    <item type="id" name="fragment_activity_diary" />
+    <item type="id" name="fragment_heart_diary" />
+    <item type="id" name="fragment_weight_diary" />
+    <item type="id" name="heartChart" />
+    <item type="id" name="heartChartMode" />
+    <item type="id" name="heartParameterEnum" />
+    <item type="id" name="hoursPicker" />
+    <item type="id" name="minutesPicker" />
+    <item type="id" name="nav_host_fragment_activity_main" />
+    <item type="id" name="navigation_activity" />
+    <item type="id" name="navigation_diary" />
+    <item type="id" name="navigation_heart" />
+    <item type="id" name="navigation_notification" />
+    <item type="id" name="newCustomExerciseFragment" />
+    <item type="id" name="timeForGraphic" />
+    <item type="id" name="watchHeartChart" />
+    <item type="id" name="weightLineChart" />
+</resources>

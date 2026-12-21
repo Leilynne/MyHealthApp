@@ -24,7 +24,7 @@ import com.example.myhealth.ui.diary.AddDishDiaryActivity;
 import com.example.myhealth.ui.diary.AddMealActivity;
 import com.example.myhealth.ui.diary.DiaryDates;
 import com.example.myhealth.ui.diary.DiaryFragment;
-import com.example.myhealth.ui.registration.RegisterActivity;
+import com.example.myhealth.testing.DiaryTestHostActivity;
 import com.google.android.material.datepicker.MaterialDatePicker;
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
@@ -65,10 +65,11 @@ import static org.junit.Assert.*;
 /** All HTTP is intercepted in memory: these tests never call a live backend. */
 @RunWith(AndroidJUnit4.class)
 public class FoodDiaryHistoryTest {
+    @org.junit.Rule public final androidx.compose.ui.test.junit4.ComposeTestRule compose = FoodCatalogComposeActions.rule();
     private final List<Request> requests = new CopyOnWriteArrayList<>();
     private final Map<LocalDate, List<JsonObject>> diary = new TreeMap<>();
     private SharedPreferences preferences;
-    private String originalToken;
+    private String originalToken, originalSession;
     private Field serviceField;
     private Object originalService;
     private final LocalDate today = LocalDate.now();
@@ -78,7 +79,8 @@ public class FoodDiaryHistoryTest {
         Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
         preferences = context.getSharedPreferences("MyHealthPrefs", Context.MODE_PRIVATE);
         originalToken = preferences.getString("auth_token", null);
-        preferences.edit().putString("auth_token", "fixture-only").commit();
+        originalSession = preferences.getString("health_session_id", null);
+        preferences.edit().putString("auth_token", "fixture-only").putString("health_session_id", "food-history-fixture").commit();
         diary.put(today, new ArrayList<>(List.of(entry(501, 42, today, 100), entry(502, 43, today, 100))));
         LocalDate yesterday = today.minusDays(1);
         diary.put(yesterday, new ArrayList<>(List.of(entry(601, 42, yesterday, 100), entry(602, 43, yesterday, 100))));
@@ -97,17 +99,18 @@ public class FoodDiaryHistoryTest {
         if (preferences != null) {
             SharedPreferences.Editor editor = preferences.edit();
             if (originalToken == null) editor.remove("auth_token"); else editor.putString("auth_token", originalToken);
+            if (originalSession == null) editor.remove("health_session_id"); else editor.putString("health_session_id", originalSession);
             editor.commit();
         }
     }
 
-    private ActivityScenario<RegisterActivity> launch() {
+    private ActivityScenario<DiaryTestHostActivity> launch() {
         // A neutral existing activity hosts the real fragment, avoiding unrelated start-screen requests.
-        ActivityScenario<RegisterActivity> scenario = ActivityScenario.launch(RegisterActivity.class);
+        ActivityScenario<DiaryTestHostActivity> scenario = ActivityScenario.launch(DiaryTestHostActivity.class);
         scenario.onActivity(activity -> {
-            ((ViewGroup) activity.findViewById(android.R.id.content)).removeAllViews();
+            ((ViewGroup) activity.findViewById(R.id.diaryTestContainer)).removeAllViews();
             activity.getSupportFragmentManager().beginTransaction()
-                    .replace(android.R.id.content, new DiaryFragment(), "fixture-diary").commitNow();
+                    .replace(R.id.diaryTestContainer, new DiaryFragment(), "fixture-diary").commitNow();
         });
         await(() -> rowCount(scenario) == 2);
         return scenario;
@@ -115,17 +118,15 @@ public class FoodDiaryHistoryTest {
 
     @Test
     public void selectedDaySurvivesRecreationAndPickerRestoration() {
-        try (ActivityScenario<RegisterActivity> scenario = launch()) {
-            scenario.onActivity(activity -> activity.findViewById(R.id.diaryPreviousDay).performClick());
+        try (ActivityScenario<DiaryTestHostActivity> scenario = launch()) {
+            dclick("diaryPrevious");
             String yesterday = today.minusDays(1).toString();
             await(() -> requests.stream().anyMatch(r -> yesterday.equals(r.url().queryParameter("date"))));
             scenario.recreate();
             await(() -> rowCount(scenario) == 2);
-            scenario.onActivity(activity -> {
-                assertEquals(DiaryDates.display(today.minusDays(1)), ((TextView) activity.findViewById(R.id.diaryDate)).getText().toString());
-                activity.findViewById(R.id.diaryDate).performClick();
-                activity.getSupportFragmentManager().executePendingTransactions();
-            });
+            assertEquals(DiaryDates.display(today.minusDays(1)), dtext("diaryDate"));
+            dclick("diaryDate");
+            scenario.onActivity(activity -> activity.getSupportFragmentManager().executePendingTransactions());
             scenario.recreate();
             scenario.onActivity(activity -> {
                 DiaryFragment fragment = (DiaryFragment) activity.getSupportFragmentManager().findFragmentByTag("fixture-diary");
@@ -139,86 +140,53 @@ public class FoodDiaryHistoryTest {
 
     @Test
     public void deletingOneEntryKeepsTheOtherBreakfastEntryAndRefreshesTotals() {
-        try (ActivityScenario<RegisterActivity> scenario = launch()) {
-            scenario.onActivity(activity -> ((LinearLayout) activity.findViewById(R.id.mealEntriesMorning))
-                    .getChildAt(0).findViewById(R.id.deleteFoodIntake).performClick());
+        try (ActivityScenario<DiaryTestHostActivity> scenario = launch()) {
+            dclick("diaryDelete_501");
             onView(withText(R.string.diary_delete)).inRoot(androidx.test.espresso.matcher.RootMatchers.isDialog()).perform(click());
             await(() -> rowCount(scenario) == 1);
             assertTrue(requests.stream().anyMatch(r -> "DELETE".equals(r.method())
                     && "/api/food-intake/501".equals(r.url().encodedPath()) && r.url().query() == null));
-            await(() -> text(scenario, R.id.mealSummaryMorning).contains("100"));
-            scenario.onActivity(activity -> {
-                LinearLayout entries = activity.findViewById(R.id.mealEntriesMorning);
-                assertTrue(((TextView) entries.getChildAt(0).findViewById(R.id.foodIntakeLabel)).getText().toString().contains("Яблоко"));
-            });
+            await(() -> dtext("diarySummary_breakfast").contains("100"));
+            assertTrue(dtext("diaryEntry_502").contains("Яблоко"));
         }
     }
 
     @Test
     public void rangePickerUsesExplicitBoundsAndRendersCalories() throws Exception {
-        try (ActivityScenario<RegisterActivity> scenario = launch()) {
-            scenario.onActivity(activity -> ((Spinner) activity.findViewById(R.id.timeForDishTv)).setSelection(1));
+        try (ActivityScenario<DiaryTestHostActivity> scenario = launch()) {
+            FoodComposeActions.preset(compose, 1);
             String first = today.minusDays(6).toString();
             await(() -> requests.stream().anyMatch(r -> first.equals(r.url().queryParameter("dateFrom"))));
+            dclick("diaryRange");
             scenario.onActivity(activity -> {
-                activity.findViewById(R.id.nutrientsDateRange).performClick();
                 DiaryFragment fragment = (DiaryFragment) activity.getSupportFragmentManager().findFragmentByTag("fixture-diary");
                 fragment.getChildFragmentManager().executePendingTransactions();
                 MaterialDatePicker<?> picker = (MaterialDatePicker<?>) fragment.getChildFragmentManager().findFragmentByTag("diary-range");
                 picker.requireView().findViewById(com.google.android.material.R.id.confirm_button).performClick();
             });
-            await(() -> text(scenario, R.id.nutrientsCalories).contains("600"));
+            await(() -> dtext("diaryCalories").contains("600"));
             assertTrue(requests.stream().filter(r -> r.url().encodedPath().endsWith("/nutrients"))
                     .allMatch(r -> r.url().queryParameter("period") == null));
             scenario.recreate();
             await(() -> rowCount(scenario) == 2);
-            scenario.onActivity(activity -> {
-                assertEquals(3, ((Spinner) activity.findViewById(R.id.timeForDishTv)).getSelectedItemPosition());
-                assertTrue(((TextView) activity.findViewById(R.id.nutrientsDateRange)).getText().toString()
-                        .contains(DiaryDates.display(today.minusDays(6))));
-            });
+            assertEquals("Другой период", dtext("diaryPeriod"));
+            assertTrue(dtext("diaryRange").contains(DiaryDates.display(today.minusDays(6))));
             saveScreenshots(scenario);
         }
     }
 
     @Test
     public void addingAPortionPreservesTheSelectedDayAcrossBothActivities() {
-        try (ActivityScenario<RegisterActivity> scenario = launch()) {
-            scenario.onActivity(activity -> {
-                activity.findViewById(R.id.diaryPreviousDay).performClick();
-                activity.findViewById(R.id.btnAddMorning).performClick();
-            });
+        try (ActivityScenario<DiaryTestHostActivity> scenario = launch()) {
+            dclick("diaryPrevious");
+            dclick("diaryAdd_breakfast");
             await(() -> resumed(AddMealActivity.class) != null);
-            await(() -> {
-                boolean[] ready = {false};
-                InstrumentationRegistry.getInstrumentation().runOnMainSync(() -> {
-                    AddMealActivity activity = resumedOnMain(AddMealActivity.class);
-                    if (activity != null) ready[0] = ((androidx.recyclerview.widget.RecyclerView) activity.findViewById(R.id.rvDishes)).getChildCount() > 0;
-                });
-                return ready[0];
-            });
-            InstrumentationRegistry.getInstrumentation().runOnMainSync(() -> {
-                AddMealActivity activity = resumedOnMain(AddMealActivity.class);
-                ((androidx.recyclerview.widget.RecyclerView) activity.findViewById(R.id.rvDishes)).getChildAt(0).performClick();
-            });
+            FoodCatalogComposeActions.select(compose, 42);
             await(() -> resumed(AddDishDiaryActivity.class) != null);
             await(() -> requests.stream().anyMatch(r -> r.url().encodedPath().equals("/api/food/42")));
             InstrumentationRegistry.getInstrumentation().waitForIdleSync();
-            InstrumentationRegistry.getInstrumentation().runOnMainSync(() -> {
-                AddDishDiaryActivity activity = resumedOnMain(AddDishDiaryActivity.class);
-                assertTrue(((TextView) activity.findViewById(R.id.foodDiaryDate)).getText().toString()
-                        .contains(DiaryDates.display(today.minusDays(1))));
-                ((TextView) activity.findViewById(R.id.editTextNumber)).setText("150");
-            });
-            await(() -> {
-                boolean[] enabled = {false};
-                InstrumentationRegistry.getInstrumentation().runOnMainSync(() -> {
-                    AddDishDiaryActivity activity = resumedOnMain(AddDishDiaryActivity.class);
-                    enabled[0] = activity != null && activity.findViewById(R.id.saveNewDish).isEnabled();
-                });
-                return enabled[0];
-            });
-            InstrumentationRegistry.getInstrumentation().runOnMainSync(() -> resumedOnMain(AddDishDiaryActivity.class).findViewById(R.id.saveNewDish).performClick());
+            PortionComposeActions.assertDate(compose, DiaryDates.display(today.minusDays(1)));
+            PortionComposeActions.save(compose, "150");
             await(() -> requests.stream().anyMatch(r -> "POST".equals(r.method())));
             Request create = requests.stream().filter(r -> "POST".equals(r.method())).findFirst().get();
             try {
@@ -230,19 +198,43 @@ public class FoodDiaryHistoryTest {
         }
     }
 
-    private int rowCount(ActivityScenario<RegisterActivity> scenario) {
-        int[] count = {0};
-        scenario.onActivity(activity -> {
-            LinearLayout entries = activity.findViewById(R.id.mealEntriesMorning);
-            count[0] = entries == null ? 0 : entries.getChildCount();
-        });
-        return count[0];
+    @Test public void creatingProductThenAddingPortionReturnsToSelectedDay() {
+        try (ActivityScenario<DiaryTestHostActivity> scenario = launch()) {
+            dclick("diaryPrevious");
+            dclick("diaryAdd_breakfast");
+            await(() -> resumed(AddMealActivity.class) != null);
+            FoodCatalogComposeActions.create(compose);
+            await(() -> resumed(com.example.myhealth.ui.diary.NewCustomDishActivity.class) != null);
+            await(() -> FoodComposeActions.enabled(compose, "productSave"));
+            FoodComposeActions.input(compose, "product_NAME", "Новый продукт");
+            FoodComposeActions.input(compose, "product_CALORIES", "100");
+            for (String tag : new String[]{"product_PROTEINS", "product_FATS", "product_CARBS"}) FoodComposeActions.input(compose, tag, "0");
+            FoodComposeActions.click(compose, "productSave");
+            await(() -> resumed(AddDishDiaryActivity.class) != null);
+            PortionComposeActions.save(compose, "150");
+            await(() -> rowCount(scenario) == 3);
+            Request write = requests.stream().filter(r -> r.method().equals("POST") && r.url().encodedPath().equals("/api/food-intake")).findFirst().get();
+            try {
+                Buffer buffer = new Buffer(); write.body().writeTo(buffer);
+                JsonObject json = JsonParser.parseString(buffer.readUtf8()).getAsJsonObject();
+                assertEquals(44, json.get("foodId").getAsInt());
+                assertEquals("breakfast", json.get("type").getAsString());
+                assertEquals(today.minusDays(1).toString(), json.get("date").getAsString());
+            } catch (IOException error) { throw new AssertionError(error); }
+        }
     }
 
-    private String text(ActivityScenario<RegisterActivity> scenario, int id) {
-        String[] value = {""};
-        scenario.onActivity(activity -> value[0] = ((TextView) activity.findViewById(id)).getText().toString());
-        return value[0];
+    private void dclick(String tag) { FoodComposeActions.diaryClick(compose, tag); }
+    private String dtext(String tag) { return FoodComposeActions.diaryText(compose, tag); }
+
+    private int rowCount(ActivityScenario<DiaryTestHostActivity> scenario) {
+        int[] count = {0};
+        scenario.onActivity(activity -> {
+            DiaryFragment fragment = (DiaryFragment) activity.getSupportFragmentManager().findFragmentByTag("fixture-diary");
+            com.example.myhealth.ui.diary.DiaryViewModel model = new androidx.lifecycle.ViewModelProvider(fragment).get(com.example.myhealth.ui.diary.DiaryViewModel.class);
+            count[0] = (int) model.getState().getValue().getEntries().stream().filter(e -> e.getType().equals("breakfast")).count();
+        });
+        return count[0];
     }
 
     private <T extends android.app.Activity> T resumed(Class<T> type) {
@@ -306,6 +298,10 @@ public class FoodDiaryHistoryTest {
             }
             json = new Gson().toJson(Map.of("totalCalories", (int) calories, "totalProteins", proteins,
                     "totalFats", fats, "totalCarbohydrates", carbs));
+        } else if (path.equals("/api/brand") || path.equals("/api/category")) {
+            json = "{\"totalItems\":1,\"member\":[{\"id\":1,\"name\":\"Вариант\"}]}";
+        } else if (path.equals("/api/food") && request.method().equals("POST")) {
+            json = food(44).toString(); status = 201;
         } else if (path.equals("/api/food")) {
             json = new Gson().toJson(Map.of("totalItems",1,"member", List.of(food(42))));
         } else if (path.startsWith("/api/food/")) {
@@ -326,22 +322,12 @@ public class FoodDiaryHistoryTest {
                 "type", "breakfast", "date", date.toString(), "amount", amount)).getAsJsonObject();
     }
 
-    private void saveScreenshots(ActivityScenario<RegisterActivity> scenario) throws Exception {
-        scenario.onActivity(activity -> {
-            snapshot(activity.getWindow().getDecorView(), new File(activity.getCacheDir(), "diary-history-day.png"));
-            DiaryFragment fragment = (DiaryFragment) activity.getSupportFragmentManager().findFragmentByTag("fixture-diary");
-            ((NestedScrollView) fragment.requireView()).fullScroll(View.FOCUS_DOWN);
-        });
-        InstrumentationRegistry.getInstrumentation().waitForIdleSync();
-        scenario.onActivity(activity -> snapshot(activity.getWindow().getDecorView(), new File(activity.getCacheDir(), "diary-history-summary.png")));
-    }
-
-    private void snapshot(View view, File file) {
-        Bitmap bitmap = Bitmap.createBitmap(view.getWidth(), view.getHeight(), Bitmap.Config.ARGB_8888);
-        view.draw(new Canvas(bitmap));
-        try (FileOutputStream stream = new FileOutputStream(file)) {
-            bitmap.compress(Bitmap.CompressFormat.PNG, 100, stream);
-        } catch (IOException error) { throw new AssertionError(error); }
-        bitmap.recycle();
+    private void saveScreenshots(ActivityScenario<DiaryTestHostActivity> scenario) {
+        File dir = new File(InstrumentationRegistry.getInstrumentation().getTargetContext().getCacheDir(), "compose-diary-history");
+        dir.mkdirs();
+        dtext("diaryDate"); FoodComposeActions.capture(compose, new File(dir,"day.png"));
+        FoodComposeActions.diaryClick(compose, "diaryPeriod");
+        androidx.test.espresso.Espresso.pressBack();
+        dtext("diaryCalories"); FoodComposeActions.capture(compose, new File(dir,"summary.png"));
     }
 }

@@ -57,6 +57,13 @@ public class AllPagesCollectionTest {
     }
     private PagedCollection.State<Integer> latest() { return states.get(states.size() - 1); }
 
+    @Test public void completeCollectionAlwaysRestoresFromFirstPage() {
+        PagedCollection<Integer> pages = collection(true);
+        pages.reset(Map.of(), 3);
+        assertEquals(1, requests.get(0).page);
+        requests.get(0).respond(31,30); assertEquals(2, requests.get(1).page);
+        requests.get(1).respond(31,1); assertEquals(31, latest().rows.size());
+    }
     @Test public void collectsAllPagesBeforePublishingAndPreservesDateFilter() {
         PagedCollection<Integer> pages = collection(true);
         pages.reset(Map.of("date", "2026-12-14"));

@@ -56,6 +56,7 @@ import static org.junit.Assert.*;
 /** All HTTP is intercepted. No real profile, account, or password is modified. */
 @RunWith(AndroidJUnit4.class)
 public class ProfileSettingsTest {
+    @org.junit.Rule public final androidx.compose.ui.test.junit4.ComposeTestRule compose = com.example.myhealth.FoodCatalogComposeActions.rule();
     private Context context;
     private SharedPreferences prefs, appearance;
     private Map<String, ?> originalPrefs, originalAppearance;
@@ -71,7 +72,7 @@ public class ProfileSettingsTest {
         prefs = context.getSharedPreferences("MyHealthPrefs", Context.MODE_PRIVATE);
         appearance = context.getSharedPreferences("appearance_prefs", Context.MODE_PRIVATE);
         originalPrefs = prefs.getAll(); originalAppearance = appearance.getAll();
-        prefs.edit().putString("auth_token", "fixture-profile").commit();
+        prefs.edit().putString("auth_token", "fixture-profile").putString("health_session_id", "profile-session").commit();
         oldMode = AppCompatDelegate.getDefaultNightMode();
         user = JsonParser.parseString("{\"name\":\"Тестовый профиль\",\"email\":\"profile-fixture@example.com\",\"height\":180,\"targetWeight\":72.5,\"dateOfBirth\":\"2000-02-29\"}").getAsJsonObject();
         OkHttpClient client = new OkHttpClient.Builder().addInterceptor(chain -> respond(chain.request())).build();
@@ -98,31 +99,27 @@ public class ProfileSettingsTest {
     @Test public void profileShowsHeightAndLocalizedDateAsText() {
         try (ActivityScenario<ProfileActivity> s = ActivityScenario.launch(ProfileActivity.class)) {
             await(() -> text(s, R.id.heightProfile).contains("180"));
-            s.onActivity(a -> {
-                assertFalse(a.findViewById(R.id.profileName) instanceof EditText);
-                assertFalse(a.findViewById(R.id.dateOfBirthProfile) instanceof EditText);
-                assertEquals(BirthDates.display(a, LocalDate.of(2000,2,29)), ((TextView)a.findViewById(R.id.dateOfBirthProfile)).getText().toString());
-                assertNotEquals("2000-02-29", ((TextView)a.findViewById(R.id.dateOfBirthProfile)).getText().toString());
-            });
+            assertEquals(BirthDates.display(context, LocalDate.of(2000,2,29)), text(s, R.id.dateOfBirthProfile));
+            assertNotEquals("2000-02-29", text(s, R.id.dateOfBirthProfile));
         }
     }
 
     @Test public void editHeightSendsIsoDateAndPreservesDraftAcrossRecreation() {
         try (ActivityScenario<EditProfileActivity> s = ActivityScenario.launch(EditProfileActivity.class)) {
             await(() -> enabled(s, R.id.saveProfile));
+            ProfileComposeActions.input(compose, R.id.heightProfileEdit, "181");
+            ProfileComposeActions.click(compose, R.id.dateOfBirthProfileEdit);
             s.onActivity(a -> {
-                ((EditText)a.findViewById(R.id.heightProfileEdit)).setText("181");
-                a.findViewById(R.id.dateOfBirthProfileEdit).performClick();
                 a.getSupportFragmentManager().executePendingTransactions();
             });
             s.recreate();
+            assertEquals("181", text(s, R.id.heightProfileEdit));
             s.onActivity(a -> {
-                assertEquals("181", ((EditText)a.findViewById(R.id.heightProfileEdit)).getText().toString());
                 MaterialDatePicker<?> picker = (MaterialDatePicker<?>)a.getSupportFragmentManager().findFragmentByTag("profile-birth-date");
                 assertNotNull(picker);
                 picker.requireView().findViewById(com.google.android.material.R.id.confirm_button).performClick();
-                a.findViewById(R.id.saveProfile).performClick();
             });
+            ProfileComposeActions.click(compose, R.id.saveProfile);
             await(() -> !updates.isEmpty());
             assertEquals(181, updates.get(0).get("height").getAsInt());
             assertEquals("2000-02-29", updates.get(0).get("dateOfBirth").getAsString());
@@ -133,18 +130,18 @@ public class ProfileSettingsTest {
 
     @Test public void registrationDisplaysLocalDateButSendsIso() {
         try (ActivityScenario<RegisterActivity> s = ActivityScenario.launch(RegisterActivity.class)) {
+            AuthComposeActions.click(compose, R.id.dateOfBirth);
             s.onActivity(a -> {
-                a.findViewById(R.id.dateOfBirth).performClick();
                 a.getSupportFragmentManager().executePendingTransactions();
                 MaterialDatePicker<?> picker = (MaterialDatePicker<?>)a.getSupportFragmentManager().findFragmentByTag("registration-birth-date");
                 picker.requireView().findViewById(com.google.android.material.R.id.confirm_button).performClick();
-                ((EditText)a.findViewById(R.id.registrationName)).setText("Fixture User");
-                ((EditText)a.findViewById(R.id.registrationEmailAddress)).setText("fixture@example.com");
-                ((EditText)a.findViewById(R.id.registrationPass)).setText("Fixture-password-123");
-                ((EditText)a.findViewById(R.id.myHeight)).setText("180");
-                ((EditText)a.findViewById(R.id.weight)).setText("72,5");
-                a.findViewById(R.id.Registration).performClick();
             });
+            AuthComposeActions.input(compose, R.id.registrationName, "Fixture User");
+            AuthComposeActions.input(compose, R.id.registrationEmailAddress, "fixture@example.com");
+            AuthComposeActions.input(compose, R.id.registrationPass, "Fixture-password-123");
+            AuthComposeActions.input(compose, R.id.myHeight, "180");
+            AuthComposeActions.input(compose, R.id.weight, "72,5");
+            AuthComposeActions.click(compose, R.id.Registration);
             await(() -> !registrations.isEmpty());
             String iso = registrations.get(0).get("dateOfBirth").getAsString();
             assertNotNull(BirthDates.parse(iso));
@@ -154,8 +151,8 @@ public class ProfileSettingsTest {
 
     @Test public void profileIsHeaderActionAndBottomNavigationKeepsFourTabs() {
         try (ActivityScenario<MainActivity> s = ActivityScenario.launch(MainActivity.class)) {
-            s.onActivity(a -> assertEquals(4, ((com.google.android.material.bottomnavigation.BottomNavigationView)a.findViewById(R.id.nav_view)).getMenu().size()));
-            onView(androidx.test.espresso.matcher.ViewMatchers.withId(R.id.openProfile)).perform(click());
+            MainShellActions.started(compose);
+            MainShellActions.profile(compose);
             await(() -> {
                 boolean[] visible={false};
                 InstrumentationRegistry.getInstrumentation().runOnMainSync(() -> {
@@ -172,7 +169,7 @@ public class ProfileSettingsTest {
         for (int choice : new int[]{1,2,0}) {
             try (ActivityScenario<ProfileActivity> s = ActivityScenario.launch(ProfileActivity.class)) {
                 await(() -> text(s,R.id.heightProfile).contains("180"));
-                s.onActivity(a -> a.findViewById(R.id.profileTheme).performClick());
+                ProfileComposeActions.click(compose, R.id.profileTheme);
                 int title = choice==1?R.string.profile_theme_light:choice==2?R.string.profile_theme_dark:R.string.profile_theme_system;
                 onView(withText(title)).inRoot(isDialog()).perform(click());
                 await(() -> AppTheme.selection(context)==choice);
@@ -180,16 +177,17 @@ public class ProfileSettingsTest {
                 await(() -> text(s,R.id.heightProfile).contains("180"));
                 s.onActivity(a -> {
                     if(choice!=0)assertEquals(choice==2, (a.getResources().getConfiguration().uiMode&Configuration.UI_MODE_NIGHT_MASK)==Configuration.UI_MODE_NIGHT_YES);
-                    render(a,"profile-"+choice);
+
                 });
             }
             if(choice!=0)try(ActivityScenario<EditProfileActivity>s=ActivityScenario.launch(EditProfileActivity.class)) {
                 await(()->enabled(s,R.id.saveProfile));
-                s.onActivity(a->{a.findViewById(R.id.dateOfBirthProfileEdit).performClick();a.getSupportFragmentManager().executePendingTransactions();});
+                ProfileComposeActions.click(compose, R.id.dateOfBirthProfileEdit);
+                s.onActivity(a->a.getSupportFragmentManager().executePendingTransactions());
                 InstrumentationRegistry.getInstrumentation().waitForIdleSync();
                 s.onActivity(a->{MaterialDatePicker<?>p=(MaterialDatePicker<?>)a.getSupportFragmentManager().findFragmentByTag("profile-birth-date");
                     assertNotNull(p);assertNotNull(p.requireView().findViewById(com.google.android.material.R.id.month_navigation_fragment_toggle));
-                    renderView(a,p.requireDialog().getWindow().getDecorView(),"calendar-"+choice);
+
                 });
             }
         }
@@ -207,15 +205,8 @@ public class ProfileSettingsTest {
         } finally {TimeZone.setDefault(old);}
     }
 
-    private void render(android.app.Activity activity,String name){renderView(activity,activity.getWindow().getDecorView(),name);}
-    private void renderView(android.app.Activity activity,View view,String name){
-        Bitmap bitmap=Bitmap.createBitmap(view.getWidth(),view.getHeight(),Bitmap.Config.ARGB_8888);view.draw(new Canvas(bitmap));
-        File dir=new File(activity.getCacheDir(),"profile-review");assertTrue(dir.isDirectory()||dir.mkdirs());
-        try(FileOutputStream out=new FileOutputStream(new File(dir,name+".png"))){assertTrue(bitmap.compress(Bitmap.CompressFormat.PNG,100,out));}
-        catch(IOException e){throw new AssertionError(e);}finally{bitmap.recycle();}
-    }
-    private boolean enabled(ActivityScenario<? extends android.app.Activity>s,int id){boolean[]v={false};s.onActivity(a->v[0]=a.findViewById(id).isEnabled());return v[0];}
-    private String text(ActivityScenario<? extends android.app.Activity>s,int id){String[]v={""};s.onActivity(a->v[0]=((TextView)a.findViewById(id)).getText().toString());return v[0];}
+    private boolean enabled(ActivityScenario<? extends android.app.Activity>s,int id){return ProfileComposeActions.enabled(compose,id);}
+    private String text(ActivityScenario<? extends android.app.Activity>s,int id){if(id!=R.id.dateOfBirth)return ProfileComposeActions.text(compose,id);return AuthComposeActions.text(compose,id);}
     private void await(BooleanSupplier condition){long end=android.os.SystemClock.elapsedRealtime()+8000;while(android.os.SystemClock.elapsedRealtime()<end){if(condition.getAsBoolean())return;android.os.SystemClock.sleep(40);}assertTrue("Timed out waiting for profile",condition.getAsBoolean());}
     private Response respond(Request request)throws IOException{
         int status=200;String json="{}";String path=request.url().encodedPath();

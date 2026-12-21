@@ -10,6 +10,8 @@ import androidx.test.core.app.ActivityScenario;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
 import com.example.myhealth.R;
+import com.example.myhealth.ActivityComposeActions;
+import com.example.myhealth.FoodComposeActions;
 import com.example.myhealth.network.ApiClient;
 import com.example.myhealth.network.ApiService;
 import com.example.myhealth.testing.DiaryTestHostActivity;
@@ -24,8 +26,10 @@ import static org.junit.Assert.*;
 
 @RunWith(AndroidJUnit4.class)
 public class WeightDiaryTest {
+    @org.junit.Rule public final androidx.compose.ui.test.junit4.ComposeTestRule compose = com.example.myhealth.FoodCatalogComposeActions.rule();
+
     private SharedPreferences preferences;
-    private String originalToken;
+    private String originalToken, originalSession;
     private Field serviceField;
     private Object originalService;
     private volatile boolean fail = true;
@@ -37,7 +41,8 @@ public class WeightDiaryTest {
         Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
         preferences = context.getSharedPreferences("MyHealthPrefs", 0);
         originalToken = preferences.getString("auth_token", null);
-        preferences.edit().putString("auth_token", "weight-fixture").commit();
+        originalSession = preferences.getString("health_session_id", null);
+        preferences.edit().putString("auth_token", "weight-fixture").putString("health_session_id", "weight-session").commit();
         ApiService mock = new Retrofit.Builder().baseUrl("https://fixture.invalid/")
                 .client(new OkHttpClient.Builder().addInterceptor(chain -> {
                     Request request = chain.request();
@@ -46,7 +51,7 @@ public class WeightDiaryTest {
                     period = request.url().queryParameter("period");
                     authorization = request.header("Authorization");
                     String json = empty ? "{\"totalItems\":0,\"member\":[]}"
-                            : "{\"totalItems\":1,\"member\":[{\"id\":1,\"weight\":72.5,\"datetime\":\"2026-12-05T12:00:00+00:00\"}]}";
+                            : "{\"totalItems\":1,\"member\":[{\"id\":1,\"weight\":72.5,\"datetime\":\"" + request.url().queryParameter("datetimeFrom") + "\"}]}";
                     return new Response.Builder().request(request).protocol(Protocol.HTTP_1_1)
                             .code(fail ? 503 : 200).message("Fixture")
                             .body(ResponseBody.create(MediaType.get("application/json"), fail ? "{}" : json)).build();
@@ -60,11 +65,12 @@ public class WeightDiaryTest {
     @After public void tearDown() throws Exception {
         if (serviceField != null) serviceField.set(null, originalService);
         SharedPreferences.Editor editor = preferences.edit();
+        if (originalSession == null) editor.remove("health_session_id"); else editor.putString("health_session_id", originalSession);
         if (originalToken == null) editor.remove("auth_token"); else editor.putString("auth_token", originalToken);
         editor.commit();
     }
 
-    @Test public void retriesFailureLoadsFractionalWeightAndReloadsAfterRecreation() {
+    @Test public void retriesFailurePreservesFractionalWeightOnRecreationAndRefreshesExplicitly() {
         try (ActivityScenario<DiaryTestHostActivity> scenario = ActivityScenario.launch(DiaryTestHostActivity.class)) {
             scenario.onActivity(activity -> {
                 ((ViewGroup) activity.findViewById(R.id.diaryTestContainer)).removeAllViews();
@@ -75,45 +81,42 @@ public class WeightDiaryTest {
             assertNull(period);
             assertNull(authorization); // The fixture replaces ApiClient including its session interceptor.
             fail = false;
-            scenario.onActivity(activity -> activity.findViewById(R.id.pageRetry).performClick());
+            ActivityComposeActions.click(compose, R.id.pageRetry);
             await(() -> visible(scenario, R.id.weightDiaryValue));
-            scenario.onActivity(activity -> {
-                assertEquals("72.5", ((TextView) activity.findViewById(R.id.weightDiaryValue)).getText().toString());
-                assertTrue(activity.findViewById(R.id.exportWeightPdf).isEnabled());
-                android.view.View toolbar = activity.findViewById(androidx.appcompat.R.id.action_bar);
-                android.view.View periodButton = activity.findViewById(R.id.diaryDateRange);
-                int[] bar = new int[2], button = new int[2];
-                toolbar.getLocationOnScreen(bar);
-                periodButton.getLocationOnScreen(button);
-                assertTrue("The test host must keep diary buttons below the app bar",
-                        button[1] >= bar[1] + toolbar.getHeight());
-
-            });
+            assertEquals("72.5", ActivityComposeActions.weightText(compose));
+            assertTrue(ActivityComposeActions.enabled(compose, R.id.exportWeightPdf));
+            assertBelowBar(scenario);
             empty = true;
             scenario.recreate();
+            assertEquals("72.5", ActivityComposeActions.weightText(compose));
+            scenario.onActivity(activity -> {
+                new androidx.lifecycle.ViewModelProvider(activity.getSupportFragmentManager().findFragmentById(R.id.diaryTestContainer))
+                    .get(WeightDiaryViewModel.class).retry();
+            });
             await(() -> {
                 boolean[] empty = {false};
-                scenario.onActivity(activity -> empty[0] = activity.getString(R.string.page_empty).equals(
-                        ((TextView) activity.findViewById(R.id.pageStatus)).getText().toString()));
+                empty[0] = InstrumentationRegistry.getInstrumentation().getTargetContext().getString(R.string.page_empty).equals(
+                        ActivityComposeActions.text(compose, R.id.pageStatus));
                 return empty[0];
             });
-            scenario.onActivity(activity -> {
-                assertTrue(activity.findViewById(R.id.exportWeightPdf).isEnabled());
-                assertEquals(activity.getString(R.string.page_empty),
-                        ((TextView) activity.findViewById(R.id.pageStatus)).getText().toString());
-                assertEquals(0, ((RecyclerView) activity.findViewById(R.id.weightDiaryRecyclerView)).getAdapter().getItemCount());
-            });
+            assertTrue(ActivityComposeActions.enabled(compose, R.id.exportWeightPdf));
+            assertEquals(InstrumentationRegistry.getInstrumentation().getTargetContext().getString(R.string.page_empty),
+                        ActivityComposeActions.text(compose, R.id.pageStatus));
+            assertEquals(0, ActivityComposeActions.rows(compose, "weight"));
 
         }
     }
 
     private boolean visible(ActivityScenario<DiaryTestHostActivity> scenario, int id) {
-        boolean[] result = {false};
+        return id == R.id.weightDiaryValue ? !ActivityComposeActions.weightText(compose).isEmpty() : ActivityComposeActions.exists(compose, id);
+    }
+    private void assertBelowBar(ActivityScenario<DiaryTestHostActivity> scenario) {
+        int[] bottom = {0};
         scenario.onActivity(activity -> {
-            View view = activity.findViewById(id);
-            result[0] = view != null && view.getVisibility() == View.VISIBLE;
+            View bar = activity.findViewById(androidx.appcompat.R.id.action_bar);
+            int[] point = new int[2]; bar.getLocationOnScreen(point); bottom[0] = point[1] + bar.getHeight();
         });
-        return result[0];
+        ActivityComposeActions.assertBelow(compose, R.id.diaryDateRange, bottom[0]);
     }
     private void await(BooleanSupplier condition) {
         long end = android.os.SystemClock.elapsedRealtime() + 6000;

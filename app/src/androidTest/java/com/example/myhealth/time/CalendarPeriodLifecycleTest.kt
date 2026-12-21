@@ -11,7 +11,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.example.myhealth.ui.charts.ChartPeriodControl
-import com.example.myhealth.ui.registration.RegisterActivity
+import com.example.myhealth.testing.DiaryTestHostActivity
 import com.google.android.material.button.MaterialButton
 import java.time.LocalDate
 import java.time.ZoneId
@@ -43,8 +43,8 @@ class CalendarPeriodLifecycleTest {
             putInt("preset", 0); putBoolean("followToday", follow)
         }
     }
-    private fun launch(): ActivityScenario<RegisterActivity> {
-        val scenario = ActivityScenario.launch(RegisterActivity::class.java)
+    private fun launch(): ActivityScenario<DiaryTestHostActivity> {
+        val scenario = ActivityScenario.launch(DiaryTestHostActivity::class.java)
         scenario.onActivity { activity ->
             (activity.findViewById<View>(android.R.id.content) as ViewGroup).removeAllViews()
             activity.supportFragmentManager.beginTransaction().replace(android.R.id.content, Probe()).commitNow()

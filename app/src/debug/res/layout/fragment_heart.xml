@@ -1,0 +1,208 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.core.widget.NestedScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true"
+    android:background="@color/app_background"
+    android:fitsSystemWindows="true"
+    android:clipToPadding="false">
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="@dimen/screen_padding"
+        android:paddingBottom="32dp">
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            style="@style/Text.MyHealth.Supporting"
+            android:text="@string/ui_heart_hint" />
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            style="@style/Widget.MyHealth.Card">
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp">
+                <com.google.android.material.textfield.TextInputLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    style="@style/Widget.MyHealth.Field"
+                    android:id="@+id/pulseInput"
+                    app:boxStrokeColor="@color/heart_input_stroke"
+                    android:hint="@string/ui_pulse_label">
+                    <com.example.myhealth.validation.BoundedNumberEditText
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:id="@+id/hearbeat"
+                        style="@style/Widget.MyHealth.Input"
+                        android:inputType="number"
+                        android:singleLine="true"
+                        android:imeOptions="actionNext" />
+                </com.google.android.material.textfield.TextInputLayout>
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    style="@style/Text.MyHealth.Section"
+                    android:text="@string/ui_arm" />
+                <Spinner
+                    android:layout_width="match_parent"
+                    android:layout_height="56dp"
+                    android:id="@+id/armEnum"
+                    style="@style/Widget.MyHealth.Spinner"
+                    android:contentDescription="@string/ui_arm" />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        style="@style/Widget.MyHealth.Field"
+                        android:layout_marginEnd="6dp"
+                        android:id="@+id/systolicInput"
+                        app:boxStrokeColor="@color/heart_input_stroke"
+                        android:hint="@string/ui_systolic_label">
+                        <com.example.myhealth.validation.BoundedNumberEditText
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:id="@+id/systola"
+                            style="@style/Widget.MyHealth.Input"
+                            android:inputType="number"
+                            android:singleLine="true"
+                            android:imeOptions="actionNext" />
+                    </com.google.android.material.textfield.TextInputLayout>
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        style="@style/Widget.MyHealth.Field"
+                        android:layout_marginStart="6dp"
+                        android:id="@+id/diastolicInput"
+                        app:boxStrokeColor="@color/heart_input_stroke"
+                        android:hint="@string/ui_diastolic_label">
+                        <com.example.myhealth.validation.BoundedNumberEditText
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:id="@+id/dyastola"
+                            style="@style/Widget.MyHealth.Input"
+                            android:inputType="number"
+                            android:singleLine="true"
+                            android:imeOptions="actionNext" />
+                    </com.google.android.material.textfield.TextInputLayout>
+                </LinearLayout>
+                <TextView
+                    android:id="@+id/pressureWarning"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="12dp"
+                    android:textAppearance="@style/TextAppearance.MaterialComponents.Caption"
+                    android:textColor="@color/app_error"
+                    android:accessibilityLiveRegion="polite"
+                    android:visibility="gone" />
+                <com.google.android.material.button.MaterialButton
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:id="@+id/buttonAddHeart"
+                    style="@style/Widget.MyHealth.Button"
+                    android:text="@string/write" />
+                <com.google.android.material.button.MaterialButton
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:id="@+id/toHeartDiary"
+                    style="@style/Widget.MyHealth.Button.Outlined"
+                    android:text="@string/diary" />
+                <TextView android:id="@+id/heartSaveStatus" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" style="@style/Text.MyHealth.Body"
+                    android:accessibilityLiveRegion="polite" android:visibility="gone" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            style="@style/Widget.MyHealth.Card">
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp">
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    style="@style/Text.MyHealth.Section"
+                    android:text="@string/ui_dynamics" />
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    style="@style/Text.MyHealth.Section"
+                    android:text="@string/watch_heart_source" />
+                <Spinner android:id="@+id/heartChartMode" android:layout_width="match_parent" android:layout_height="56dp"
+                    style="@style/Widget.MyHealth.Spinner" android:contentDescription="@string/watch_heart_source" />
+                <com.google.android.material.button.MaterialButton android:id="@+id/watchHeartConnection"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    style="@style/Widget.MyHealth.Button.Outlined" android:text="@string/watch_heart_manage" android:visibility="gone" />
+                <TextView android:id="@+id/heartMetricLabel" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    style="@style/Text.MyHealth.Section" android:text="@string/ui_metric" />
+                <Spinner
+                    android:layout_width="match_parent"
+                    android:layout_height="56dp"
+                    android:id="@+id/heartParameterEnum"
+                    style="@style/Widget.MyHealth.Spinner"
+                    android:contentDescription="@string/ui_metric" />
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    style="@style/Text.MyHealth.Section"
+                    android:text="@string/ui_period" />
+                <Spinner
+                    android:layout_width="match_parent"
+                    android:layout_height="56dp"
+                    android:id="@+id/dayWeekMonthEnum"
+                    style="@style/Widget.MyHealth.Spinner"
+                    android:contentDescription="@string/ui_period" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/heartDateRange"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    style="@style/Widget.MyHealth.Button.Outlined"
+                    android:layout_marginTop="0dp"
+                    android:textSize="14sp"
+                    android:contentDescription="@string/chart_choose_period" />
+                <com.github.mikephil.charting.charts.BarChart
+                    android:layout_width="match_parent"
+                    android:layout_height="280dp"
+                    android:id="@+id/heartChart"
+                    android:layout_marginTop="12dp"
+                    android:contentDescription="@string/ui_chart_description" />
+                <com.github.mikephil.charting.charts.LineChart android:id="@+id/watchHeartChart"
+                    android:layout_width="match_parent" android:layout_height="280dp" android:layout_marginTop="12dp"
+                    android:contentDescription="@string/ui_chart_description" android:visibility="gone" />
+                <TextView android:id="@+id/watchHeartPlaceholder"
+                    android:layout_width="match_parent" android:layout_height="280dp"
+                    android:layout_marginTop="12dp" android:gravity="center"
+                    android:padding="16dp" android:visibility="gone"
+                    style="@style/Text.MyHealth.Supporting" />
+                <TextView
+                    android:id="@+id/heartChartDetails"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:accessibilityLiveRegion="polite"
+                    style="@style/Text.MyHealth.Supporting"
+                    android:text="@string/heart_chart_tap_hint" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/retryHeartChart"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    style="@style/Widget.MyHealth.Button.Outlined"
+                    android:text="@string/weight_diary_retry"
+                    android:visibility="gone" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

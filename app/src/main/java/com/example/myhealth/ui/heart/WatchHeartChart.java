@@ -1,6 +1,7 @@
 package com.example.myhealth.ui.heart;
 
 import android.view.View;
+import java.util.function.Consumer;
 import android.widget.TextView;
 import androidx.core.content.ContextCompat;
 import com.example.myhealth.R;
@@ -23,18 +24,20 @@ final class WatchHeartChart {
         draw(chart, placeholder, details, summary, singleDay, java.time.ZoneId.systemDefault());
     }
     static void draw(LineChart chart, TextView placeholder, TextView details, WatchHeartSummary summary, boolean singleDay, java.time.ZoneId zone) {
+        draw(chart, value -> { placeholder.setText(value); placeholder.setVisibility(value == null ? View.GONE : View.VISIBLE); },
+                value -> { details.setText(value); details.setVisibility(value == null ? View.GONE : View.VISIBLE); }, summary, singleDay, zone);
+    }
+    static void draw(LineChart chart, Consumer<String> placeholder, Consumer<String> details, WatchHeartSummary summary, boolean singleDay, java.time.ZoneId zone) {
         com.example.myhealth.ui.ChartAppearance.apply(chart);
         chart.clear();
         if (summary.getPoints().isEmpty()) {
             chart.setVisibility(View.GONE);
-            placeholder.setText(R.string.watch_heart_empty);
-            placeholder.setVisibility(View.VISIBLE);
-            details.setVisibility(View.GONE);
+            placeholder.accept(chart.getContext().getString(R.string.watch_heart_empty));
+            details.accept(null);
             return;
         }
         chart.setVisibility(View.VISIBLE);
-        placeholder.setVisibility(View.GONE);
-        details.setVisibility(View.VISIBLE);
+        placeholder.accept(null);
         List<ILineDataSet> sets = new ArrayList<>();
         int averageColor = ContextCompat.getColor(chart.getContext(), R.color.food_action);
         for (List<WatchHeartPoint> segment : WatchHeartChartData.segments(summary)) {
@@ -64,15 +67,15 @@ final class WatchHeartChart {
                 return format(summary.getFromMs() + (long) (value * 60000), singleDay ? "HH:mm" : "dd.MM", zone);
             }
         });
-        details.setText(R.string.watch_heart_tap_hint);
+        details.accept(chart.getContext().getString(R.string.watch_heart_tap_hint));
         chart.setOnChartValueSelectedListener(new OnChartValueSelectedListener() {
             @Override public void onValueSelected(Entry entry, Highlight highlight) {
                 WatchHeartPoint point = (WatchHeartPoint) entry.getData();
-                details.setText(chart.getContext().getString(R.string.watch_heart_details,
+                details.accept(chart.getContext().getString(R.string.watch_heart_details,
                         format(point.getFirstSampleMs(), "dd.MM HH:mm", zone), format(point.getLastSampleMs(), "dd.MM HH:mm", zone),
                         point.getAverage(), point.getMinimum(), point.getMaximum()));
             }
-            @Override public void onNothingSelected() { details.setText(R.string.watch_heart_tap_hint); }
+            @Override public void onNothingSelected() { details.accept(chart.getContext().getString(R.string.watch_heart_tap_hint)); }
         });
         chart.notifyDataSetChanged(); chart.fitScreen(); chart.invalidate();
     }

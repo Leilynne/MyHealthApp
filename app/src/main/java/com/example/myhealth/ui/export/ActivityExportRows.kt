@@ -15,8 +15,7 @@ internal class ActivityExportRows(
     context: Context, private val range: Bundle,
     private val progress: BiConsumer<Int, Int>
 ) : ExportRows<ActivityDiaryPage.Item> {
-    private val preferences = context.getSharedPreferences("MyHealthPrefs", 0)
-    private val owner = preferences.getString("health_session_id", null)
+    private val owner = range.getString("session") ?: ApiClient.currentSessionId()
         ?: throw IOException("No active account")
     private val buffer = ArrayDeque<ActivityDiaryPage.Item>()
     private val ids = HashSet<String>()
@@ -47,7 +46,7 @@ internal class ActivityExportRows(
     }
     private fun checkActive() {
         if (cancelled || Thread.currentThread().isInterrupted ||
-            preferences.getString("health_session_id", null) != owner)
+            ApiClient.currentSessionId() != owner)
             throw IOException("Export cancelled")
     }
     private fun fetch() {

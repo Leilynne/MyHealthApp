@@ -1,15 +1,20 @@
 plugins {
     alias(libs.plugins.android.application)
+    alias(libs.plugins.compose.compiler)
 }
 
 android {
     namespace 'com.example.myhealth'
-    compileSdk 37
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 2
+        }
+    }
 
     defaultConfig {
         applicationId "com.example.myhealth"
         minSdk 26
-        targetSdk 36
+        targetSdk 37
         versionCode 1
         versionName "1.0"
 
@@ -28,19 +33,31 @@ android {
         targetCompatibility JavaVersion.VERSION_17
     }
     buildFeatures {
-        viewBinding true
+        compose true
         buildConfig true
     }
 }
 
 dependencies {
+    implementation platform(libs.compose.bom)
+    androidTestImplementation platform(libs.compose.bom)
+    implementation libs.compose.material3
+    implementation libs.activity.compose
+    implementation libs.lifecycle.runtime.compose
+    androidTestImplementation libs.compose.ui.test
     implementation 'androidx.health.connect:connect-client:1.1.0'
     implementation 'androidx.work:work-runtime-ktx:2.12.0'
     implementation 'androidx.lifecycle:lifecycle-runtime-ktx:2.11.1'
 
     implementation libs.appcompat
     implementation libs.material
-    implementation libs.constraintlayout
+    // XML reference fixtures only. Material still needs ConstraintLayout transitively at runtime.
+    debugImplementation libs.constraintlayout
+    constraints {
+        implementation(libs.constraintlayout) {
+            because 'Keep the existing version used by Material date/time dialogs in release'
+        }
+    }
     implementation libs.lifecycle.livedata
     implementation libs.lifecycle.viewmodel
     implementation libs.navigation.fragment

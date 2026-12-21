@@ -1,0 +1,131 @@
+package com.example.myhealth.ui.notification
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.dimensionResource
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.sp
+import com.example.myhealth.ui.compose.*
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.colorResource
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.unit.dp
+import com.example.myhealth.R
+
+object MedicineCatalogTags {
+    const val SEARCH = "medicineSearch"
+    const val LIST = "medicineList"
+    const val NEXT = "medicineNext"
+    const val PREVIOUS = "medicinePrevious"
+    const val RETRY = "medicineRetry"
+    const val STATUS = "medicineStatus"
+    const val CLEAR = "clearMedicineSearch"
+    fun medicine(id: Int) = "medicine_$id"
+}
+
+/** Presentation only. Query, pages, requests and session ownership remain in the existing model. */
+@Composable
+fun MedicineCatalogScreen(
+    state: MedicineCatalogViewModel.UiState,
+    onQuery: (String) -> Unit,
+    onPrevious: () -> Unit,
+    onNext: () -> Unit,
+    onRetry: () -> Unit,
+    onSelect: (Int) -> Unit,
+) {
+    val list = rememberLazyListState()
+    val context = "${state.sessionId}|${state.revision}"
+    var scrollContext by rememberSaveable { mutableStateOf(context) }
+    LaunchedEffect(context) {
+        if (scrollContext != context) { list.scrollToItem(0); scrollContext = context }
+    }
+    val keyboard = LocalSoftwareKeyboardController.current
+    val focus = LocalFocusManager.current
+    val signedIn = state.sessionId != null
+    LaunchedEffect(signedIn) { if (!signedIn) { keyboard?.hide(); focus.clearFocus() } }
+    val status = when {
+        !signedIn -> stringResource(R.string.product_session_changed)
+        state.loading -> stringResource(R.string.page_loading)
+        state.error != null -> stringResource(R.string.request_failed)
+        state.total == 0 -> stringResource(R.string.page_empty)
+        else -> stringResource(R.string.page_position, state.page,
+            ((state.total.toLong() + MedicineCatalogRepository.PAGE_SIZE - 1) / MedicineCatalogRepository.PAGE_SIZE).coerceAtLeast(1).toInt(), state.total)
+    }
+    val padding = dimensionResource(R.dimen.screen_padding)
+    val landscape = LocalConfiguration.current.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
+    @Composable fun Header() {
+        Column {
+            if(!landscape) Text(stringResource(R.string.ui_medicine_catalog_hint), Modifier.padding(top = 8.dp, bottom = 20.dp), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            OutlinedTextField(value = state.query, onValueChange = onQuery, enabled = signedIn, singleLine = true,
+                modifier = Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 12.dp).testTag(MedicineCatalogTags.SEARCH),
+                label = { Text(stringResource(R.string.searchLs)) }, shape = MaterialTheme.shapes.small, colors = myHealthFieldColors().copy(unfocusedIndicatorColor = colorResource(com.google.android.material.R.color.mtrl_outlined_stroke_color)),
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search), keyboardActions = KeyboardActions(onSearch = { keyboard?.hide(); focus.clearFocus() }),
+                trailingIcon = if (state.query.isNotEmpty()) { {
+                    val label = stringResource(R.string.catalog_clear_search)
+                    IconButton(onClick = { onQuery("") }, enabled = signedIn, modifier = Modifier.testTag(MedicineCatalogTags.CLEAR).semantics { contentDescription = label }) { Text("×", style = MaterialTheme.typography.titleLarge) }
+                } } else null)
+        }
+    }
+    @Composable fun Paging() {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            if (state.total > MedicineCatalogRepository.PAGE_SIZE) MyHealthButton(onClick = onPrevious, enabled = signedIn && !state.loading && state.page > 1, top = 0.dp, minHeight = 48.dp, contentPadding = PaddingValues(0.dp),
+                modifier = Modifier.width(48.dp).testTag(MedicineCatalogTags.PREVIOUS)) {
+                Icon(painterResource(R.drawable.ic_page_previous), stringResource(R.string.page_previous), Modifier.size(24.dp))
+            }
+            Text(status, Modifier.weight(1f).padding(4.dp).testTag(MedicineCatalogTags.STATUS).semantics { liveRegion = LiveRegionMode.Polite }, fontSize = 12.sp,
+                textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (state.error != null && signedIn) MyHealthButton(onClick = onRetry, top = 0.dp, minHeight = 48.dp, contentPadding = PaddingValues(0.dp),
+                modifier = Modifier.width(80.dp).testTag(MedicineCatalogTags.RETRY)) { Text(stringResource(R.string.retry_action), fontSize = 12.sp) }
+            if (state.total > MedicineCatalogRepository.PAGE_SIZE) MyHealthButton(onClick = onNext, enabled = signedIn && !state.loading && state.error == null && state.hasNext, top = 0.dp, minHeight = 48.dp, contentPadding = PaddingValues(0.dp),
+                modifier = Modifier.width(48.dp).testTag(MedicineCatalogTags.NEXT)) {
+                Icon(painterResource(R.drawable.ic_page_next), stringResource(R.string.page_next), Modifier.size(24.dp))
+            }
+        }
+    }
+    BoxWithConstraints(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).safeDrawingPadding().imePadding()
+        .padding(start = padding, end = padding, top = padding, bottom = if(landscape) padding else 0.dp)) {
+        // Match the fixed XML header/footer; only compact windows/IME need the header to scroll.
+        val compact = maxHeight < 240.dp
+        Column(Modifier.fillMaxSize()) {
+            if (!compact) Header()
+            LazyColumn(Modifier.weight(1f).fillMaxWidth().padding(top = 12.dp).testTag(MedicineCatalogTags.LIST), state = list) {
+                if (compact) item("header") { Header() }
+                items(state.items, key = { it.id }) { item ->
+                    val label = stringResource(R.string.medication_add) + ": " + item.name
+                    Card(onClick = { onSelect(item.id) }, enabled = signedIn && !state.loading,
+                        shape = MaterialTheme.shapes.large, border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                        modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp).testTag(MedicineCatalogTags.medicine(item.id)).semantics { contentDescription = label },
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+                        Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Box(Modifier.weight(1f).heightIn(min = 48.dp), contentAlignment = Alignment.CenterStart) { Text(item.name) }
+                            Icon(painterResource(R.drawable.ic_ui_add), contentDescription = null, modifier = Modifier.size(48.dp).padding(12.dp), tint = MaterialTheme.colorScheme.primary)
+                        }
+                    }
+                }
+                if (compact) item("paging") { Paging() }
+            }
+            if (!compact) Paging()
+
+        }
+    }
+}

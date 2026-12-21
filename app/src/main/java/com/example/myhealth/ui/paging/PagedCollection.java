@@ -61,9 +61,13 @@ public final class PagedCollection<T> {
         reset(query);
     }
     public void reset(Map<String, String> query) {
+        reset(query, 1);
+    }
+    /** Restore a single page without fetching earlier pages; complete collections always start at 1. */
+    public void reset(Map<String, String> query, int initialPage) {
         filters.clear();
         filters.putAll(query);
-        load(1);
+        load(allPages ? 1 : Math.max(1, initialPage));
     }
     public void refresh() {
         load(allPages ? 1 : page);

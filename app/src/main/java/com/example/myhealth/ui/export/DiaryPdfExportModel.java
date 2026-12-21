@@ -99,9 +99,7 @@ public final class DiaryPdfExportModel extends AndroidViewModel {
                             getApplication(), rows, range, zone, output);
                 }
             } else if ("heart".equals(kind)) {
-                PagedExportRows<HeartParameterDto> rows =
-                        new PagedExportRows<>(ApiClient.getApiService(), "heart-parameters",
-                                HeartParameterDto.class, filters, this::progress);
+                HeartExportRows rows = new HeartExportRows(snapshot, this::progress);
                 reader = rows;
                 rows.prepare();
                 if (rows.size() == 0) {
@@ -112,8 +110,9 @@ public final class DiaryPdfExportModel extends AndroidViewModel {
                     HeartDiaryPdfExporter.write(getApplication(), rows, range, zone, output);
                 }
             } else {
-                PagedExportRows<WeightParameterResponse> rows =
-                        new PagedExportRows<>(ApiClient.getApiService(), "weight-parameters",
+                ExportRows<WeightParameterResponse> rows = snapshot.containsKey("session")
+                        ? new WeightExportRows(snapshot, this::progress)
+                        : new PagedExportRows<>(ApiClient.getApiService(), "weight-parameters",
                                 WeightParameterResponse.class, filters, this::progress);
                 reader = rows;
                 rows.prepare();
