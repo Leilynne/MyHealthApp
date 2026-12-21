@@ -1,6 +1,7 @@
 package com.example.myhealth.models
 
-data class RegisterRequest(
+// Keep the password out of generated diagnostic strings.
+class RegisterRequest(
     val email: String,
     val name: String,
     val height: Int,

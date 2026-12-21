@@ -2,7 +2,6 @@
 <navigation
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/mobile_navigation"
     app:startDestination="@+id/navigation_heart">
     <navigation
@@ -11,8 +10,7 @@
         <fragment
             android:id="@+id/heart_overview"
             android:name="com.example.myhealth.ui.heart.HeartFragment"
-            android:label="АД / ЧСС"
-            tools:layout="@layout/fragment_heart">
+            android:label="АД / ЧСС">
             <action
                 android:id="@+id/action_navigation_heart_to_navigation_diary"
                 app:destination="@id/navigation_diary" />
@@ -20,14 +18,12 @@
         <fragment
             android:id="@+id/fragment_heart_diary"
             android:name="com.example.myhealth.ui.heart.HeartDiaryFragment"
-            android:label="@string/heart_diary_title"
-            tools:layout="@layout/fragment_heart_diary" />
+            android:label="@string/heart_diary_title" />
     </navigation>
     <fragment
         android:id="@+id/navigation_diary"
         android:name="com.example.myhealth.ui.diary.DiaryFragment"
-        android:label="Дневник питания"
-        tools:layout="@layout/fragment_diary">
+        android:label="Дневник питания">
         <action
             android:id="@+id/action_navigation_diary_to_navigation_activity"
             app:destination="@id/navigation_activity" />
@@ -38,34 +34,29 @@
         <fragment
             android:id="@+id/activity_overview"
             android:name="com.example.myhealth.ui.activity.ActivityFragment"
-            android:label="Активность"
-            tools:layout="@layout/fragment_activity">
+            android:label="Активность">
             <action
                 android:id="@+id/action_navigation_activity_to_navigation_notification"
                 app:destination="@id/navigation_notification" />
         </fragment>
         <fragment android:id="@+id/fragment_activity_diary"
             android:name="com.example.myhealth.ui.activity.ActivityDiaryFragment"
-            android:label="@string/activity_diary_title" tools:layout="@layout/fragment_activity_diary" />
+            android:label="@string/activity_diary_title" />
         <fragment
             android:id="@+id/fragment_weight_diary"
             android:name="com.example.myhealth.ui.activity.WeightDiaryFragment"
-            android:label="@string/weight_diary_title"
-            tools:layout="@layout/fragment_weight_diary" />
+            android:label="@string/weight_diary_title" />
         <fragment
             android:id="@+id/addExerciseDiaryFragment"
             android:name="com.example.myhealth.ui.activity.AddExerciseDiaryFragment"
-            android:label="Добавить упражнение"
-            tools:layout="@layout/add_excersise_diary" />
+            android:label="Добавить упражнение" />
         <fragment
             android:id="@+id/exerciseDetailFragment"
             android:name="com.example.myhealth.ui.activity.ExerciseDetailFragment"
-            tools:layout="@layout/card_exercise"
             android:label="Карточка упражнения" />
         <fragment
             android:id="@+id/newCustomExerciseFragment"
             android:name="com.example.myhealth.ui.activity.NewCustomExerciseFragment"
-            tools:layout="@layout/new_custom_exercise"
             android:label="Новое упражнение">
             <action
                 android:id="@+id/action_newCustomExercise_to_exerciseDetail"
@@ -75,8 +66,7 @@
     <fragment
         android:id="@+id/navigation_notification"
         android:name="com.example.myhealth.ui.notification.NotificationFragment"
-        android:label="Прием лекарств"
-        tools:layout="@layout/fragment_notification" />
+        android:label="Прием лекарств" />
     <action
         android:id="@+id/action_addExerciseDiary_to_exerciseDetail"
         app:destination="@id/exerciseDetailFragment" />

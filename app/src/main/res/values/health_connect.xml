@@ -1,8 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="hc_title">Данные часов</string>
     <string name="hc_provider_title">Health Connect</string>
-    <string name="hc_intro">Пульс, шаги, тренировки и потраченные калории из Fitbit. Сон не запрашивается.</string>
-    <string name="hc_storage">Локальная копия за последние 7 дней. Отправку ЧСС и отправку тренировок с общим расходом Fitbit можно включить независимо. Шаги и активные калории остаются на телефоне.</string>
     <string name="hc_connect">Подключить / изменить доступ</string>
     <string name="hc_sync">Обновить данные</string>
     <string name="hc_background">Разрешить обновление в фоне</string>
@@ -17,20 +16,6 @@
     <string name="hc_no_permissions">Доступ к показателям не предоставлен. Измените разрешения для MyHealth в Health Connect.</string>
     <string name="hc_unavailable">Health Connect недоступен. Для этой функции нужен Android 9 или новее и установленный либо обновлённый Health Connect.</string>
     <string name="hc_failed">Не удалось обновить данные. Проверьте разрешения и повторите запрос. Ниже показана последняя сохранённая копия.</string>
-    <string name="hc_today">Сегодня · Fitbit</string>
-    <string name="hc_steps">Шаги: %1$s</string>
-    <string name="hc_active">Активные калории: %1$s</string>
-    <string name="hc_total">Общий расход калорий: %1$s</string>
-    <string name="hc_energy_hint">Общий расход включает основной обмен. Его не нужно складывать с активными калориями или калориями тренировок.</string>
-    <string name="hc_empty">Нет записей Fitbit за этот период</string>
-    <string name="hc_denied">Нет разрешения</string>
-    <string name="hc_kcal">%1$s ккал</string>
-    <string name="hc_heart">Последний пульс: %1$d уд/мин · %2$s</string>
-    <string name="hc_heart_empty">Пульс: %1$s</string>
-    <string name="hc_history">Записи Fitbit за последние 7 дней</string>
-    <string name="hc_counts">Пульс: %1$d записей\nШаги: %2$d записей\nТренировки: %3$d\nАктивные калории: %4$d записей\nОбщий расход: %5$d записей</string>
-    <string name="hc_latest_workouts">Последние тренировки</string>
-    <string name="hc_workout">%1$s · %2$s\n%3$d мин. · Fitbit</string>
     <string name="hc_exercise_generic">Тренировка</string>
     <string name="hc_running">Бег</string>
     <string name="hc_walking">Ходьба</string>

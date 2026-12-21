@@ -15,11 +15,14 @@ import android.os.Build;
 
 import com.example.myhealth.R;
 
-import java.util.Calendar;
+import java.time.Instant;
+import java.time.ZoneId;
 
 public final class MedicationReminders {
     public static final String CHANNEL_ID = "reminder_channel";
     public static final String PREFS_NAME = "notification_prefs";
+    static final String EXTRA_HOUR = "reminder_hour";
+    static final String EXTRA_MINUTE = "reminder_minute";
 
     private MedicationReminders() {}
 
@@ -36,16 +39,33 @@ public final class MedicationReminders {
     }
 
     public static void save(Context context, MedicationTimeSlot slot, int hour, int minute) {
+        // Persist before installing an alarm that can outlive this process.
         preferences(context).edit().putInt(slot.legacyKey + "_time_hour", hour)
-                .putInt(slot.legacyKey + "_time_minute", minute).apply();
+                .putInt(slot.legacyKey + "_time_minute", minute).commit();
         schedule(context, slot);
     }
 
     public static void clear(Context context, MedicationTimeSlot slot) {
         preferences(context).edit().remove(slot.legacyKey + "_time_hour")
-                .remove(slot.legacyKey + "_time_minute").apply();
+                .remove(slot.legacyKey + "_time_minute").commit();
+        cancel(context, slot);
+    }
+
+    private static void cancel(Context context, MedicationTimeSlot slot) {
         AlarmManager manager = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
-        if (manager != null) manager.cancel(pendingIntent(context, slot));
+        PendingIntent pending = PendingIntent.getBroadcast(context, slot.requestCode,
+                new Intent(context, NotificationReceiver.class),
+                PendingIntent.FLAG_NO_CREATE | PendingIntent.FLAG_IMMUTABLE);
+        if (pending != null) {
+            if (manager != null) manager.cancel(pending);
+            pending.cancel();
+        }
+        NotificationManager notifications = context.getSystemService(NotificationManager.class);
+        if (notifications != null) notifications.cancel(slot.requestCode);
+    }
+
+    public static boolean isConfigured(Context context, MedicationTimeSlot slot) {
+        return MedicationReminderTime.valid(hour(context, slot), minute(context, slot));
     }
 
     public static boolean isExactAllowed(Context context) {
@@ -80,31 +100,28 @@ public final class MedicationReminders {
     @SuppressLint("ScheduleExactAlarm")
     public static void schedule(Context context, MedicationTimeSlot slot) {
         int hour = hour(context, slot), minute = minute(context, slot);
-        if (hour < 0 || hour > 23 || minute < 0 || minute > 59) return;
+        if (!MedicationReminderTime.valid(hour, minute)) { cancel(context, slot); return; }
         createChannel(context);
         AlarmManager manager = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
         if (manager == null) return;
-        Calendar next = Calendar.getInstance();
-        next.set(Calendar.HOUR_OF_DAY, hour);
-        next.set(Calendar.MINUTE, minute);
-        next.set(Calendar.SECOND, 0);
-        next.set(Calendar.MILLISECOND, 0);
-        if (!next.after(Calendar.getInstance())) next.add(Calendar.DAY_OF_MONTH, 1);
+        long next = MedicationReminderTime.next(Instant.now(), ZoneId.systemDefault(), hour, minute).toEpochMilli();
         PendingIntent pending = pendingIntent(context, slot);
         if (isExactAllowed(context)) {
             try {
-                manager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next.getTimeInMillis(), pending);
+                manager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next, pending);
                 return;
             } catch (SecurityException ignored) {
                 // Permission may be revoked between checking it and scheduling.
             }
         }
-        manager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next.getTimeInMillis(), pending);
+        manager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next, pending);
     }
 
     private static PendingIntent pendingIntent(Context context, MedicationTimeSlot slot) {
         Intent intent = new Intent(context, NotificationReceiver.class);
         intent.putExtra("requestCode", slot.requestCode);
+        intent.putExtra(EXTRA_HOUR, hour(context, slot));
+        intent.putExtra(EXTRA_MINUTE, minute(context, slot));
         return PendingIntent.getBroadcast(context, slot.requestCode, intent,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }

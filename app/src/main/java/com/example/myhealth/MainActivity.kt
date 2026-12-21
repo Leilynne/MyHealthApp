@@ -2,84 +2,86 @@ package com.example.myhealth
 
 import android.content.Intent
 import android.os.Bundle
-import android.view.Menu
-import android.view.MenuItem
 import android.view.View
-import androidx.appcompat.widget.PopupMenu
-import com.google.android.material.navigationrail.NavigationRailView
+import androidx.activity.compose.setContent
 import androidx.appcompat.app.AppCompatActivity
-import androidx.navigation.NavController
+import androidx.appcompat.widget.PopupMenu
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.navigation.Navigation
+import androidx.navigation.NavController
+import androidx.navigation.NavDestination
+import androidx.navigation.NavDestination.Companion.hierarchy
+import androidx.navigation.fragment.NavHostFragment
 import androidx.navigation.ui.AppBarConfiguration
 import androidx.navigation.ui.NavigationUI
-import com.example.myhealth.databinding.ActivityMainBinding
+import com.example.myhealth.ui.compose.MyHealthComposeTheme
 import com.example.myhealth.ui.notification.ProfileActivity
-import com.google.android.material.navigation.NavigationBarView
 
 class MainActivity : AppCompatActivity() {
     private lateinit var controller: NavController
-    private var compactNavigation = false
+    private var shell by mutableStateOf(MainShellState())
+    private val configuration = AppBarConfiguration.Builder(R.id.navigation_heart,
+        R.id.navigation_diary, R.id.navigation_activity, R.id.navigation_notification).build()
+    private val destinationChanged = NavController.OnDestinationChangedListener { _, destination, _ ->
+        renderDestination(destination)
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val binding = ActivityMainBinding.inflate(layoutInflater)
-        setContentView(binding.root)
-        val navigation = findViewById<NavigationBarView>(R.id.nav_view)
-        val configuration = AppBarConfiguration.Builder(R.id.navigation_heart,
-            R.id.navigation_diary, R.id.navigation_activity, R.id.navigation_notification).build()
-        controller = Navigation.findNavController(this, R.id.nav_host_fragment_activity_main)
-        NavigationUI.setupActionBarWithNavController(this, controller, configuration)
-        // Both the portrait bottom bar and landscape rail share the same menu and back stacks.
-        NavigationUI.setupWithNavController(navigation, controller)
-        if (navigation is NavigationRailView) {
-            // Keep every destination reachable when display scaling leaves too little height.
-            binding.root.addOnLayoutChangeListener { root, _, _, _, _, _, _, _, _ ->
-                val availableHeight = root.height - root.paddingTop - root.paddingBottom
-                val compact = availableHeight < (280 * resources.displayMetrics.density).toInt()
-                if (compact != compactNavigation) {
-                    compactNavigation = compact
-                    navigation.visibility = if (compact) View.GONE else View.VISIBLE
-                    binding.navigationDivider.visibility = if (compact) View.GONE else View.VISIBLE
-                    invalidateOptionsMenu()
+        supportActionBar?.hide()
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+        setContent {
+            MyHealthComposeTheme {
+                MainShellScreen(shell, ::selectSection, { onSupportNavigateUp() },
+                    { startActivity(Intent(this, ProfileActivity::class.java)) }) {
+                    // Preserve Fragment scopes, saved tab stacks, route IDs/actions and Back handling.
+                    androidx.compose.ui.viewinterop.AndroidView(factory = {
+                        val hostView = layoutInflater.inflate(R.layout.main_navigation_host, null, false)
+                        ViewCompat.setOnApplyWindowInsetsListener(hostView) { _, _ -> WindowInsetsCompat.CONSUMED }
+                        val host = supportFragmentManager.findFragmentById(R.id.nav_host_fragment_activity_main) as NavHostFragment
+                        controller = host.navController
+                        // On restore the outer container is new, while the NavHost is retained.
+                        Navigation.setViewNavController(hostView, controller)
+                        controller.addOnDestinationChangedListener(destinationChanged)
+                        if (savedInstanceState == null) {
+                            when (intent.getStringExtra("open_screen")) {
+                                "notification" -> selectSection(R.id.navigation_notification)
+                                "heart" -> selectSection(R.id.navigation_heart)
+                            }
+                        }
+                        hostView
+                    }, modifier = androidx.compose.ui.Modifier.matchParentSize())
                 }
             }
         }
-        if (savedInstanceState == null) {
-            when (intent.getStringExtra("open_screen")) {
-                "notification" -> navigation.selectedItemId = R.id.navigation_notification
-                "heart" -> navigation.selectedItemId = R.id.navigation_heart
-            }
-        }
     }
 
-    override fun onCreateOptionsMenu(menu: Menu): Boolean {
-        menuInflater.inflate(R.menu.main_actions, menu)
-        return true
+    /** The same NavigationUI tab operation as the old NavigationBarView, including save/restore. */
+    fun selectSection(destination: Int): Boolean {
+        if (!::controller.isInitialized || MainSection.entries.none { it.id == destination }) return false
+        val menu = PopupMenu(this, View(this)).menu
+        menuInflater.inflate(R.menu.bottom_nav_menu, menu)
+        return NavigationUI.onNavDestinationSelected(menu.findItem(destination), controller)
     }
 
-    override fun onPrepareOptionsMenu(menu: Menu): Boolean {
-        menu.findItem(R.id.openSections).isVisible = compactNavigation
-        return super.onPrepareOptionsMenu(menu)
+    private fun renderDestination(destination: NavDestination) {
+        val selected = MainSection.entries.firstOrNull { section -> destination.hierarchy.any { it.id == section.id } }
+        val label = destination.label?.toString().orEmpty()
+        title = label
+        shell = MainShellState(label, selected?.id ?: R.id.navigation_heart,
+            !configuration.isTopLevelDestination(destination))
     }
 
-    override fun onOptionsItemSelected(item: MenuItem): Boolean {
-        if (item.itemId == R.id.openSections) {
-            val anchor = findViewById<View>(R.id.openSections)
-            PopupMenu(this, anchor).apply {
-                menuInflater.inflate(R.menu.bottom_nav_menu, menu)
-                setOnMenuItemClickListener { destination ->
-                    NavigationUI.onNavDestinationSelected(destination, controller)
-                }
-                show()
-            }
-            return true
-        }
-        if (item.itemId == R.id.openProfile) {
-            startActivity(Intent(this, ProfileActivity::class.java))
-            return true
-        }
-        return super.onOptionsItemSelected(item)
-    }
+    override fun onSupportNavigateUp() = if (::controller.isInitialized) controller.navigateUp() || super.onSupportNavigateUp()
+        else super.onSupportNavigateUp()
 
-    override fun onSupportNavigateUp() = controller.navigateUp() || super.onSupportNavigateUp()
+    override fun onDestroy() {
+        if (::controller.isInitialized) controller.removeOnDestinationChangedListener(destinationChanged)
+        super.onDestroy()
+    }
 }

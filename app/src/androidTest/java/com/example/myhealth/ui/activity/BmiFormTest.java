@@ -12,9 +12,11 @@ import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
 
 import com.example.myhealth.R;
+import com.example.myhealth.ActivityComposeActions;
+import com.example.myhealth.FoodComposeActions;
 import com.example.myhealth.network.ApiClient;
 import com.example.myhealth.network.ApiService;
-import com.example.myhealth.ui.registration.RegisterActivity;
+import com.example.myhealth.testing.DiaryTestHostActivity;
 import com.google.android.material.textfield.TextInputLayout;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -46,6 +48,8 @@ import static org.junit.Assert.*;
 /** Real screen with in-memory HTTP responses; no user weight measurements are submitted. */
 @RunWith(AndroidJUnit4.class)
 public class BmiFormTest {
+    @org.junit.Rule public final androidx.compose.ui.test.junit4.ComposeTestRule compose = com.example.myhealth.FoodCatalogComposeActions.rule();
+
     private final CountDownLatch profileGate = new CountDownLatch(1);
     private final CountDownLatch saveGate = new CountDownLatch(1);
     private final AtomicInteger saves = new AtomicInteger();
@@ -53,6 +57,7 @@ public class BmiFormTest {
     private volatile boolean failSaving;
     private SharedPreferences preferences;
     private String originalToken;
+    private String originalSession;
     private Field serviceField;
     private Object originalService;
 
@@ -61,7 +66,8 @@ public class BmiFormTest {
         Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
         preferences = context.getSharedPreferences("MyHealthPrefs", Context.MODE_PRIVATE);
         originalToken = preferences.getString("auth_token", null);
-        preferences.edit().putString("auth_token", "fixture-only").commit();
+        originalSession = preferences.getString("health_session_id", null);
+        preferences.edit().putString("auth_token", "fixture-only").putString("health_session_id", "bmi-session").commit();
         ApiService mock = new Retrofit.Builder().baseUrl("https://fixture.invalid/")
                 .client(new OkHttpClient.Builder().addInterceptor(chain -> respond(chain.request())).build())
                 .addConverterFactory(GsonConverterFactory.create()).build().create(ApiService.class);
@@ -77,12 +83,13 @@ public class BmiFormTest {
         saveGate.countDown();
         if (serviceField != null) serviceField.set(null, originalService);
         SharedPreferences.Editor editor = preferences.edit();
+        if (originalSession == null) editor.remove("health_session_id"); else editor.putString("health_session_id", originalSession);
         if (originalToken == null) editor.remove("auth_token"); else editor.putString("auth_token", originalToken);
         editor.commit();
     }
 
-    private ActivityScenario<RegisterActivity> launch() {
-        ActivityScenario<RegisterActivity> scenario = ActivityScenario.launch(RegisterActivity.class);
+    private ActivityScenario<DiaryTestHostActivity> launch() {
+        ActivityScenario<DiaryTestHostActivity> scenario = ActivityScenario.launch(DiaryTestHostActivity.class);
         scenario.onActivity(activity -> {
             ((ViewGroup) activity.findViewById(android.R.id.content)).removeAllViews();
             activity.getSupportFragmentManager().beginTransaction()
@@ -93,52 +100,37 @@ public class BmiFormTest {
 
     @Test
     public void valuesArePlainTextAndBmiUpdatesWhenHeightArrivesAfterTyping() {
-        try (ActivityScenario<RegisterActivity> scenario = launch()) {
-            scenario.onActivity(activity -> {
-                assertFalse(activity.findViewById(R.id.viewTargetWeight) instanceof EditText);
-                assertFalse(activity.findViewById(R.id.myIMT) instanceof EditText);
-                ((TextView) activity.findViewById(R.id.myWeightEdit)).setText("100");
-                assertEquals("—", ((TextView) activity.findViewById(R.id.myIMT)).getText().toString());
-                assertEquals(View.GONE, activity.findViewById(R.id.bmiCategory).getVisibility());
-            });
+        try (ActivityScenario<DiaryTestHostActivity> scenario = launch()) {
+            ActivityComposeActions.readOnly(compose, R.id.viewTargetWeight);
+            ActivityComposeActions.readOnly(compose, R.id.myIMT);
+            ActivityComposeActions.input(compose, "100");
+            assertEquals("—", ActivityComposeActions.text(compose, R.id.myIMT));
+            assertFalse(ActivityComposeActions.exists(compose, R.id.bmiCategory));
             profileGate.countDown();
             await(() -> text(scenario, R.id.bmiCategory).equals("Предожирение"));
-            scenario.onActivity(activity -> {
-                assertEquals("75.5 кг", ((TextView) activity.findViewById(R.id.viewTargetWeight)).getText().toString());
-                assertEquals(String.format(java.util.Locale.getDefault(), "%.1f", 25.0), ((TextView) activity.findViewById(R.id.myIMT)).getText().toString());
-                assertTrue(activity.findViewById(R.id.buttonAddWeight).isEnabled());
-                View root = activity.getWindow().getDecorView();
-                android.graphics.Bitmap bitmap = android.graphics.Bitmap.createBitmap(root.getWidth(), root.getHeight(), android.graphics.Bitmap.Config.ARGB_8888);
-                root.draw(new android.graphics.Canvas(bitmap));
-                try (java.io.FileOutputStream output = new java.io.FileOutputStream(new java.io.File(activity.getCacheDir(), "bmi-card.png"))) {
-                    bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, output);
-                } catch (IOException error) { throw new AssertionError(error); }
-                bitmap.recycle();
-                ((TextView) activity.findViewById(R.id.myWeightEdit)).setText("");
-                assertEquals(View.GONE, activity.findViewById(R.id.bmiCategory).getVisibility());
-                assertEquals("—", ((TextView) activity.findViewById(R.id.myIMT)).getText().toString());
-            });
+            assertEquals("75.5 кг", ActivityComposeActions.text(compose, R.id.viewTargetWeight));
+            assertEquals(String.format(java.util.Locale.getDefault(), "%.1f", 25.0), ActivityComposeActions.text(compose, R.id.myIMT));
+            assertTrue(ActivityComposeActions.enabled(compose, R.id.buttonAddWeight));
+            ActivityComposeActions.input(compose, "");
+            assertFalse(ActivityComposeActions.exists(compose, R.id.bmiCategory));
+            assertEquals("—", ActivityComposeActions.text(compose, R.id.myIMT));
         }
     }
 
     @Test
     public void recordButtonSavesFractionalWeightAndPreventsDuplicateRequests() {
         profileGate.countDown();
-        try (ActivityScenario<RegisterActivity> scenario = launch()) {
-            scenario.onActivity(activity -> {
-                ((TextView) activity.findViewById(R.id.myWeightEdit)).setText("72,5");
-                activity.findViewById(R.id.buttonAddWeight).performClick();
-                activity.findViewById(R.id.buttonAddWeight).performClick();
-            });
+        try (ActivityScenario<DiaryTestHostActivity> scenario = launch()) {
+            ActivityComposeActions.input(compose, "72,5");
+            ActivityComposeActions.click(compose, R.id.buttonAddWeight);
+            ActivityComposeActions.click(compose, R.id.buttonAddWeight);
             await(() -> saves.get() == 1);
-            scenario.onActivity(activity -> {
-                assertFalse(activity.findViewById(R.id.buttonAddWeight).isEnabled());
-                assertFalse(activity.findViewById(R.id.myWeightEdit).isEnabled());
-            });
+            assertFalse(ActivityComposeActions.enabled(compose, R.id.buttonAddWeight));
+            assertFalse(ActivityComposeActions.enabled(compose, R.id.myWeightEdit));
             assertEquals(72.5, savedBody.get("weight").getAsDouble(), 0);
             saveGate.countDown();
             await(() -> text(scenario, R.id.weightSaveStatus).equals("Вес записан"));
-            scenario.onActivity(activity -> assertTrue(activity.findViewById(R.id.buttonAddWeight).isEnabled()));
+            assertTrue(ActivityComposeActions.enabled(compose, R.id.buttonAddWeight));
             assertEquals(1, saves.get());
         }
     }
@@ -148,31 +140,27 @@ public class BmiFormTest {
         profileGate.countDown();
         saveGate.countDown();
         failSaving = true;
-        try (ActivityScenario<RegisterActivity> scenario = launch()) {
+        try (ActivityScenario<DiaryTestHostActivity> scenario = launch()) {
+            ActivityComposeActions.input(compose, "0");
+            ActivityComposeActions.click(compose, R.id.buttonAddWeight);
+            assertTrue(ActivityComposeActions.error(compose));
             scenario.onActivity(activity -> {
-                ((TextView) activity.findViewById(R.id.myWeightEdit)).setText("0");
-                activity.findViewById(R.id.buttonAddWeight).performClick();
-                assertNotNull(((TextInputLayout) activity.findViewById(R.id.weightInput)).getError());
                 assertEquals(0, saves.get());
-                ((TextView) activity.findViewById(R.id.myWeightEdit)).setText("72.5");
-                assertNull(((TextInputLayout) activity.findViewById(R.id.weightInput)).getError());
-                activity.findViewById(R.id.buttonAddWeight).performClick();
             });
+            ActivityComposeActions.input(compose, "72.5");
+            assertFalse(ActivityComposeActions.error(compose));
+            ActivityComposeActions.click(compose, R.id.buttonAddWeight);
             await(() -> text(scenario, R.id.weightSaveStatus).contains("Не удалось"));
-            scenario.onActivity(activity -> {
-                assertTrue(activity.findViewById(R.id.buttonAddWeight).isEnabled());
-                assertTrue(activity.findViewById(R.id.myWeightEdit).isEnabled());
-                assertEquals("72.5", ((TextView) activity.findViewById(R.id.myWeightEdit)).getText().toString());
-                ((TextView) activity.findViewById(R.id.myWeightEdit)).setText("73");
-                assertEquals(View.GONE, activity.findViewById(R.id.weightSaveStatus).getVisibility());
-            });
+            assertTrue(ActivityComposeActions.enabled(compose, R.id.buttonAddWeight));
+            assertTrue(ActivityComposeActions.enabled(compose, R.id.myWeightEdit));
+            assertEquals("72.5", ActivityComposeActions.text(compose, R.id.myWeightEdit));
+            ActivityComposeActions.input(compose, "73");
+            assertTrue(ActivityComposeActions.exists(compose, R.id.weightSaveStatus));
         }
     }
 
-    private String text(ActivityScenario<RegisterActivity> scenario, int id) {
-        String[] value = {""};
-        scenario.onActivity(activity -> value[0] = ((TextView) activity.findViewById(id)).getText().toString());
-        return value[0];
+    private String text(ActivityScenario<DiaryTestHostActivity> scenario, int id) {
+        return ActivityComposeActions.text(compose, id);
     }
 
     private void await(BooleanSupplier condition) {

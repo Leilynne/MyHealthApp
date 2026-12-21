@@ -42,12 +42,15 @@ import retrofit2.converter.gson.GsonConverterFactory;
  */
 @RunWith(AndroidJUnit4.class)
 public class DiaryPdfExportTest {
+    @org.junit.Rule public final androidx.compose.ui.test.junit4.ComposeTestRule compose = FoodCatalogComposeActions.rule();
     private static final int COUNT = 205;
     private final List<Request> exports = new CopyOnWriteArrayList<>();
     private final CountDownLatch secondPage = new CountDownLatch(1),
                                  release = new CountDownLatch(1);
     private Field serviceField;
     private Object originalService;
+    private SharedPreferences prefs;
+    private String oldToken, oldSession;
     private Instrumentation.ActivityMonitor monitor;
     private File target;
     private volatile boolean pause, failLast;
@@ -57,6 +60,9 @@ public class DiaryPdfExportTest {
     @Before
     public void setup() throws Exception {
         Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
+        prefs = context.getSharedPreferences("MyHealthPrefs", 0);
+        oldToken = prefs.getString("auth_token", null); oldSession = prefs.getString("health_session_id", null);
+        prefs.edit().putString("auth_token", "pdf-fixture").putString("health_session_id", "pdf-session").commit();
         target = File.createTempFile("complete-diary-", ".pdf", context.getExternalCacheDir());
         IntentFilter filter = new IntentFilter(Intent.ACTION_CREATE_DOCUMENT);
         filter.addCategory(Intent.CATEGORY_OPENABLE);
@@ -135,6 +141,10 @@ public class DiaryPdfExportTest {
         release.countDown();
         InstrumentationRegistry.getInstrumentation().removeMonitor(monitor);
         serviceField.set(null, originalService);
+        SharedPreferences.Editor edit = prefs.edit();
+        if (oldToken == null) edit.remove("auth_token"); else edit.putString("auth_token", oldToken);
+        if (oldSession == null) edit.remove("health_session_id"); else edit.putString("health_session_id", oldSession);
+        edit.commit();
     }
     @Test
     public void weightExportIncludesEveryPageAndSurvivesRotation() throws Exception {
@@ -151,8 +161,7 @@ public class DiaryPdfExportTest {
             output.write("unchanged".getBytes(StandardCharsets.UTF_8));
         }
         try (ActivityScenario<DiaryTestHostActivity> scenario = launch(false)) {
-            scenario.onActivity(
-                    activity -> activity.findViewById(R.id.exportWeightPdf).performClick());
+            ActivityComposeActions.click(compose, R.id.exportWeightPdf);
             await(() -> exports.size() >= 3 && !busy(scenario));
             assertEquals("unchanged",
                     new String(java.nio.file.Files.readAllBytes(target.toPath()),
@@ -168,7 +177,7 @@ public class DiaryPdfExportTest {
             Bundle dates = new Bundle();
             dates.putString("from", range.from.toString());
             dates.putString("to", range.to.toString());
-            args.putBundle(DiaryPeriodControl.RANGE, dates);
+            args.putBundle(DiaryNavigation.RANGE, dates);
             fragment.setArguments(args);
             ((ViewGroup) activity.findViewById(R.id.diaryTestContainer)).removeAllViews();
             activity.getSupportFragmentManager()
@@ -182,19 +191,14 @@ public class DiaryPdfExportTest {
     private void success(boolean heart) throws Exception {
         pause = true;
         try (ActivityScenario<DiaryTestHostActivity> scenario = launch(heart)) {
-            scenario.onActivity(activity -> activity.findViewById(R.id.pageNext).performClick());
+            if (heart) HeartComposeActions.click(compose, R.id.pageNext);
+            else ActivityComposeActions.click(compose, R.id.pageNext);
             await(() -> {
-                boolean[] ready = {false};
-                scenario.onActivity(activity -> {
-                    android.widget.TextView text =
-                            activity.findViewById(heart ? R.id.systolaText : R.id.weightDiaryValue);
-                    ready[0] = text != null && "1031".contentEquals(text.getText());
-                });
-                return ready[0];
+                if (!heart) return "1031".equals(ActivityComposeActions.weightText(compose));
+                return "1031".equals(HeartComposeActions.value(compose));
             });
-            scenario.onActivity(activity
-                    -> activity.findViewById(heart ? R.id.exportPdfButton : R.id.exportWeightPdf)
-                            .performClick());
+            if (heart) HeartComposeActions.click(compose, R.id.exportPdfButton);
+            else ActivityComposeActions.click(compose, R.id.exportWeightPdf);
             assertTrue(secondPage.await(10, TimeUnit.SECONDS));
             scenario.onActivity(activity -> {
                 Fragment fragment =
@@ -258,15 +262,18 @@ public class DiaryPdfExportTest {
         }
     }
     private int count(ActivityScenario<DiaryTestHostActivity> scenario, boolean heart) {
+        if (!heart) {
+            int[] count = {-1};
+            scenario.onActivity(activity -> count[0] = new ViewModelProvider(activity.getSupportFragmentManager().findFragmentByTag("export-fixture"))
+                    .get(com.example.myhealth.ui.activity.WeightDiaryViewModel.class).getState().getValue().getItems().size());
+            return count[0];
+        }
         int[] count = {-1};
-        scenario.onActivity(activity -> {
-            RecyclerView view = activity.findViewById(
-                    heart ? R.id.heartDiaryRecyclerView : R.id.weightDiaryRecyclerView);
-            if (view != null)
-                count[0] = view.getAdapter().getItemCount();
-        });
+        scenario.onActivity(activity -> count[0] = new ViewModelProvider(activity.getSupportFragmentManager().findFragmentByTag("export-fixture"))
+                .get(com.example.myhealth.ui.heart.HeartDiaryViewModel.class).getState().getValue().getItems().size());
         return count[0];
     }
+
     private boolean busy(ActivityScenario<DiaryTestHostActivity> scenario) {
         boolean[] busy = {false};
         scenario.onActivity(activity -> {

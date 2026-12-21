@@ -138,6 +138,17 @@ public class PagedCollectionTest {
         assertEquals(1, state.page);
         assertFalse(state.hasNext());
     }
+    @Test public void restoresPageDirectlyAndRetryPreservesFilters() {
+        pages.reset(Map.of("name", "reference"), 3);
+        assertEquals(1, calls.size()); assertEquals(3, calls.get(0).page);
+        calls.get(0).callback.onFailure(calls.get(0), new IOException());
+        pages.refresh(); assertEquals(3, calls.get(1).page);
+        assertEquals("reference", calls.get(1).filters.get("name"));
+        calls.get(1).success(1, 61); assertEquals(3, state.page);
+    }
+    @Test public void invalidRestoredPageStartsAtOne() {
+        pages.reset(Collections.emptyMap(), -2); assertEquals(1, calls.get(0).page);
+    }
     @Test
     public void cancelPreventsCompletionAfterDestroy() {
         pages.search("");

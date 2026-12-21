@@ -18,19 +18,18 @@ public class FoodDiaryApiTest {
     @Test
     public void diaryAndSummaryUseExplicitDatesWithoutLegacyPeriod() {
         ApiService api = ApiClient.getApiService();
-        Request day = api.getCollectionPage("food-intake",1,30,java.util.Map.of("date","2024-02-29")).request();
+        Request day = api.getFoodDiaryPage("2024-02-29",1,30,new SessionScope("fixture")).request();
         assertEquals("2024-02-29", day.url().queryParameter("date"));
-        Request range = api.getNutrientsForDates("Bearer fixture", "2024-02-28", "2024-03-01").request();
+        Request range = api.getDiaryNutrients("2024-02-28", "2024-03-01",new SessionScope("fixture")).request();
         assertEquals("2024-02-28", range.url().queryParameter("dateFrom"));
         assertEquals("2024-03-01", range.url().queryParameter("dateTo"));
         assertNull(range.url().queryParameter("period"));
-        assertEquals("Bearer fixture", range.header("Authorization"));
+        assertEquals("fixture", range.tag(SessionScope.class).getId());
     }
 
     @Test
     public void creationCarriesSelectedDateAndDeletionUsesEntryId() throws Exception {
-        Request create = ApiClient.getApiService().addFoodIntake("Bearer fixture",
-                new AddFoodIntakeRequest("breakfast", 42, 150, "2024-02-29")).request();
+        Request create = ApiClient.getApiService().savePortion(new AddFoodIntakeRequest("breakfast", 42, 150, "2024-02-29"),new SessionScope("fixture")).request();
         Buffer body = new Buffer();
         create.body().writeTo(body);
         JsonObject json = JsonParser.parseString(body.readUtf8()).getAsJsonObject();
@@ -39,7 +38,7 @@ public class FoodDiaryApiTest {
         assertEquals(150, json.get("amount").getAsInt());
         FoodIntakeItem item = new Gson().fromJson(
                 "{\"id\":501,\"foodId\":42,\"date\":\"2024-02-29\"}", FoodIntakeItem.class);
-        Request delete = ApiClient.getApiService().deleteFoodIntakeById("Bearer fixture", item.getId()).request();
+        Request delete = ApiClient.getApiService().deleteDiaryEntry(item.getId(),new SessionScope("fixture")).request();
         assertEquals("DELETE", delete.method());
         assertEquals("/api/food-intake/501", delete.url().encodedPath());
         assertNull(delete.url().queryParameter("type"));

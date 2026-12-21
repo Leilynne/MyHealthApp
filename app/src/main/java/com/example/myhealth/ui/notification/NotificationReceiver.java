@@ -20,9 +20,18 @@ public class NotificationReceiver extends BroadcastReceiver {
     @Override
     public void onReceive(Context context, Intent intent) {
         MedicationTimeSlot slot = MedicationTimeSlot.fromRequestCode(intent.getIntExtra("requestCode", -1));
-        if (slot == null || MedicationReminders.hour(context, slot) < 0) return;
+        if (slot == null) return;
+        if (!MedicationReminders.isConfigured(context, slot)) {
+            MedicationReminders.schedule(context, slot); // Cancel a leftover alarm/notification.
+            return;
+        }
+        boolean stale = (intent.hasExtra(MedicationReminders.EXTRA_HOUR)
+                && intent.getIntExtra(MedicationReminders.EXTRA_HOUR, -1) != MedicationReminders.hour(context, slot))
+                || (intent.hasExtra(MedicationReminders.EXTRA_MINUTE)
+                && intent.getIntExtra(MedicationReminders.EXTRA_MINUTE, -1) != MedicationReminders.minute(context, slot));
         // Always schedule the next occurrence, even while notification permission is denied.
         MedicationReminders.schedule(context, slot);
+        if (stale || !MedicationReminders.notificationsEnabled(context)) return;
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
                 && context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return;
         MedicationReminders.createChannel(context);
@@ -37,6 +46,10 @@ public class NotificationReceiver extends BroadcastReceiver {
                         PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE))
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
                 .setAutoCancel(true);
-        NotificationManagerCompat.from(context).notify(slot.requestCode, builder.build());
+        try {
+            NotificationManagerCompat.from(context).notify(slot.requestCode, builder.build());
+        } catch (SecurityException ignored) {
+            // Permission can change after the check. The next occurrence is already scheduled.
+        }
     }
 }

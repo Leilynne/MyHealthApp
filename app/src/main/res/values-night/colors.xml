@@ -1,4 +1,4 @@
-<?xml version="1.0" ?>
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="app_background">#1C1816</color>
     <color name="app_surface">#28211E</color>
@@ -12,7 +12,6 @@
     <color name="app_action_disabled">#44362E</color>
     <color name="app_on_disabled">#BCA699</color>
     <color name="chart_secondary">#AAC0E6</color>
-    <color name="dark_gray">#80675A</color>
     <color name="heart_left_upper">#F2BA9B</color>
     <color name="heart_left_lower">#C98B6A</color>
     <color name="heart_right_upper">#A6BCE6</color>

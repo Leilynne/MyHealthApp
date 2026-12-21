@@ -13,7 +13,8 @@ import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
 
 import com.example.myhealth.R;
-import com.example.myhealth.ui.registration.RegisterActivity;
+import com.example.myhealth.HeartComposeActions;
+import com.example.myhealth.testing.DiaryTestHostActivity;
 import com.google.android.material.textfield.TextInputLayout;
 
 import org.junit.After;
@@ -23,127 +24,111 @@ import org.junit.runner.RunWith;
 
 import static org.junit.Assert.*;
 
-/** Exercise the actual record button with no session, so no measurements are posted. */
+/** Exercise advisory warnings with intercepted requests only. */
 @RunWith(AndroidJUnit4.class)
 public class HeartWarningsTest {
+    @org.junit.Rule public final androidx.compose.ui.test.junit4.ComposeTestRule compose = com.example.myhealth.FoodCatalogComposeActions.rule();
     private SharedPreferences preferences;
-    private String originalToken;
+    private String originalToken, originalSession;
+    private java.lang.reflect.Field apiField;
+    private Object originalApi;
+    private okhttp3.OkHttpClient client;
 
     @Before
-    public void setUp() {
+    public void setUp() throws Exception {
         Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
         preferences = context.getSharedPreferences("MyHealthPrefs", Context.MODE_PRIVATE);
         originalToken = preferences.getString("auth_token", null);
-        preferences.edit().remove("auth_token").commit();
+        originalSession = preferences.getString("health_session_id", null);
+        preferences.edit().putString("auth_token", "warnings-fixture").putString("health_session_id", "warnings-session").commit();
+        apiField = com.example.myhealth.network.ApiClient.class.getDeclaredField("apiService");
+        apiField.setAccessible(true); originalApi = apiField.get(null);
+        client = new okhttp3.OkHttpClient.Builder().addInterceptor(chain -> new okhttp3.Response.Builder()
+            .request(chain.request()).protocol(okhttp3.Protocol.HTTP_1_1)
+            .code("POST".equals(chain.request().method()) ? 400 : 200).message("fixture")
+            .body(okhttp3.ResponseBody.create(okhttp3.MediaType.get("application/json"), "{\"totalItems\":0,\"member\":[]}")).build()).build();
+        apiField.set(null, new retrofit2.Retrofit.Builder().baseUrl("https://fixture.invalid/").client(client)
+            .addConverterFactory(retrofit2.converter.gson.GsonConverterFactory.create()).build().create(com.example.myhealth.network.ApiService.class));
     }
 
     @After
-    public void tearDown() {
+    public void tearDown() throws Exception {
+        apiField.set(null, originalApi); client.dispatcher().executorService().shutdown(); client.connectionPool().evictAll();
         SharedPreferences.Editor editor = preferences.edit();
         if (originalToken == null) editor.remove("auth_token"); else editor.putString("auth_token", originalToken);
+        if (originalSession == null) editor.remove("health_session_id"); else editor.putString("health_session_id", originalSession);
         editor.commit();
     }
 
-    private ActivityScenario<RegisterActivity> launch() {
-        ActivityScenario<RegisterActivity> scenario = ActivityScenario.launch(RegisterActivity.class);
+    private ActivityScenario<DiaryTestHostActivity> launch() {
+        ActivityScenario<DiaryTestHostActivity> scenario = ActivityScenario.launch(DiaryTestHostActivity.class);
         scenario.onActivity(activity -> {
             ((ViewGroup) activity.findViewById(android.R.id.content)).removeAllViews();
             activity.getSupportFragmentManager().beginTransaction()
                     .replace(android.R.id.content, new HeartFragment()).commitNow();
         });
-        InstrumentationRegistry.getInstrumentation().waitForIdleSync();
+        settled(scenario);
         return scenario;
     }
 
-    private void fill(RegisterActivity activity, String pulse, String upper, String lower) {
-        ((TextView) activity.findViewById(R.id.hearbeat)).setText(pulse);
-        ((TextView) activity.findViewById(R.id.systola)).setText(upper);
-        ((TextView) activity.findViewById(R.id.dyastola)).setText(lower);
+    private void settled(ActivityScenario<DiaryTestHostActivity> scenario) {
+        HeartViewModel[] model = new HeartViewModel[1];
+        scenario.onActivity(activity -> model[0] = new androidx.lifecycle.ViewModelProvider(
+            activity.getSupportFragmentManager().findFragmentById(android.R.id.content)).get(HeartViewModel.class));
+        HeartTestAwait.submission(model[0]);
+        InstrumentationRegistry.getInstrumentation().waitForIdleSync();
     }
 
-    @Test
-    public void thresholdEdgesAreInclusiveAndOnlyProblematicFieldsAreHighlighted() {
-        try (ActivityScenario<RegisterActivity> scenario = launch()) {
-            // pulse, systolic, diastolic, expected pulse/upper/lower warnings
+    private void fill(String pulse, String upper, String lower) {
+        HeartComposeActions.input(compose, R.id.hearbeat, pulse);
+        HeartComposeActions.input(compose, R.id.systola, upper);
+        HeartComposeActions.input(compose, R.id.dyastola, lower);
+    }
+    @Test public void thresholdEdgesAreInclusiveAndOnlyProblematicFieldsAreHighlighted() {
+        try (ActivityScenario<DiaryTestHostActivity> scenario = launch()) {
             int[][] cases = {
-                    {49,120,80,1,0,0}, {50,120,80,0,0,0}, {90,120,80,0,0,0}, {91,120,80,1,0,0},
-                    {72,89,80,0,1,0}, {72,90,80,0,0,0}, {72,130,80,0,0,0}, {72,131,80,0,1,0},
-                    {72,120,49,0,0,1}, {72,120,50,0,0,0}, {72,120,90,0,0,0}, {72,120,91,0,0,1},
-                    {91,131,49,1,1,1}, {49,89,91,1,1,1}
+                {49,120,80,1,0,0}, {50,120,80,0,0,0}, {90,120,80,0,0,0}, {91,120,80,1,0,0},
+                {72,89,80,0,1,0}, {72,90,80,0,0,0}, {72,130,80,0,0,0}, {72,131,80,0,1,0},
+                {72,120,49,0,0,1}, {72,120,50,0,0,0}, {72,120,90,0,0,0}, {72,120,91,0,0,1},
+                {91,131,49,1,1,1}, {49,89,91,1,1,1}
             };
             for (int[] input : cases) {
-                scenario.onActivity(activity -> {
-                    fill(activity, "" + input[0], "" + input[1], "" + input[2]);
-                    activity.findViewById(R.id.buttonAddHeart).performClick();
-                });
-                InstrumentationRegistry.getInstrumentation().waitForIdleSync();
-                scenario.onActivity(activity -> {
-                    TextInputLayout pulse = activity.findViewById(R.id.pulseInput);
-                    TextInputLayout upper = activity.findViewById(R.id.systolicInput);
-                    TextInputLayout lower = activity.findViewById(R.id.diastolicInput);
-                    assertEquals(input[3] == 1, pulse.getError() != null);
-                    int error = ContextCompat.getColor(activity, R.color.app_error);
-                    assertEquals(input[4] == 1, upper.getBoxStrokeColor() == error);
-                    assertEquals(input[5] == 1, lower.getBoxStrokeColor() == error);
-                    TextView message = activity.findViewById(R.id.pressureWarning);
-                    assertEquals(input[4] + input[5] > 0 ? View.VISIBLE : View.GONE, message.getVisibility());
-                    String text = message.getText().toString();
-                    java.util.List<String> expected = new java.util.ArrayList<>();
-                    if (input[4] == 1) expected.add(input[1] < 90 ? "Значение ниже нормы" : "Значение выше нормы");
-                    if (input[5] == 1) expected.add(input[2] < 50 ? "Значение ниже нормы" : "Значение выше нормы");
-                    assertEquals(String.join("\n", expected), text);
-                    if (input[0] == 91 && input[1] == 131 && input[2] == 49) {
-                        View root = activity.getWindow().getDecorView();
-                        android.graphics.Bitmap bitmap = android.graphics.Bitmap.createBitmap(root.getWidth(), root.getHeight(), android.graphics.Bitmap.Config.ARGB_8888);
-                        root.draw(new android.graphics.Canvas(bitmap));
-                        try (java.io.FileOutputStream output = new java.io.FileOutputStream(new java.io.File(activity.getCacheDir(), "heart-warnings.png"))) {
-                            bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, output);
-                        } catch (java.io.IOException writeError) { throw new AssertionError(writeError); }
-                        bitmap.recycle();
-                    }
-                });
+                fill(""+input[0], ""+input[1], ""+input[2]);
+                HeartComposeActions.click(compose,R.id.buttonAddHeart); settled(scenario);
+                assertEquals(input[3]==1,HeartComposeActions.error(compose));
+                assertEquals(input[4]==1,HeartComposeActions.warningBorder(compose,R.id.systola));
+                assertEquals(input[5]==1,HeartComposeActions.warningBorder(compose,R.id.dyastola));
+                assertEquals(input[4]+input[5]>0,HeartComposeActions.exists(compose,R.id.pressureWarning));
+                java.util.List<String> expected=new java.util.ArrayList<>();
+                if(input[4]==1) expected.add(input[1]<90?"Значение ниже нормы":"Значение выше нормы");
+                if(input[5]==1) expected.add(input[2]<50?"Значение ниже нормы":"Значение выше нормы");
+                assertEquals(String.join("\n",expected),HeartComposeActions.text(compose,R.id.pressureWarning));
             }
         }
     }
-
-    @Test
-    public void editingAnyInputOrArmClearsAllWarningsUntilTheNextRecordClick() {
-        try (ActivityScenario<RegisterActivity> scenario = launch()) {
-            for (int id : new int[]{R.id.hearbeat, R.id.systola, R.id.dyastola, R.id.armEnum}) {
-                scenario.onActivity(activity -> {
-                    fill(activity, "91", "131", "49");
-                    activity.findViewById(R.id.buttonAddHeart).performClick();
-                });
-                InstrumentationRegistry.getInstrumentation().waitForIdleSync();
-                scenario.onActivity(activity -> {
-                    assertNotNull(((TextInputLayout) activity.findViewById(R.id.pulseInput)).getError());
-                    assertEquals(View.VISIBLE, activity.findViewById(R.id.pressureWarning).getVisibility());
-                    if (id == R.id.armEnum) {
-                        Spinner arm = activity.findViewById(id);
-                        arm.setSelection(1 - arm.getSelectedItemPosition());
-                    } else ((TextView) activity.findViewById(id)).setText("92");
-                });
-                InstrumentationRegistry.getInstrumentation().waitForIdleSync();
-                scenario.onActivity(activity -> {
-                    assertNull(((TextInputLayout) activity.findViewById(R.id.pulseInput)).getError());
-                    assertEquals(View.GONE, activity.findViewById(R.id.pressureWarning).getVisibility());
-                    int error = ContextCompat.getColor(activity, R.color.app_error);
-                    assertNotEquals(error, ((TextInputLayout) activity.findViewById(R.id.systolicInput)).getBoxStrokeColor());
-                    assertNotEquals(error, ((TextInputLayout) activity.findViewById(R.id.diastolicInput)).getBoxStrokeColor());
-                });
+    @Test public void editingAnyInputOrArmClearsAllWarningsUntilTheNextRecordClick() {
+        try (ActivityScenario<DiaryTestHostActivity> scenario = launch()) {
+            for (int id : new int[]{R.id.hearbeat,R.id.systola,R.id.dyastola,R.id.armEnum}) {
+                fill("91","131","49"); HeartComposeActions.click(compose,R.id.buttonAddHeart); settled(scenario);
+                assertTrue(HeartComposeActions.error(compose));
+                assertTrue(HeartComposeActions.exists(compose,R.id.pressureWarning));
+                if(id==R.id.armEnum) {
+                    int[] arm={0}; scenario.onActivity(activity -> arm[0]=((Spinner)activity.findViewById(R.id.armEnum)).getSelectedItemPosition());
+                    HeartComposeActions.spinner(compose,scenario,id,1-arm[0]);
+                } else HeartComposeActions.input(compose,id,"92");
+                settled(scenario);
+                assertFalse(HeartComposeActions.error(compose));
+                assertFalse(HeartComposeActions.exists(compose,R.id.pressureWarning));
+                assertFalse(HeartComposeActions.warningBorder(compose,R.id.systola));
+                assertFalse(HeartComposeActions.warningBorder(compose,R.id.dyastola));
             }
         }
     }
-
-    @Test
-    public void pulseWarningAppearsEvenWhenOtherFieldsAreStillEmpty() {
-        try (ActivityScenario<RegisterActivity> scenario = launch()) {
-            scenario.onActivity(activity -> {
-                fill(activity, "91", "", "");
-                activity.findViewById(R.id.buttonAddHeart).performClick();
-                assertNotNull(((TextInputLayout) activity.findViewById(R.id.pulseInput)).getError());
-                assertEquals(View.GONE, activity.findViewById(R.id.pressureWarning).getVisibility());
-            });
+    @Test public void pulseWarningAppearsEvenWhenOtherFieldsAreStillEmpty() {
+        try (ActivityScenario<DiaryTestHostActivity> scenario = launch()) {
+            fill("91","",""); HeartComposeActions.click(compose,R.id.buttonAddHeart);
+            assertTrue(HeartComposeActions.error(compose));
+            assertFalse(HeartComposeActions.exists(compose,R.id.pressureWarning));
         }
     }
 }

@@ -21,7 +21,7 @@ import com.example.myhealth.network.ExplicitPaginationInterceptor;
 import com.example.myhealth.ui.notification.AddLsDiaryActivity;
 import com.example.myhealth.ui.notification.MedicationTimeSlot;
 import com.example.myhealth.ui.notification.NotificationFragment;
-import com.example.myhealth.ui.registration.RegisterActivity;
+import com.example.myhealth.testing.DiaryTestHostActivity;
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -59,6 +59,7 @@ import static org.junit.Assert.*;
 /** In-memory HTTP fixtures only. Never accesses the deployed API or a real user's medicines. */
 @RunWith(AndroidJUnit4.class)
 public class MedicationScheduleTest {
+    @org.junit.Rule public final androidx.compose.ui.test.junit4.ComposeTestRule compose = FoodCatalogComposeActions.rule();
     private final List<JsonObject> entries = new CopyOnWriteArrayList<>();
     private final List<Request> requests = new CopyOnWriteArrayList<>();
     private SharedPreferences preferences, reminders;
@@ -113,34 +114,26 @@ public class MedicationScheduleTest {
         editor.commit();
     }
 
-    private ActivityScenario<RegisterActivity> launch() {
-        ActivityScenario<RegisterActivity> scenario = ActivityScenario.launch(RegisterActivity.class);
+    private ActivityScenario<DiaryTestHostActivity> launch() {
+        ActivityScenario<DiaryTestHostActivity> scenario = ActivityScenario.launch(DiaryTestHostActivity.class);
         scenario.onActivity(activity -> {
             activity.setTitle(R.string.ls);
-            ((ViewGroup) activity.findViewById(android.R.id.content)).removeAllViews();
             activity.getSupportFragmentManager().beginTransaction()
-                    .replace(android.R.id.content, new NotificationFragment(), "medicines").commitNow();
+                    .replace(R.id.diaryTestContainer, new NotificationFragment(), "medicines").commitNow();
         });
         return scenario;
     }
 
     @Test public void pageIsGroupedAndDeletingOneKeepsOtherMedicinesAndReminders() {
-        try (ActivityScenario<RegisterActivity> scenario = launch()) {
+        try (ActivityScenario<DiaryTestHostActivity> scenario = launch()) {
             await(() -> rowCount(scenario, R.id.morningCard) == 2);
             assertFalse(requests.stream().anyMatch(r -> "2".equals(r.url().queryParameter("page"))));
             assertEquals(1, rowCount(scenario, R.id.lunchCard));
             assertEquals(1, rowCount(scenario, R.id.dinnerCard));
-            scenario.onActivity(activity -> {
-                View card = activity.findViewById(R.id.morningCard);
-                assertTrue(((TextView) card.findViewById(R.id.reminderTime)).getText().toString().contains("08:15"));
-                View time = card.findViewById(R.id.reminderTime), clear = card.findViewById(R.id.clearReminder);
-                int[] timeLocation = new int[2], clearLocation = new int[2];
-                time.getLocationOnScreen(timeLocation); clear.getLocationOnScreen(clearLocation);
-                assertEquals("Clear icon must be centered on the time button",
-                        timeLocation[1] + time.getHeight() / 2f, clearLocation[1] + clear.getHeight() / 2f, 1f);
-                ((LinearLayout) card.findViewById(R.id.medicineEntries)).getChildAt(0).findViewById(R.id.deleteMedicine).performClick();
-            });
-            onView(withText(R.string.diary_delete)).inRoot(androidx.test.espresso.matcher.RootMatchers.isDialog()).perform(click());
+            assertTrue(MedicationComposeActions.slotText(compose,R.id.morningCard,R.id.reminderTime).contains("08:15"));
+            MedicationComposeActions.centeredReminder(compose,R.id.morningCard);
+            MedicationComposeActions.rowClick(compose,R.id.morningCard,0,false);
+            MedicationComposeActions.confirm(scenario);
             await(() -> rowCount(scenario, R.id.morningCard) == 1);
             assertTrue(requests.stream().anyMatch(r -> r.method().equals("DELETE") && r.url().encodedPath().endsWith("/501")));
             assertEquals(1, rowCount(scenario, R.id.lunchCard));
@@ -148,8 +141,8 @@ public class MedicationScheduleTest {
             assertEquals(8, reminders.getInt("morning_time_hour", -1));
             scenario.recreate();
             await(() -> rowCount(scenario, R.id.morningCard) == 1);
-            scenario.onActivity(activity -> activity.findViewById(R.id.morningCard).findViewById(R.id.clearReminder).performClick());
-            onView(withText(R.string.diary_delete)).inRoot(androidx.test.espresso.matcher.RootMatchers.isDialog()).perform(click());
+            MedicationComposeActions.slotClick(compose,R.id.morningCard,R.id.clearReminder);
+            MedicationComposeActions.confirm(scenario);
             assertFalse(reminders.contains("morning_time_hour"));
             assertEquals(12, reminders.getInt("lunch_time_hour", -1));
             assertEquals(1, rowCount(scenario, R.id.morningCard));
@@ -158,14 +151,14 @@ public class MedicationScheduleTest {
 
     @Test public void failedDeleteKeepsRowAndLoadFailureCanBeRetried() {
         failLoad = true;
-        try (ActivityScenario<RegisterActivity> scenario = launch()) {
-            await(() -> visible(scenario, R.id.pageRetry));
+        try (ActivityScenario<DiaryTestHostActivity> scenario = launch()) {
+            await(() -> visible(scenario, R.id.retryMedicines));
             failLoad = false;
-            scenario.onActivity(activity -> activity.findViewById(R.id.pageRetry).performClick());
+            MedicationComposeActions.click(compose,R.id.retryMedicines);
             await(() -> rowCount(scenario, R.id.morningCard) == 2);
             failDelete = true;
-            scenario.onActivity(activity -> rows(activity.findViewById(R.id.morningCard)).getChildAt(0).findViewById(R.id.deleteMedicine).performClick());
-            onView(withText(R.string.diary_delete)).inRoot(androidx.test.espresso.matcher.RootMatchers.isDialog()).perform(click());
+            MedicationComposeActions.rowClick(compose,R.id.morningCard,0,false);
+            MedicationComposeActions.confirm(scenario);
             await(() -> requests.stream().anyMatch(r -> r.method().equals("DELETE")));
             await(() -> deleteEnabled(scenario));
             assertEquals(2, rowCount(scenario, R.id.morningCard));
@@ -176,14 +169,11 @@ public class MedicationScheduleTest {
     @Test public void legacyLocalEntryIsPreservedAndRemovedIndependently() {
         preferences.edit().putString("morning_medicine_name", "Старое лекарство")
                 .putString("morning_medicine_description", "Старое описание").commit();
-        try (ActivityScenario<RegisterActivity> scenario = launch()) {
+        try (ActivityScenario<DiaryTestHostActivity> scenario = launch()) {
             await(() -> rowCount(scenario, R.id.morningCard) == 3);
-            scenario.onActivity(activity -> {
-                View local = rows(activity.findViewById(R.id.morningCard)).getChildAt(2);
-                assertEquals(View.VISIBLE, local.findViewById(R.id.legacyMedicineNote).getVisibility());
-                local.findViewById(R.id.deleteMedicine).performClick();
-            });
-            onView(withText(R.string.diary_delete)).inRoot(androidx.test.espresso.matcher.RootMatchers.isDialog()).perform(click());
+            assertTrue(MedicationComposeActions.legacy(compose,R.id.morningCard,2));
+            MedicationComposeActions.rowClick(compose,R.id.morningCard,2,false);
+            MedicationComposeActions.confirm(scenario);
             await(() -> rowCount(scenario, R.id.morningCard) == 2);
             assertFalse(preferences.contains("morning_medicine_name"));
             assertFalse(requests.stream().anyMatch(r -> r.method().equals("DELETE")));
@@ -200,18 +190,11 @@ public class MedicationScheduleTest {
                 .putExtra("medicine_name", "Новое лекарство").putExtra("time_of_day", "dinner");
         failSave = true;
         try (ActivityScenario<AddLsDiaryActivity> scenario = ActivityScenario.launch(intent)) {
-            scenario.onActivity(activity -> {
-                activity.findViewById(R.id.saveLs).performClick();
-                assertFalse(activity.findViewById(R.id.saveLs).isEnabled());
-            });
-            await(() -> {
-                boolean[] enabled = {false};
-                scenario.onActivity(activity -> enabled[0] = activity.findViewById(R.id.saveLs).isEnabled());
-                return enabled[0];
-            });
+            MedicationComposeActions.click(compose,R.id.saveLs);
+            await(() -> MedicationComposeActions.enabled(compose,R.id.saveLs));
             assertEquals(4, entries.size());
             failSave = false;
-            scenario.onActivity(activity -> activity.findViewById(R.id.saveLs).performClick());
+            MedicationComposeActions.click(compose,R.id.saveLs);
             await(() -> entries.size() == 5);
             assertEquals("evening", entries.get(4).get("timeOfDay").getAsString());
             assertEquals(22, entries.get(4).get("medicineId").getAsInt());
@@ -223,30 +206,21 @@ public class MedicationScheduleTest {
         Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
         Intent intent = new Intent(context, MainActivity.class).putExtra("open_screen", "heart");
         try (ActivityScenario<MainActivity> scenario = ActivityScenario.launch(intent)) {
-            scenario.onActivity(activity -> ((com.google.android.material.bottomnavigation.BottomNavigationView)
-                    activity.findViewById(R.id.nav_view)).setSelectedItemId(R.id.navigation_notification));
-            await(() -> {
-                boolean[] loaded = {false};
-                scenario.onActivity(activity -> {
-                    View card = activity.findViewById(R.id.morningCard);
-                    loaded[0] = card != null && rows(card).getChildCount() == 2;
-                });
-                return loaded[0];
-            });
+            MainShellActions.select(compose, R.id.navigation_notification);
+            await(() -> MedicationComposeActions.rowCount(compose,R.id.morningCard)==2);
             scenario.recreate();
             scenario.onActivity(activity -> {
                 androidx.navigation.NavController controller = androidx.navigation.Navigation.findNavController(
                         activity, R.id.nav_host_fragment_activity_main);
                 assertEquals(R.id.navigation_notification, controller.getCurrentDestination().getId());
-                assertEquals(R.id.navigation_notification, ((com.google.android.material.bottomnavigation.BottomNavigationView)
-                        activity.findViewById(R.id.nav_view)).getSelectedItemId());
             });
+            MainShellActions.selected(compose, R.id.navigation_notification);
         }
     }
 
     @Test public void notificationTapOpensMedicinePage() throws Exception {
         Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
-        try (ActivityScenario<RegisterActivity> host = launch()) {
+        try (ActivityScenario<DiaryTestHostActivity> host = launch()) {
         android.app.NotificationManager manager = context.getSystemService(android.app.NotificationManager.class);
         // POST_NOTIFICATIONS is granted explicitly on the disposable test emulator.
         new com.example.myhealth.ui.notification.NotificationReceiver().onReceive(context,
@@ -305,57 +279,29 @@ public class MedicationScheduleTest {
         Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
         boolean ready = com.example.myhealth.ui.notification.MedicationReminders.notificationsEnabled(context)
                 && com.example.myhealth.ui.notification.MedicationReminders.isExactAllowed(context);
-        try (ActivityScenario<RegisterActivity> scenario = launch()) {
+        try (ActivityScenario<DiaryTestHostActivity> scenario = launch()) {
             await(() -> rowCount(scenario, R.id.morningCard) == 2);
-            scenario.onActivity(activity -> {
-                int expected = ready ? View.GONE : View.VISIBLE;
-                assertEquals(expected, activity.findViewById(R.id.reminderStatus).getVisibility());
-                assertEquals(expected, activity.findViewById(R.id.reminderSettings).getVisibility());
-            });
+            assertEquals(!ready,MedicationComposeActions.exists(compose,R.id.reminderStatus));
+            assertEquals(!ready,MedicationComposeActions.exists(compose,R.id.reminderSettings));
         }
     }
 
     @Test public void renderUnifiedCardsInBothThemes() throws Exception {
         for (int mode : new int[]{AppCompatDelegate.MODE_NIGHT_NO, AppCompatDelegate.MODE_NIGHT_YES}) {
             InstrumentationRegistry.getInstrumentation().runOnMainSync(() -> AppCompatDelegate.setDefaultNightMode(mode));
-            try (ActivityScenario<RegisterActivity> scenario = launch()) {
+            try (ActivityScenario<DiaryTestHostActivity> scenario = launch()) {
                 await(() -> rowCount(scenario, R.id.morningCard) == 2);
-                scenario.onActivity(activity -> ((androidx.core.widget.NestedScrollView) activity.findViewById(R.id.medicationScheduleScroll)).scrollTo(0, 0));
-                InstrumentationRegistry.getInstrumentation().waitForIdleSync();
-                scenario.onActivity(activity -> {
-                    View view = activity.getWindow().getDecorView();
-                    Bitmap bitmap = Bitmap.createBitmap(view.getWidth(), view.getHeight(), Bitmap.Config.ARGB_8888);
-                    view.draw(new Canvas(bitmap));
-                    File directory = new File(activity.getCacheDir(), "medication-review");
-                    assertTrue(directory.isDirectory() || directory.mkdirs());
-                    try (FileOutputStream output = new FileOutputStream(new File(directory, mode == AppCompatDelegate.MODE_NIGHT_NO ? "light.png" : "dark.png"))) {
-                        assertTrue(bitmap.compress(Bitmap.CompressFormat.PNG, 100, output));
-                    } catch (IOException error) { throw new AssertionError(error); }
-                    bitmap.recycle();
-                });
+                MedicationComposeActions.top(compose);
+                File directory = new File(InstrumentationRegistry.getInstrumentation().getTargetContext().getCacheDir(),"medication-review");
+                assertTrue(directory.isDirectory() || directory.mkdirs());
+                FoodComposeActions.capture(compose,new File(directory,mode==AppCompatDelegate.MODE_NIGHT_NO ? "light.png" : "dark.png"));
             }
         }
     }
 
-    private LinearLayout rows(View card) { return card.findViewById(R.id.medicineEntries); }
-    private int rowCount(ActivityScenario<RegisterActivity> scenario, int card) {
-        int[] count = {0};
-        scenario.onActivity(activity -> {
-            View view = activity.findViewById(card);
-            if (view != null) count[0] = rows(view).getChildCount();
-        });
-        return count[0];
-    }
-    private boolean visible(ActivityScenario<RegisterActivity> scenario, int id) {
-        boolean[] visible = {false};
-        scenario.onActivity(activity -> visible[0] = activity.findViewById(id).getVisibility() == View.VISIBLE);
-        return visible[0];
-    }
-    private boolean deleteEnabled(ActivityScenario<RegisterActivity> scenario) {
-        boolean[] enabled = {false};
-        scenario.onActivity(activity -> enabled[0] = rows(activity.findViewById(R.id.morningCard)).getChildAt(0).findViewById(R.id.deleteMedicine).isEnabled());
-        return enabled[0];
-    }
+    private int rowCount(ActivityScenario<DiaryTestHostActivity> scenario,int card) { return MedicationComposeActions.rowCount(compose,card); }
+    private boolean visible(ActivityScenario<DiaryTestHostActivity> scenario,int id) { return MedicationComposeActions.exists(compose,id); }
+    private boolean deleteEnabled(ActivityScenario<DiaryTestHostActivity> scenario) { return MedicationComposeActions.deleteEnabled(compose,R.id.morningCard,0); }
     private void await(BooleanSupplier condition) {
         long end = android.os.SystemClock.elapsedRealtime() + 8000;
         while (android.os.SystemClock.elapsedRealtime() < end) {
