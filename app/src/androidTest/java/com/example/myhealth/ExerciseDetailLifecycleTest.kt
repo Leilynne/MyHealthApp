@@ -181,11 +181,13 @@ class ExerciseDetailLifecycleTest {
             scenario.onActivity {
                 assertFalse(it.findViewById<NumberPicker>(R.id.hoursPicker).isEnabled)
             }
-            save(); gate.countDown()
+            save()
+            FormToastAssertions.shown(R.string.exercise_session_saved) { gate.countDown() }
             ready(model) { it.submission == ExerciseDetailViewModel.Submission.SUCCEEDED }
             scenario.recreate()
             assertFalse(enabled("exerciseSave"))
-            assertEquals(instrumentation.targetContext.getString(R.string.exercise_session_saved), text("exerciseDetailStatus"))
+            compose.onNodeWithTag("exerciseDetailStatus").assertDoesNotExist()
+            scenario.onActivity { assertFalse(model.takeSuccessNotice()) }
             scenario.onActivity {
                 assertEquals(R.id.exerciseDetailFragment, host(it).navController.currentDestination!!.id)
             }

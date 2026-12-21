@@ -50,6 +50,22 @@ class HeartViewModelTest {
         fun snapshot() = SavedStateHandle(saved.keys().associateWith { saved.get<Any?>(it) })
         override fun close() { scope.cancel() }
     }
+    @Test fun successNoticeIsDeliveredOnceAcrossRestorationAndResetsForNextSave(): Unit = runBlocking {
+        Fixture().use { f ->
+            f.chart().success(); assertFalse(f.model.takeSuccessNotice())
+            f.fill(); f.model.save(); assertFalse(f.model.takeSuccessNotice())
+            f.save().continuation.resume(Unit); f.chart().success()
+            Fixture(f.snapshot()).use { restored ->
+                assertTrue(restored.model.takeSuccessNotice())
+                assertFalse(restored.model.takeSuccessNotice())
+                Fixture(restored.snapshot()).use { consumed -> assertFalse(consumed.model.takeSuccessNotice()) }
+            }
+            assertTrue(f.model.takeSuccessNotice()); assertFalse(f.model.takeSuccessNotice())
+            f.fill("72"); f.model.save(); f.save().continuation.resume(Unit); f.chart().success()
+            assertTrue(f.model.takeSuccessNotice())
+            f.session.change("B"); assertFalse(f.model.takeSuccessNotice())
+        }
+    }
     @Test fun sourceSwitchRejectsLateReadAndRestoresManualMetricWithoutRefetchingOnMetricChange(): Unit = runBlocking {
         Fixture().use { f ->
             val old = f.chart(); f.model.setMetric(1)

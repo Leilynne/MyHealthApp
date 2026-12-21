@@ -115,7 +115,14 @@ class ExerciseDetailViewModel(
             }
         }
     }
+    /** Keep the saved submission guard, but deliver its confirmation only once. */
+    fun takeSuccessNotice(): Boolean {
+        if (!checkSession() || state.value.submission != Submission.SUCCEEDED || saved.get<Boolean>("successNotified") == true) return false
+        saved["successNotified"] = true
+        return true
+    }
     private fun submitState(value: Submission) {
+        if (value == Submission.SAVING) saved["successNotified"] = false
         saved["submission"] = value.name
         mutableState.value = state.value.copy(submission = value)
     }

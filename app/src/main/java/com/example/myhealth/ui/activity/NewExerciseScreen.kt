@@ -42,7 +42,6 @@ fun NewExerciseScreen(state: NewExerciseViewModel.UiState, onEdit: (NewExerciseV
         saving -> R.string.exercise_saving
         state.submission == NewExerciseViewModel.Submission.FAILED -> R.string.request_failed
         state.submission == NewExerciseViewModel.Submission.UNCERTAIN -> R.string.product_save_uncertain
-        state.submission == NewExerciseViewModel.Submission.SUCCEEDED -> R.string.exercise_saved
         else -> null
     }
     val padding = dimensionResource(R.dimen.screen_padding)

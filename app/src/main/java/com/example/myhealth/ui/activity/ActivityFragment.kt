@@ -1,5 +1,6 @@
 package com.example.myhealth.ui.activity
 
+import android.widget.Toast
 import android.os.Bundle
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
@@ -104,6 +105,7 @@ class ActivityFragment : Fragment() {
         picker.addOnDismissListener { pickers.resetPeriod(model.state.value.period.preset) }
     }
     private fun observeState(state: ActivityOverviewViewModel.UiState) {
+        if (model.takeSuccessNotice()) Toast.makeText(requireContext(), R.string.weight_saved, Toast.LENGTH_SHORT).show()
         val picker = childFragmentManager.findFragmentByTag(PICKER) as? MaterialDatePicker<*>
         if (picker != null && picker.arguments?.getString("overviewSession") != state.sessionId) picker.dismiss()
     }

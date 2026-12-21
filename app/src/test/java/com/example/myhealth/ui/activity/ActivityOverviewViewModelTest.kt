@@ -61,6 +61,21 @@ class ActivityOverviewViewModelTest {
         fun snapshot() = SavedStateHandle(saved.keys().associateWith { saved.get<Any?>(it) })
         override fun close() { scope.cancel() }
     }
+    @Test fun successNoticeIsDeliveredOnceAcrossRestorationAndResetsForNextSave(): Unit = runBlocking {
+        Fixture().use { f ->
+            f.ready(); assertFalse(f.model.takeSuccessNotice())
+            f.model.edit("70"); f.model.saveWeight(); assertFalse(f.model.takeSuccessNotice())
+            f.save().continuation.resume(Unit)
+            Fixture(f.snapshot()).use { restored ->
+                assertTrue(restored.model.takeSuccessNotice()); assertFalse(restored.model.takeSuccessNotice())
+                Fixture(restored.snapshot()).use { consumed -> assertFalse(consumed.model.takeSuccessNotice()) }
+            }
+            assertTrue(f.model.takeSuccessNotice()); assertFalse(f.model.takeSuccessNotice())
+            f.model.edit("71"); f.model.saveWeight(); f.save().continuation.resume(Unit)
+            assertTrue(f.model.takeSuccessNotice())
+            f.session.change("B"); assertFalse(f.model.takeSuccessNotice())
+        }
+    }
     @Test fun profileArrivingAfterInputUpdatesBmiAndLoadsAreIndependent(): Unit = runBlocking {
         Fixture().use { f ->
             f.model.edit("100"); assertNull(f.model.state.value.bmi)

@@ -48,6 +48,19 @@ class ExerciseDetailViewModelTest {
         override fun close() { scope.cancel() }
     }
 
+    @Test fun successNoticeIsDeliveredOnceAndRestorationNeverReplaysConsumedNotice(): Unit = runBlocking {
+        Fixture().use { f ->
+            f.ready(); assertFalse(f.model.takeSuccessNotice())
+            f.model.setDuration(0, 30); f.model.save(); assertFalse(f.model.takeSuccessNotice())
+            f.request().continuation.resume(Unit)
+            Fixture(f.snapshot()).use { restored ->
+                assertTrue(restored.model.takeSuccessNotice()); assertFalse(restored.model.takeSuccessNotice())
+                Fixture(restored.snapshot()).use { consumed -> assertFalse(consumed.model.takeSuccessNotice()) }
+            }
+            assertTrue(f.model.takeSuccessNotice()); assertFalse(f.model.takeSuccessNotice())
+            f.session.change("B"); assertFalse(f.model.takeSuccessNotice())
+        }
+    }
     @Test fun loadingBlocksSaveAndRetryKeepsDuration() = runBlocking {
         Fixture().use { f ->
             val load = f.load()

@@ -238,10 +238,12 @@ class HeartOverviewLifecycleTest {
             scenario.recreate(); assertSame(model, model(scenario))
             assertFalse(HeartComposeActions.enabled(compose, R.id.buttonAddHeart))
             assertFalse(HeartComposeActions.enabled(compose, R.id.hearbeat))
-            gate.countDown(); submitted(model, HeartViewModel.Submission.SUCCEEDED); ready(model)
+            FormToastAssertions.shown(R.string.heart_saved) { gate.countDown() }
+            submitted(model, HeartViewModel.Submission.SUCCEEDED); ready(model)
             click(scenario, R.id.buttonAddHeart)
             assertEquals(1, requests.count { it.method == "POST" })
-            assertEquals(instrumentation.targetContext.getString(R.string.heart_saved), HeartComposeActions.text(compose, R.id.heartSaveStatus))
+            compose.onNodeWithTag(com.example.myhealth.ui.heart.HeartTags.STATUS).assertDoesNotExist()
+            scenario.onActivity { assertFalse(model.takeSuccessNotice()) }
         }
     }
     @Test fun invalidFormDoesNotPostAndFailuresKeepDraftWithExplicitRetry() {

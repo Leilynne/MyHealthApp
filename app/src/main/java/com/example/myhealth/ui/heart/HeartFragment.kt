@@ -1,5 +1,6 @@
 package com.example.myhealth.ui.heart
 
+import android.widget.Toast
 import android.os.Bundle
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
@@ -89,6 +90,7 @@ class HeartFragment : Fragment() {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 model.checkSession()
                 model.state.collect { state ->
+                    if (model.takeSuccessNotice()) Toast.makeText(requireContext(), R.string.heart_saved, Toast.LENGTH_SHORT).show()
                     val picker = childFragmentManager.findFragmentByTag(PICKER) as? MaterialDatePicker<*>
                     if (picker != null && picker.arguments?.getString("heartSession") != state.sessionId) picker.dismiss()
                 }

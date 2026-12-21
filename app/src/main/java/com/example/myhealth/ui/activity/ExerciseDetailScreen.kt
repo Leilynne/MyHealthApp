@@ -103,7 +103,6 @@ fun ExerciseDetailScreen(state: ExerciseDetailViewModel.UiState, pickers: Exerci
         !state.sessionValid -> R.string.product_session_changed
         state.exerciseId == null -> R.string.exercise_invalid_id
         state.submission == ExerciseDetailViewModel.Submission.SAVING -> R.string.exercise_session_saving
-        state.submission == ExerciseDetailViewModel.Submission.SUCCEEDED -> R.string.exercise_session_saved
         state.submission == ExerciseDetailViewModel.Submission.UNCERTAIN -> R.string.exercise_session_uncertain
         state.submission == ExerciseDetailViewModel.Submission.FAILED -> R.string.request_failed
         state.loading -> R.string.exercise_detail_loading

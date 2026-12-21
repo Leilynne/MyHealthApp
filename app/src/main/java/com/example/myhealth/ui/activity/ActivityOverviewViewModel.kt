@@ -154,7 +154,17 @@ class ActivityOverviewViewModel(
             submission(if (rejected) Submission.FAILED else Submission.UNCERTAIN)
         })
     }
-    private fun submission(value: Submission) { mutableState.value = state.value.copy(submission = value); persist() }
+    /** Keep the saved submission guard, but deliver its confirmation only once. */
+    fun takeSuccessNotice(): Boolean {
+        if (!checkSession() || state.value.submission != Submission.SUCCEEDED || saved.get<Boolean>("successNotified") == true) return false
+        saved["successNotified"] = true
+        return true
+    }
+    private fun submission(value: Submission) {
+        if (value == Submission.SAVING) saved["successNotified"] = false
+        mutableState.value = state.value.copy(submission = value)
+        persist()
+    }
     fun navigation(account: String?): ActivityDiaryViewModel.Period? =
         if (checkSession() && account == state.value.sessionId) state.value.period else null
 }
