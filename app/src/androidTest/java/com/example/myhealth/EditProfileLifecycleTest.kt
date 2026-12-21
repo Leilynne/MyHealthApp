@@ -136,7 +136,7 @@ class EditProfileLifecycleTest {
             run {
                 assertEquals("181", ProfileComposeActions.text(compose, R.id.heightProfileEdit))
                 assertEquals("Fixture-secret-marker", model.state.value.password)
-                assertEquals("•".repeat("Fixture-secret-marker".length), ProfileComposeActions.text(compose, R.id.ProfilePassEdit))
+                compose.onNodeWithTag(ProfileComposeActions.tag(R.id.ProfilePassEdit)).assert(SemanticsMatcher.keyIsDefined(androidx.compose.ui.semantics.SemanticsProperties.Password))
             }
             scenario.onActivity {
                 val picker = it.supportFragmentManager.findFragmentByTag("profile-birth-date") as MaterialDatePicker<*>

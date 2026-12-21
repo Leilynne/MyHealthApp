@@ -81,7 +81,7 @@ object WatchActivitySync {
                             return@withContext state("ready")
                         }
                         state("uploading")
-                        val response = ApiClient.getApiService().importWatchActivity(WatchActivityBatch(installation!!, pending), SessionScope(session)).execute()
+                        val response = ApiClient.getApiService().importWatchActivity(WatchActivityBatch(installation, pending), SessionScope(session)).execute()
                         if (!response.isSuccessful) {
                             val code = response.code()
                             response.errorBody()?.close()
@@ -94,11 +94,13 @@ object WatchActivitySync {
                         }
                         val receipt = response.body()
                         val expected = pending.map { WatchActivityAcknowledgement(it.kind, it.recordId, it.sequence) }.toSet()
-                        if (receipt?.installationId != installation || receipt.acknowledged == null ||
-                            receipt.acknowledged.size != expected.size || receipt.acknowledged.toSet() != expected) return@withContext state("invalid")
+                        // Gson may populate a non-null Kotlin property with JSON null.
+                        val acknowledged: List<WatchActivityAcknowledgement>? = receipt?.acknowledged
+                        if (receipt?.installationId != installation || acknowledged == null ||
+                            acknowledged.size != expected.size || acknowledged.toSet() != expected) return@withContext state("invalid")
                         currentCoroutineContext().ensureActive()
                         val saved = HealthSync.withConnection(context, session) {
-                            if (enabled(context)) store.acknowledgeActivity(receipt.acknowledged)
+                            if (enabled(context)) store.acknowledgeActivity(acknowledged)
                         }
                         if (!saved) return@withContext "disabled"
                     }

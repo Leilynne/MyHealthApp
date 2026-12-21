@@ -156,22 +156,24 @@ fun EditProfileScreen(state: EditProfileViewModel.UiState, onEdit: (EditProfileV
                 else -> it
             } }
             val dateDescription = stringResource(R.string.dateOfBirth) + ": " + value
+            if (password) {
+                MyHealthPasswordField(value, { onEdit(field, it) },
+                    Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 12.dp).testTag(ProfileTags.field(field)),
+                    label = stringResource(label), enabled = state.editable, error = error,
+                    supportingText = stringResource(R.string.ui_password_hint), visible = showPassword,
+                    onToggle = { showPassword = !showPassword }, toggleTag = ProfileTags.PASSWORD_TOGGLE)
+                continue
+            }
             Box {
                 OutlinedTextField(value, onValueChange = {
-                    if (!date && (name || password || NumericText.accepts(it, decimal))) onEdit(field, if (name) it.take(255) else it)
+                    if (!date && (name || NumericText.accepts(it, decimal))) onEdit(field, if (name) it.take(255) else it)
                 }, modifier = Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 12.dp).testTag(ProfileTags.field(field)).focusProperties { canFocus = !date },
                     enabled = state.editable, readOnly = date, singleLine = true, label = { Text(stringResource(label)) },
-                    isError = error != null, supportingText = if (error != null || password) { { Text(error ?: stringResource(R.string.ui_password_hint)) } } else null,
+                    isError = error != null, supportingText = error?.let { message -> { Text(message) } },
                     shape = MaterialTheme.shapes.small, colors = myHealthFieldColors().copy(
                         unfocusedIndicatorColor = colorResource(com.google.android.material.R.color.mtrl_outlined_stroke_color)),
-                    visualTransformation = if (password && !showPassword) PasswordVisualTransformation() else VisualTransformation.None,
-                    trailingIcon = if (password) { {
-                        IconButton(onClick = { showPassword = !showPassword }, enabled = state.editable, modifier = Modifier.testTag(ProfileTags.PASSWORD_TOGGLE)) {
-                            Icon(painterResource(if (showPassword) com.google.android.material.R.drawable.design_ic_visibility_off else com.google.android.material.R.drawable.design_ic_visibility), stringResource(com.google.android.material.R.string.password_toggle_content_description))
-                        }
-                    } } else null,
                     keyboardOptions = KeyboardOptions(capitalization = if (name) KeyboardCapitalization.Words else KeyboardCapitalization.None,
-                        keyboardType = if (password) KeyboardType.Password else if (name || date) KeyboardType.Text else if (decimal) KeyboardType.Decimal else KeyboardType.Number,
+                        keyboardType = if (name || date) KeyboardType.Text else if (decimal) KeyboardType.Decimal else KeyboardType.Number,
                         imeAction = ImeAction.Next), keyboardActions = KeyboardActions(onNext = { focus.moveFocus(FocusDirection.Next) }))
                 if (date) Box(Modifier.matchParentSize().padding(top = 4.dp, bottom = 12.dp)
                     .testTag("profileDatePicker").focusProperties { canFocus = false }.semantics { contentDescription = dateDescription; role = Role.Button }.clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, enabled = state.editable) { keyboard?.hide(); onDate() })
