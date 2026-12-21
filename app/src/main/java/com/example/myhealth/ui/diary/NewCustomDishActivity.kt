@@ -56,6 +56,7 @@ class NewCustomDishActivity : AppCompatActivity() {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 model.checkSession()
                 model.state.collect { state ->
+                    if (isFinishing) return@collect
                     if (!state.sessionValid) {
                         Toast.makeText(this@NewCustomDishActivity, R.string.product_session_changed, Toast.LENGTH_LONG).show()
                         finish()
@@ -63,6 +64,7 @@ class NewCustomDishActivity : AppCompatActivity() {
                     }
                     if (state.submission == NewProductViewModel.Submission.SUCCEEDED) {
                         setResult(RESULT_OK, Intent().putExtra("food_id", state.resultId ?: return@collect))
+                        Toast.makeText(this@NewCustomDishActivity, R.string.product_saved, Toast.LENGTH_SHORT).show()
                         finish()
                         return@collect
                     }

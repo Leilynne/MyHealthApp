@@ -179,7 +179,8 @@ class ActivityOverviewLifecycleTest {
             assertEquals("Mode must survive recreation during POST", 1, model.state.value.mode)
             assertFalse(ActivityComposeActions.enabled(compose, R.id.myWeightEdit))
             ActivityComposeActions.click(compose, R.id.buttonAddWeight)
-            gate.countDown(); ready(model) { it.submission == ActivityOverviewViewModel.Submission.SUCCEEDED && requests.count { r -> r.method == "GET" && r.url.encodedPath == "/api/weight-parameters" } == count + 1 }
+            FormToastAssertions.shown(R.string.weight_saved) { gate.countDown() }
+            ready(model) { it.submission == ActivityOverviewViewModel.Submission.SUCCEEDED && requests.count { r -> r.method == "GET" && r.url.encodedPath == "/api/weight-parameters" } == count + 1 }
             assertEquals(1, requests.count { it.method == "POST" })
             assertEquals(count + 1, requests.count { it.method == "GET" && it.url.encodedPath == "/api/weight-parameters" })
         }

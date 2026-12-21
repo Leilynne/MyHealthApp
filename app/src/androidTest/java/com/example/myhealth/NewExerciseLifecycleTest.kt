@@ -171,7 +171,7 @@ class NewExerciseLifecycleTest {
                 assertFalse(enabled("newExercise_NAME"))
             }
             save()
-            gate.countDown()
+            FormToastAssertions.shown(R.string.exercise_saved) { gate.countDown() }
             ready(model) { it.submission == NewExerciseViewModel.Submission.SUCCEEDED && it.resultId == null }
             scenario.onActivity {
                 assertEquals(R.id.exerciseDetailFragment, host(it).navController.currentDestination!!.id)

@@ -111,7 +111,7 @@ class PortionLifecycleTest {
             val json = com.google.gson.JsonParser.parseString(buffer.readUtf8()).asJsonObject
             assertEquals("2026-12-18", json.get("date").asString)
             assertEquals("dinner", json.get("type").asString)
-            gate.countDown()
+            FormToastAssertions.shown(R.string.portion_added) { gate.countDown() }
             assertEquals(Activity.RESULT_OK, scenario.result.resultCode)
         }
     }

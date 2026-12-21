@@ -52,6 +52,7 @@ Debug APK подходит для локальной установки. Под�
 - `app/src/debug/` — тестовые хосты, прежние XML-эталоны и их View-адаптеры;
   в release они не входят. ViewBinding отключён.
 - [План и результаты миграции клиента](CLIENT_MIGRATION_PLAN.md).
+- [Аудит Compose, Kotlin и подтверждений форм](docs/client-migration-audit.md).
 - [Health Connect](docs/health-connect.md), [обновление клиента](docs/client-upgrade.md).
 - [Календарные дни и часовые пояса](docs/calendar-days.md).
 

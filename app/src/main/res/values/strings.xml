@@ -295,4 +295,6 @@
     <string name="registration_storage_failed">Аккаунт создан, но не удалось сохранить вход. Перейдите ко входу в аккаунт.</string>
     <string name="registration_go_login">Перейти ко входу</string>
     <string name="registration_succeeded">Регистрация успешна</string>
+    <string name="product_saved">Продукт сохранён</string>
+    <string name="portion_added">Блюдо добавлено</string>
 </resources>

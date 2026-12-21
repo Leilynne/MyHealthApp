@@ -1,5 +1,6 @@
 package com.example.myhealth.ui.activity
 
+import android.widget.Toast
 import android.os.Bundle
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
@@ -49,7 +50,12 @@ class ExerciseDetailFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         viewLifecycleOwner.lifecycleScope.launch {
-            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) { model.checkSession() }
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                model.checkSession()
+                model.state.collect {
+                    if (model.takeSuccessNotice()) Toast.makeText(requireContext(), R.string.exercise_session_saved, Toast.LENGTH_SHORT).show()
+                }
+            }
         }
     }
     private fun commitDuration() {

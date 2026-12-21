@@ -221,7 +221,6 @@ fun HeartOverviewScreen(state: HeartViewModel.UiState, pickers: HeartPickers,
                     !signedIn -> R.string.product_session_changed
                     state.validation == HeartViewModel.Validation.REQUIRED -> R.string.heart_required
                     state.validation == HeartViewModel.Validation.NUMBER -> R.string.heart_numbers
-                    state.submission == HeartViewModel.Submission.SUCCEEDED -> R.string.heart_saved
                     state.submission == HeartViewModel.Submission.FAILED -> R.string.heart_save_failed
                     state.submission == HeartViewModel.Submission.UNCERTAIN -> R.string.heart_save_uncertain
                     else -> null

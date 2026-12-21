@@ -181,7 +181,7 @@ public class NewDishOptionsTest {
         android.content.Intent intent = new android.content.Intent(InstrumentationRegistry.getInstrumentation().getTargetContext(), NewCustomDishActivity.class);
         try (ActivityScenario<NewCustomDishActivity> scenario = ActivityScenario.launchActivityForResult(intent)) {
             await(() -> enabled(SAVE)); fillAndSave(); await(() -> saveRequests.get() == 1);
-            scenario.recreate(); saveGate.countDown();
+            scenario.recreate(); FormToastAssertions.shown(R.string.product_saved, () -> saveGate.countDown());
             android.app.Instrumentation.ActivityResult result = scenario.getResult();
             assertEquals(android.app.Activity.RESULT_OK, result.getResultCode()); assertEquals(42, result.getResultData().getIntExtra("food_id", -1)); assertEquals(1, saveRequests.get());
         }

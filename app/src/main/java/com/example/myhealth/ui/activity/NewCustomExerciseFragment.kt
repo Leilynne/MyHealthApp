@@ -1,5 +1,6 @@
 package com.example.myhealth.ui.activity
 
+import android.widget.Toast
 import android.os.Bundle
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
@@ -58,6 +59,7 @@ class NewCustomExerciseFragment : Fragment() {
                     if (id != null && nav.currentDestination?.id == R.id.newCustomExerciseFragment) {
                         nav.navigate(R.id.action_newCustomExercise_to_exerciseDetail, Bundle().apply { putInt("exerciseId", id) })
                         model.resultHandled()
+                        Toast.makeText(requireContext(), R.string.exercise_saved, Toast.LENGTH_SHORT).show()
                     }
                 }
             }

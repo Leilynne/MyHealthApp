@@ -183,7 +183,6 @@ fun ActivityOverviewScreen(state: ActivityOverviewViewModel.UiState, pickers: Ac
                 Action(R.string.diary, ActivityOverviewTags.WEIGHT_DIARY, outlined = true, action = onWeightDiary)
                 if (state.profileError) Action(R.string.overview_profile_retry, ActivityOverviewTags.PROFILE_RETRY, outlined = true, action = onProfileRetry)
                 val status = when (state.submission) {
-                    ActivityOverviewViewModel.Submission.SUCCEEDED -> R.string.weight_saved
                     ActivityOverviewViewModel.Submission.FAILED -> R.string.weight_save_failed
                     ActivityOverviewViewModel.Submission.UNCERTAIN -> R.string.weight_save_uncertain
                     else -> null

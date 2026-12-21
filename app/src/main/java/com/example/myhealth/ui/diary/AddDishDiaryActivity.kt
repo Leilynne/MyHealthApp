@@ -42,6 +42,7 @@ class AddDishDiaryActivity : AppCompatActivity() {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 model.checkSession()
                 model.state.collect { state ->
+                    if (isFinishing) return@collect
                     when {
                         !state.sessionValid -> {
                             Toast.makeText(this@AddDishDiaryActivity, R.string.product_session_changed, Toast.LENGTH_LONG).show()
@@ -51,7 +52,11 @@ class AddDishDiaryActivity : AppCompatActivity() {
                             Toast.makeText(this@AddDishDiaryActivity, R.string.portion_invalid_context, Toast.LENGTH_LONG).show()
                             finish()
                         }
-                        state.submission == PortionViewModel.Submission.SUCCEEDED -> { setResult(RESULT_OK); finish() }
+                        state.submission == PortionViewModel.Submission.SUCCEEDED -> {
+                            setResult(RESULT_OK)
+                            Toast.makeText(this@AddDishDiaryActivity, R.string.portion_added, Toast.LENGTH_SHORT).show()
+                            finish()
+                        }
                     }
                 }
             }
